@@ -40,7 +40,9 @@ export function EndLineActions({
       {hasPast && (
         <button
           type="button"
-          onClick={() => run(() => end.mutateAsync({ table, id: row.id }))}
+          onClick={() =>
+            run(() => end.mutateAsync({ table, id: row.id, ended: true }))
+          }
           className="min-h-11 w-full rounded-xl text-sm font-semibold text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-800"
         >
           Bitti, bu aydan itibaren sayma

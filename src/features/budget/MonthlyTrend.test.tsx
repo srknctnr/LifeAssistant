@@ -1,11 +1,20 @@
 import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ExpenseItem, Income, Transaction } from '@/features/budget/api'
 import { MonthlyTrend } from '@/features/budget/MonthlyTrend'
 
+// jsdom does no layout, so the scroll itself is observed: what was moved
+const moved = vi.fn()
+Object.defineProperty(Element.prototype, 'scrollLeft', {
+  configurable: true,
+  get: () => 0,
+  set(this: Element) {
+    moved(this.getAttribute('aria-label'))
+  },
+})
+// it would move the page too, and open Para halfway down
 const scrollIntoView = vi.fn()
-// jsdom has no scrollIntoView, which is why the component optional-chains it
 Element.prototype.scrollIntoView = scrollIntoView
 
 const income = {
@@ -40,12 +49,13 @@ function renderStrip(props: {
 }
 
 describe('MonthlyTrend', () => {
-  beforeEach(() => scrollIntoView.mockClear())
+  beforeEach(() => moved.mockClear())
+  afterEach(() => expect(scrollIntoView).not.toHaveBeenCalled())
 
   it('renders nothing while there is no data at all', () => {
     const { container } = renderStrip({})
     expect(container).toBeEmptyDOMElement()
-    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(moved).not.toHaveBeenCalled()
   })
 
   // The bug: the first render of /budget happens while the queries are still
@@ -55,7 +65,7 @@ describe('MonthlyTrend', () => {
   // whole control — off-screen.
   it('scrolls the selected month into view once the data arrives', () => {
     const { rerender } = renderStrip({})
-    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(moved).not.toHaveBeenCalled()
 
     rerender(
       <MonthlyTrend
@@ -67,12 +77,12 @@ describe('MonthlyTrend', () => {
         onChange={() => {}}
       />,
     )
-    expect(scrollIntoView).toHaveBeenCalled()
+    expect(moved).toHaveBeenCalledWith('Ay seç')
   })
 
   it('follows the anchor when another month is selected', () => {
     const { rerender } = renderStrip({ incomes: [income] })
-    scrollIntoView.mockClear()
+    moved.mockClear()
 
     rerender(
       <MonthlyTrend
@@ -84,7 +94,7 @@ describe('MonthlyTrend', () => {
         onChange={() => {}}
       />,
     )
-    expect(scrollIntoView).toHaveBeenCalled()
+    expect(moved).toHaveBeenCalledWith('Ay seç')
     expect(screen.getByRole('button', { name: 'Mayıs 2026' })).toHaveAttribute(
       'aria-pressed',
       'true',

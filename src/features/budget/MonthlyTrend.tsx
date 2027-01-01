@@ -53,10 +53,14 @@ export function MonthlyTrend({
   // picker, the selected month sits off-screen and the picker looks broken.
   useEffect(() => {
     if (!hasData) return
-    selectedRef.current?.scrollIntoView?.({
-      inline: 'center',
-      block: 'nearest',
-    })
+    const button = selectedRef.current
+    const strip = button?.closest<HTMLElement>('[data-month-strip]')
+    if (!button || !strip) return
+    // Moves the strip only. scrollIntoView moves the page as well, and with
+    // the strip at the bottom that opened Para halfway down.
+    const gap =
+      button.getBoundingClientRect().left - strip.getBoundingClientRect().left
+    strip.scrollLeft += gap - (strip.clientWidth - button.offsetWidth) / 2
   }, [hasData, value])
 
   if (!hasData) return null
@@ -88,6 +92,7 @@ export function MonthlyTrend({
       <div
         role="group"
         aria-label="Ay seç"
+        data-month-strip
         className="mt-4 flex gap-1 overflow-x-auto pb-1"
       >
         {series.map((month) => {

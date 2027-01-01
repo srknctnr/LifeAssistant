@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { CalendarEvent } from '@/features/calendar/api'
 import {
   googleClientId,
+  googleStatus,
   pushGoogleEvents,
   removeGoogleEvent,
 } from '@/features/google/api'
@@ -15,12 +16,16 @@ export function googleIdOf(eventId: string): string {
 
 const problemKey = ['google-problem'] as const
 
-function connected(client: QueryClient): boolean {
-  return (
-    Boolean(googleClientId) &&
-    client.getQueryData<{ connected: boolean }>(googleStatusKey)?.connected ===
-      true
-  )
+// Asked, not read from the cache: on the month view or after a reload nobody
+// has asked yet, and "unknown" taken for "no" loses the copy without a word.
+async function connected(client: QueryClient): Promise<boolean> {
+  if (!googleClientId) return false
+  const status = await client.fetchQuery({
+    queryKey: googleStatusKey,
+    queryFn: googleStatus,
+    staleTime: 5 * 60_000,
+  })
+  return status.connected
 }
 
 /**
@@ -31,6 +36,7 @@ function connected(client: QueryClient): boolean {
  */
 async function attempt(client: QueryClient, job: () => Promise<unknown>) {
   try {
+    if (!(await connected(client))) return
     await job()
     client.setQueryData(problemKey, null)
   } catch (error) {
@@ -44,11 +50,21 @@ async function attempt(client: QueryClient, job: () => Promise<unknown>) {
 }
 
 export function mirrorEvent(client: QueryClient, event: CalendarEvent) {
-  if (connected(client)) void attempt(client, () => pushGoogleEvents([event]))
+  void attempt(client, () => pushGoogleEvents([event]))
 }
 
 export function unmirrorEvent(client: QueryClient, eventId: string) {
-  if (connected(client)) void attempt(client, () => removeGoogleEvent(eventId))
+  void attempt(client, () => removeGoogleEvent(eventId))
+}
+
+/** everything planned before the connection was made */
+export function mirrorAll(client: QueryClient, events: CalendarEvent[]) {
+  void attempt(client, async () => {
+    // small enough for one call to finish well inside its time limit
+    for (let i = 0; i < events.length; i += 50) {
+      await pushGoogleEvents(events.slice(i, i + 50))
+    }
+  })
 }
 
 export { problemKey as googleProblemKey }

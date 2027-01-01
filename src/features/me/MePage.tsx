@@ -7,6 +7,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -17,7 +18,6 @@ import { PageTitle } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { useEvents } from '@/features/calendar/hooks'
 import { HouseholdPicker } from '@/features/family/HouseholdPicker'
-import { pushGoogleEvents } from '@/features/google/api'
 import { GoogleProblem } from '@/features/google/GoogleProblem'
 import {
   isGoogleConfigured,
@@ -26,6 +26,7 @@ import {
   useDisconnectGoogle,
   useGoogleStatus,
 } from '@/features/google/hooks'
+import { mirrorAll } from '@/features/google/mirror'
 import { todayISO } from '@/lib/dates'
 import { isNativeApp } from '@/lib/native-app'
 import { useTheme } from '@/lib/theme'
@@ -118,6 +119,7 @@ export function MePage() {
 function GoogleCard() {
   const status = useGoogleStatus()
   const events = useEvents()
+  const queryClient = useQueryClient()
   const connect = useConnectGoogle()
   const disconnect = useDisconnectGoogle()
   useEffect(() => {
@@ -152,9 +154,7 @@ function GoogleCard() {
                     const ahead = (events.data ?? []).filter(
                       (e) => e.starts_on >= todayISO(),
                     )
-                    if (ahead.length) {
-                      void pushGoogleEvents(ahead).catch(() => {})
-                    }
+                    if (ahead.length) mirrorAll(queryClient, ahead)
                   },
                 })
           }

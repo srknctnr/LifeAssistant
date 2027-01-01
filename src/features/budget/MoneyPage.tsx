@@ -17,6 +17,7 @@ import { CategoryBreakdown } from '@/features/budget/CategoryBreakdown'
 import { ExpenseForm } from '@/features/budget/ExpenseForm'
 import {
   useDeleteTransaction,
+  useEndBudgetLine,
   useExpenseItems,
   useIncomes,
   useTransactions,
@@ -39,6 +40,7 @@ import { TransactionForm } from '@/features/budget/TransactionForm'
 import { MonthReportCard } from '@/features/dashboard/MonthReportCard'
 import { shiftMonth } from '@/features/purchases/plan'
 import { formatDate, todayISO } from '@/lib/dates'
+import { saveErrorMessage } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 
 const monthName = new Intl.DateTimeFormat('tr-TR', {
@@ -63,6 +65,7 @@ export function MoneyPage() {
   const incomes = useIncomes()
   const expenses = useExpenseItems()
   const transactions = useTransactions()
+  const resume = useEndBudgetLine()
   const [open, setOpen] = useState<Open>(null)
   const [showAll, setShowAll] = useState(false)
 
@@ -95,14 +98,27 @@ export function MoneyPage() {
     status === 'current' ? incomeStillToCome(incomes.data ?? []) : null
 
   // the lines that were true in this month, saying what they said then
-  const incomeRows = (incomes.data ?? []).filter((i) =>
-    i.income_date ? i.income_date.startsWith(month) : existedIn(i, month),
-  )
-  const expenseRows = (expenses.data ?? []).filter((e) =>
-    e.period === 'once'
-      ? e.expense_date?.startsWith(month)
-      : existedIn(e, month),
-  )
+  const incomeRows = (incomes.data ?? []).filter((i) => {
+    const { income_date } = asOf(i, month)
+    return income_date ? income_date.startsWith(month) : existedIn(i, month)
+  })
+  const expenseRows = (expenses.data ?? []).filter((e) => {
+    const then = asOf(e, month)
+    return then.period === 'once'
+      ? then.expense_date?.startsWith(month)
+      : existedIn(e, month)
+  })
+  // one tap ends a line, so one tap has to bring it back
+  const endedNow = (row: { ended_on: string | null }) =>
+    status === 'current' && row.ended_on?.slice(0, 7) === month
+  const ended = [
+    ...(incomes.data ?? [])
+      .filter(endedNow)
+      .map((row) => ({ table: 'incomes' as const, row })),
+    ...(expenses.data ?? [])
+      .filter((row) => endedNow(row) && row.source === 'manual')
+      .map((row) => ({ table: 'expense_items' as const, row })),
+  ]
   const spends = (transactions.data ?? []).filter((t) =>
     t.spent_on.startsWith(month),
   )
@@ -220,8 +236,8 @@ export function MoneyPage() {
                     key={row.id}
                     name={row.name}
                     meta={
-                      row.income_date
-                        ? `Tek seferlik, ${formatDate(row.income_date)}`
+                      then.income_date
+                        ? `Tek seferlik, ${formatDate(then.income_date)}`
                         : `Her ayın ${row.salary_day}. günü`
                     }
                     amount={formatMoney(then.amount, row.currency)}
@@ -247,8 +263,8 @@ export function MoneyPage() {
                 const meta = [
                   goal
                     ? 'Büyük alıma ayrılıyor'
-                    : row.period === 'once' && row.expense_date
-                      ? `Tek seferlik, ${formatDate(row.expense_date)}`
+                    : then.period === 'once' && then.expense_date
+                      ? `Tek seferlik, ${formatDate(then.expense_date)}`
                       : then.period === 'monthly'
                         ? 'Aylık'
                         : `${PERIOD_LABELS[then.period]}, ayda ${formatMoney(Math.round(monthlyEquivalent(then.amount, then.period)))}`,
@@ -280,6 +296,38 @@ export function MoneyPage() {
               Geçmiş ay, o günkü tutarlarla duruyor. Bir tutar baştan beri
               yanlışsa içinde bulunduğun aydan düzeltebilirsin.
             </p>
+          )}
+
+          {ended.length > 0 && (
+            <Section title="Bu ay bitenler">
+              <ul className="divide-y divide-ink-100 rounded-3xl bg-white px-5 dark:divide-ink-800 dark:bg-ink-900">
+                {ended.map(({ table, row }) => (
+                  <li
+                    key={row.id}
+                    className="flex min-h-14 items-center justify-between gap-3"
+                  >
+                    <span className="truncate text-ink-500">{row.name}</span>
+                    <button
+                      onClick={() =>
+                        resume.mutate({ table, id: row.id, ended: false })
+                      }
+                      disabled={resume.isPending}
+                      className={pillAccent}
+                    >
+                      Geri al
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {resume.error && (
+                <p
+                  role="alert"
+                  className="mt-2 px-1 text-sm text-red-600 dark:text-red-400"
+                >
+                  {saveErrorMessage(resume.error)}
+                </p>
+              )}
+            </Section>
           )}
 
           <Ledger

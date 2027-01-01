@@ -44,8 +44,8 @@ async function resolvesPublic(host: string): Promise<boolean> {
   const addresses = answers.flatMap((a) =>
     a.status === 'fulfilled' ? a.value : [],
   )
-  // no answer: fetch will fail on its own, and with a better reason
-  return !addresses.some(isPrivateAddress)
+  // no answer is not a yes: an address nobody vouched for is not opened
+  return addresses.length > 0 && !addresses.some(isPrivateAddress)
 }
 
 async function readLimited(response: Response): Promise<string> {
@@ -118,6 +118,14 @@ async function look(address: unknown): Promise<Result> {
 }
 
 async function check(db: SupabaseClient, item: Item): Promise<Result> {
+  // Stamped before looking. If a page ever takes the whole run down with it,
+  // it must not be first in line again tomorrow and stop everyone's prices.
+  const { error: stampError } = await db
+    .from('wishlist_items')
+    .update({ price_checked_at: new Date().toISOString() })
+    .eq('id', item.id)
+  if (stampError) throw stampError
+
   let result = await look(item.product_url)
 
   const { data: last, error } = await db

@@ -37,7 +37,7 @@ comment on column public.expense_items.past_values is
 comment on column public.expense_items.ended_on is
   'First month-day the line no longer counts; earlier months keep it. null = still running.';
 comment on column public.expense_items.corrected_at is
-  'Changing this in the same update means "it was wrong all along": no history entry is written, so the months that used the wrong amount are corrected too.';
+  'Changing this in the same update means "it was wrong all along": no history entry is written and one from this month is withdrawn, so the months that used the wrong amount are corrected too. Older raises stay.';
 comment on column public.incomes.past_values is
   'What this row said in earlier months: [{until: YYYY-MM, amount, income_date}]. Written by record_amount_history.';
 
@@ -66,7 +66,14 @@ begin
   -- only this function writes history
   new.past_values := old.past_values;
 
+  -- "It was wrong all along" also withdraws a raise recorded this month:
+  -- someone who fixed a typo as a raise and then says so would otherwise be
+  -- left with the typo in every past month, and no way to reach it.
   if new.corrected_at is distinct from old.corrected_at then
+    new.past_values := coalesce(
+      (select jsonb_agg(e) from jsonb_array_elements(old.past_values) e
+       where e ->> 'until' < v_previous),
+      '[]'::jsonb);
     return new;
   end if;
 

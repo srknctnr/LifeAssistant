@@ -46,12 +46,17 @@ export async function deleteMeal(id: string): Promise<void> {
 }
 
 export async function listShoppingItems(): Promise<ShoppingItem[]> {
+  // Ingredients of dinners long past are kept but never shown. Left in the
+  // query they would fill the server's 1000-row page within months, and the
+  // rows cut off would be the newest: items saved and then not there.
+  const recent = new Date(Date.now() - 60 * 86_400_000).toISOString()
   const { data, error } = await supabase
     .from('shopping_items')
     .select('*')
-    .order('created_at', { ascending: true })
+    .or(`meal_id.is.null,created_at.gte.${recent}`)
+    .order('created_at', { ascending: false })
   if (error) throw error
-  return data
+  return data.reverse()
 }
 
 export async function addShoppingItems(params: {

@@ -58,7 +58,9 @@ export function TodayPage() {
   const shopping = useShoppingItems()
   const [params, setParams] = useSearchParams()
   // ?add=harcama is the home screen shortcut and the widget's "+" button
-  const [spendOpen, setSpendOpen] = useState(params.get('add') === 'harcama')
+  const [spendTapped, setSpendOpen] = useState(false)
+  // read every time: the widget can ask while this page is already open
+  const spendOpen = spendTapped || params.get('add') === 'harcama'
   const [editEvent, setEditEvent] = useState<CalendarEvent | null>(null)
   const [mealDay, setMealDay] = useState<string | null>(null)
 

@@ -103,10 +103,32 @@ function offerOf(
   return null
 }
 
+const MAX_TAG = 10_000
+
+/** the text of every JSON-LD script, in page order */
+function jsonLd(html: string): string[] {
+  const found: string[] = []
+  const open = /<script\b([^<>]*)>/gi
+  const close = /<\/script>/gi
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    close.lastIndex = open.lastIndex
+    const end = close.exec(html)
+    if (!end) break
+    if (m[1].toLowerCase().includes('application/ld+json')) {
+      found.push(html.slice(open.lastIndex, end.index))
+    }
+    open.lastIndex = close.lastIndex
+  }
+  return found
+}
+
 /** attributes of every <tag …>, lower-cased names, decoded values */
 function tags(html: string, name: string): Record<string, string>[] {
-  const found = html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) ?? []
+  // [^<>] rather than [^>]: on a page of unclosed tags the latter rescans the
+  // rest of the document from every one of them, for seconds
+  const found = html.match(new RegExp(`<${name}\\b[^<>]*>`, 'gi')) ?? []
   return found.map((tag) => {
+    if (tag.length > MAX_TAG) return {}
     const attributes: Record<string, string> = {}
     for (const m of tag.matchAll(
       /([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi,
@@ -130,17 +152,14 @@ export function readProduct(html: string): PageProduct {
   }
   const title =
     metaOf('og:title') ??
-    decode(html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? '')
+    decode(html.match(/<title\b[^<>]*>([^<]*)/i)?.[1] ?? '')
       .replace(/\s+/g, ' ')
       .trim()
 
-  const scripts = html.matchAll(
-    /<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi,
-  )
-  for (const script of scripts) {
+  for (const script of jsonLd(html)) {
     let data: unknown
     try {
-      data = JSON.parse(script[1].trim())
+      data = JSON.parse(script.trim())
     } catch {
       continue
     }

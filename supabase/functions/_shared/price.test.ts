@@ -128,3 +128,16 @@ describe('what is refused', () => {
     (ip) => expect(isPrivateAddress(ip)).toBe(false),
   )
 })
+
+describe('a hostile page', () => {
+  it.each([
+    ['<meta '.repeat(400_000)],
+    ['<script type=a '.repeat(200_000)],
+    ['<script type="application/ld+json">'.repeat(80_000)],
+    [`<meta ${'a'.repeat(2_000_000)}>`],
+  ])('is read in a moment', (html) => {
+    const started = performance.now()
+    expect(readProduct(html).price).toBeNull()
+    expect(performance.now() - started).toBeLessThan(1500)
+  })
+})

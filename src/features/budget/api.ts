@@ -99,10 +99,12 @@ export async function deleteExpenseItem(id: string): Promise<void> {
 export async function endBudgetLine(params: {
   table: 'incomes' | 'expense_items'
   id: string
+  /** false brings back a line that was ended by mistake */
+  ended: boolean
 }): Promise<void> {
   const { data, error } = await supabase
     .from(params.table)
-    .update({ ended_on: `${todayISO().slice(0, 7)}-01` })
+    .update({ ended_on: params.ended ? `${todayISO().slice(0, 7)}-01` : null })
     .eq('id', params.id)
     .select('id')
   if (error) throw error
