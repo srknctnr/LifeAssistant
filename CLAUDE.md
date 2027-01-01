@@ -22,6 +22,7 @@ Kullanıcı uygulamanın baştan kurulmasını istedi ve tasarımı onayladı: m
 - **Google Takvim tek yönlü kopyadır.** Kimlik etkinliğin uuid'sinden türetilir (`la` + 32 hex), yani aynı planı iki kez göndermek çoğaltmaz. Google hatası kaydı asla bozmaz ama söylenir (`GoogleProblem`). Yenileme anahtarı `google_accounts`'ta; policy YOK, yalnız edge function okur — **asla policy ekleme**.
 - **Fiyat yalnız makineye yazılmış yerden okunur** (JSON-LD, meta, itemprop); görünen metinden tahmin edilmez. Engelleyen siteye ikinci yol denenmez, fiyat kullanıcıdan istenir. Plana alınmış ürünün tutarı kendiliğinden değişmez, "planı yeni fiyata çek" denir. Sunucunun getirdiği adres her yönlendirmede `publicUrl` + DNS denetiminden geçer.
 - **Android kabuğu** (`android/`) canlı siteyi açan tek bir WebView'dir; ekran değişikliği APK istemez. Widget ağa çıkmaz: uygulama sekiz günü hazırlar (`features/widget/snapshot.ts`). iOS yok (Mac ve geliştirici hesabı gerekir).
+- **Yeni sürüm açık sayfaya kendisi ulaşır** (`lib/app-update.ts` + `public/refresh-old-pages.js`). Service worker yeniyi indirip devralıyor ama ekrandaki sayfa eski kalıyordu; kullanıcı yeniden tasarımın ardından eski uygulamayı görüp "hiçbir şey değişmemiş" dedi. Yarım yazı, açık form, Söyle ve Haftayı kur varken yenilenmez.
 - **Tutar girişi** `26.500` biçimini kabul eder (üç hane = binlik); eskiden reddediliyordu.
 
 Edge function'lar `supabase/functions/`; saf kısımları `_shared/*.test.ts` ile aynı `npm test` içinde koşar. Yeni kapsam istenirse yine de önce hangi sekmeye ait olduğunu sor: beşinci sekme yok.

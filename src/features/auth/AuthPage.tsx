@@ -128,7 +128,7 @@ export function AuthPage() {
             Life Assistant
           </h1>
           <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400">
-            Hedeflerin, bütçenle buluşsun.
+            Haftanı, marketini ve paranı bilen asistanın.
           </p>
         </motion.div>
 
