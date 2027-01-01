@@ -180,4 +180,9 @@ $fn$;
 revoke execute on function public.plan_meal(date, text, text[], int, uuid) from public, anon;
 grant execute on function public.plan_meal(date, text, text[], int, uuid) to authenticated, service_role;
 
+-- Spelled out because newer projects no longer grant these by default. RLS
+-- above still decides which rows.
+grant select, insert, update, delete on public.meals to authenticated, service_role;
+grant select, insert, update, delete on public.shopping_items to authenticated, service_role;
+
 notify pgrst, 'reload schema';

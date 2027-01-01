@@ -203,8 +203,9 @@ export function eventOwnedMovieIds(events: EventLike[]): Set<string> {
 }
 
 // Every event gets one reminder on its own day. A deleted event or a moved
-// date dismisses the stale one; past events are never materialized and
-// nothing auto-completes (no column marks an event attended).
+// date dismisses the stale one, and so does the day passing: a dinner that
+// was yesterday is not overdue, and asking someone to tick it off is a chore
+// the app invented. Past events are never materialized.
 // Known limitation: the title is not part of the unique key and the plan has
 // no update arm, so renaming an event — or picking its film later — leaves
 // the existing reminder's title stale. Movies already behave this way.
@@ -224,7 +225,11 @@ export function planEventReminders({
   for (const reminder of eventReminders) {
     if (reminder.status !== 'pending') continue
     const event = eventById.get(reminder.source_id!)
-    if (!event || event.starts_on !== reminder.due_on) {
+    if (
+      !event ||
+      event.starts_on !== reminder.due_on ||
+      reminder.due_on < todayIso
+    ) {
       plan.toDismiss.push(reminder.id)
     }
   }

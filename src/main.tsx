@@ -7,7 +7,12 @@ import { RouterProvider } from 'react-router-dom'
 
 import { router } from '@/app/router'
 import { AuthProvider } from '@/features/auth/AuthProvider'
+import { acceptAppLinks } from '@/lib/native-app'
 import { queryClient } from '@/lib/query-client'
+import { applyTheme, getInitialTheme } from '@/lib/theme'
+
+applyTheme(getInitialTheme())
+acceptAppLinks((path) => void router.navigate(path))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

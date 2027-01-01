@@ -19,5 +19,6 @@ comment on table public.google_accounts is
 
 alter table public.google_accounts enable row level security;
 revoke all on public.google_accounts from anon, authenticated;
+grant select, insert, update, delete on public.google_accounts to service_role;
 
 notify pgrst, 'reload schema';

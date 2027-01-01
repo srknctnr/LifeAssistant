@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Life Assistant</string>
+    <string name="widget_today">Bugün</string>
+    <string name="widget_market">Market</string>
+    <string name="widget_purchase">Büyük alım</string>
+    <string name="widget_say">Söyle</string>
+    <string name="widget_today_about">Bugün harcayabileceğin para ve sıradaki işler</string>
+    <string name="widget_market_about">Alınacakların</string>
+    <string name="widget_purchase_about">Sana en yakın büyük alım</string>
+    <string name="widget_say_about">Tek cümleyle ekle</string>
+    <string name="say_hint">Ne oldu, ne lazım?</string>
+    <string name="add_spend">Harcama gir</string>
+    <string name="open_to_fill">Dokun, uygulama açılınca dolacak</string>
+    <string name="free_day">Bugün planın yok</string>
+    <string name="no_income">Gelirini gir, günlük payını göstereyim</string>
+    <string name="nothing_to_buy">Alınacak bir şey yok</string>
+    <string name="no_purchase">Büyük bir alım ekle</string>
+    <string name="listen_prompt">Söyle, ben dağıtayım</string>
+    <string name="no_speech">Bu telefonda ses tanıma yok, yazabilirsin.</string>
+    <string name="no_calendar">Takvim dosyasını açacak bir uygulama yok.</string>
+    <string name="failed">Olmadı, tekrar dener misin?</string>
+    <string name="offline">İnternet yok. İlk açılışta bağlantı gerekiyor.</string>
+    <string name="retry">Tekrar dene</string>
+</resources>

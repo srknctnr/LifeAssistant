@@ -1,0 +1,59 @@
+# Builds the Android shell (android/) and keeps one release, "android", with
+# the newest APK. The app itself opens the live site, so this only has to run
+# when the shell or its widgets change.
+#
+# Optional secrets ANDROID_KEYSTORE (base64) and ANDROID_KEYSTORE_PASSWORD give
+# every build the same signature, so a new APK installs over the old one. See
+# docs/kurulum.md.
+
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+      KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Use the signing key, if there is one
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+      - name: Test and build
+        working-directory: android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk life-assistant.apk
+          if [ -n "$KEYSTORE" ]; then
+            note="Telefonda indirip aç. Eski sürümün üzerine kurulur."
+          else
+            note="Telefonda indirip aç. Eski sürüm kuruluysa önce onu kaldır; verilerin hesabında durur."
+          fi
+          gh release view android >/dev/null 2>&1 \
+            || gh release create android --title "Life Assistant (Android)" --notes "$note" --latest=false
+          gh release edit android --notes "$note"
+          gh release upload android life-assistant.apk --clobber

@@ -13,6 +13,18 @@ describe('formatMoney', () => {
 })
 
 describe('parseAmountInput', () => {
+  it.each([
+    ['26.500', 26500],
+    ['1.250.000', 1250000],
+    ['26.500,75', 26500.75],
+    ['1,250', 1250],
+    ['12.50', 12.5],
+    ['1234.567', null],
+    ['1.23.456', null],
+  ])('reads %s as %s', (input, expected) => {
+    expect(parseAmountInput(input)).toBe(expected)
+  })
+
   it('parses plain integers', () => {
     expect(parseAmountInput('4500')).toBe(4500)
   })

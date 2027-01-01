@@ -2,11 +2,11 @@ import { Bell, Check, ChevronRight, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
-import { EmptyState } from '@/components/EmptyState'
 import { LoadFailure } from '@/components/LoadFailure'
 import { Section } from '@/components/Section'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
+import { addDays } from '@/features/calendar/week-math'
 import type { Movie } from '@/features/movies/api'
 import { useMovies } from '@/features/movies/hooks'
 import { WatchedForm } from '@/features/movies/WatchedForm'
@@ -16,7 +16,7 @@ import { useReminders, useSetReminderStatus } from '@/features/reminders/hooks'
 import type { GoalWithWish } from '@/features/wishlist/api'
 import { ContributionForm } from '@/features/wishlist/ContributionForm'
 import { useGoals } from '@/features/wishlist/hooks'
-import { formatDate, todayISO } from '@/lib/dates'
+import { formatDate, toISODate, todayISO } from '@/lib/dates'
 
 interface ContributionTarget {
   reminder: Reminder
@@ -39,7 +39,16 @@ export function RemindersSection() {
   )
   const [watchFor, setWatchFor] = useState<MovieTarget | null>(null)
 
-  const pending = (reminders.data ?? []).filter((r) => r.status === 'pending')
+  // What needs doing in the coming days. Events are left out because the day's
+  // plan right above already shows them, and a month-end contribution is not
+  // news on the 1st.
+  const horizon = toISODate(addDays(new Date(), 7))
+  const pending = (reminders.data ?? []).filter(
+    (r) =>
+      r.status === 'pending' &&
+      r.source_type !== 'event' &&
+      r.due_on <= horizon,
+  )
 
   // savings-goal reminders open the contribution form directly
   function goalFor(reminder: Reminder): GoalWithWish | undefined {
@@ -76,7 +85,9 @@ export function RemindersSection() {
         ) : reminders.isPending ? (
           <SkeletonRows count={1} />
         ) : pending.length === 0 ? (
-          <EmptyState text="Bekleyen hatırlatma yok. 🙌" />
+          <p className="px-1 text-sm text-ink-500">
+            Önündeki hafta için bekleyen bir şey yok.
+          </p>
         ) : (
           <ul className="space-y-2">
             <AnimatePresence initial={false}>

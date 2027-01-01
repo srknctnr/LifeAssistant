@@ -39,4 +39,8 @@ create policy "price_points_insert_own" on public.price_points
 create policy "price_points_delete_own" on public.price_points
   for delete to authenticated using (user_id = (select auth.uid()));
 
+-- Spelled out because newer projects no longer grant these by default. RLS
+-- above still decides which rows.
+grant select, insert, update, delete on public.price_points to authenticated, service_role;
+
 notify pgrst, 'reload schema';

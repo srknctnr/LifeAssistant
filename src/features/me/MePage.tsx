@@ -27,7 +27,7 @@ import {
   useGoogleStatus,
 } from '@/features/google/hooks'
 import { todayISO } from '@/lib/dates'
-import { isNativeApp } from '@/lib/platform'
+import { isNativeApp } from '@/lib/native-app'
 import { useTheme } from '@/lib/theme'
 
 const LINKS: { to: string; label: string; sub: string; icon: LucideIcon }[] = [

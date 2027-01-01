@@ -34,6 +34,8 @@ async function attempt(client: QueryClient, job: () => Promise<unknown>) {
     await job()
     client.setQueryData(problemKey, null)
   } catch (error) {
+    // the reason may be that Google dropped us; ask again what we are
+    void client.invalidateQueries({ queryKey: googleStatusKey })
     client.setQueryData(
       problemKey,
       error instanceof Error ? error.message : 'Google Takvim güncellenemedi.',

@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   CalendarRange,
   Home,
   ListChecks,
@@ -9,11 +10,19 @@ import {
 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Suspense, useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 
+import { WidgetSync } from '@/app/lazy-pages'
 import { useReminders, useReminderSync } from '@/features/reminders/hooks'
 import { dueReminderCount } from '@/features/reminders/reminder-sync'
 import { todayISO } from '@/lib/dates'
+import { isNativeApp } from '@/lib/native-app'
 import { useAppBadge } from '@/lib/use-app-badge'
 import { useOnline } from '@/lib/use-online'
 
@@ -31,7 +40,11 @@ const after: NavItem[] = [
   { to: '/money', label: 'Para', icon: Wallet },
 ]
 
+/** pages reached from Hesabın, outside the tabs: an installed app has no back button */
+const SIDE_PAGES = ['/me', '/family', '/movies', '/calendar']
+
 export function AppLayout() {
+  const navigate = useNavigate()
   const online = useOnline()
   // here rather than on one page: a plan made in Hafta needs its reminder
   // whether or not Bugün is ever opened
@@ -51,6 +64,11 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh md:flex">
+      {isNativeApp && (
+        <Suspense fallback={null}>
+          <WidgetSync />
+        </Suspense>
+      )}
       <aside className="sticky top-0 hidden h-dvh w-60 flex-col px-4 py-6 md:flex">
         <div className="flex items-center gap-2.5 px-2">
           <img
@@ -94,6 +112,14 @@ export function AppLayout() {
             >
               <UserRound size={20} />
             </Link>
+          )}
+          {SIDE_PAGES.includes(pathname) && (
+            <button
+              onClick={() => navigate(pathname === '/me' ? '/' : '/me')}
+              className="-mt-2 mb-1 -ml-2 flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-ink-500 md:hidden"
+            >
+              <ArrowLeft size={17} /> {pathname === '/me' ? 'Bugün' : 'Hesabın'}
+            </button>
           )}
           <Suspense
             fallback={

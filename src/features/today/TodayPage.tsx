@@ -24,6 +24,7 @@ import { addDays, startOfWeek, weekDays } from '@/features/calendar/week-math'
 import { useShoppingItems } from '@/features/market/hooks'
 import { MealSheet } from '@/features/market/MealSheet'
 import { buildShoppingList } from '@/features/market/shopping'
+import { useMovies } from '@/features/movies/hooks'
 import { usePricePoints } from '@/features/purchases/hooks'
 import { priceTrend } from '@/features/purchases/plan'
 import { RemindersSection } from '@/features/reminders/RemindersSection'
@@ -213,7 +214,10 @@ export function TodayPage() {
         )}
       </section>
 
-      <SuggestionCard trips={agenda.sources.trips} />
+      <SuggestionCard
+        trips={agenda.sources.trips}
+        events={agenda.events.data ?? []}
+      />
       <RemindersSection />
 
       <Sheet open={spendOpen} onClose={closeSpend} title="Harcama gir">
@@ -235,7 +239,9 @@ export function TodayPage() {
 
 function SuggestionCard({
   trips,
+  events,
 }: {
+  events: CalendarEvent[]
   trips: { title: string; starts_on: string; ends_on: string }[]
 }) {
   const goals = useGoals()
@@ -244,6 +250,7 @@ function SuggestionCard({
   const prices = usePricePoints()
   const hobbies = useLifeCategories()
   const entries = useCategoryEntries()
+  const movies = useMovies()
   const { dismissed, dismiss } = useDismissed()
 
   // everything or nothing: a suggestion from half the data is a guess
@@ -327,11 +334,26 @@ function SuggestionCard({
         .sort((a, b) => b.missing - a.missing)[0]
     : undefined
 
+  const weekAgo = toISODate(addDays(new Date(), -7))
+  const lastNight = events
+    .filter(
+      (e) =>
+        e.kind === 'movie' &&
+        e.starts_on < todayISO() &&
+        e.starts_on >= weekAgo,
+    )
+    .flatMap((e) =>
+      (movies.data ?? []).filter(
+        (m) => m.id === e.movie_id && m.status === 'to_watch',
+      ),
+    )[0]
+
   const suggestion = pickSuggestion({
     drops,
     behind,
     trip: next ? { title: next.title, days: daysUntil(next.starts_on) } : null,
     hobby: hobby ?? null,
+    watched: lastNight ?? null,
     dismissed,
   })
   if (!suggestion) return null

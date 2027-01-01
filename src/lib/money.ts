@@ -26,7 +26,19 @@ export function formatMoney(amount: number, currency = 'TRY'): string {
 
 // Accepts "4500", "4500,50" and "4500.50"; rejects anything else
 export function parseAmountInput(raw: string): number | null {
-  const normalized = raw.trim().replace(',', '.')
+  const text = raw.trim()
+  // No currency here has three decimals, so a mark followed by exactly three
+  // digits groups thousands: "26.500" is how a Turkish price is written, and
+  // it used to be refused, leaving the save button dead without a reason.
+  const grouped =
+    /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(text) ||
+    /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(text)
+  const mark = Math.max(text.lastIndexOf(','), text.lastIndexOf('.'))
+  const hasCents = grouped && text.length - mark <= 3
+  const normalized = grouped
+    ? text.slice(0, hasCents ? mark : undefined).replace(/[.,]/g, '') +
+      (hasCents ? `.${text.slice(mark + 1)}` : '')
+    : text.replace(',', '.')
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
   const value = Number.parseFloat(normalized)
   return Number.isFinite(value) && value > 0 ? value : null

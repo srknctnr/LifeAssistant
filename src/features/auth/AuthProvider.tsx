@@ -9,6 +9,7 @@ import {
 } from 'react'
 
 import { AuthContext } from '@/features/auth/auth-context'
+import { tellApp } from '@/lib/native-app'
 import { supabase } from '@/lib/supabase'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -38,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
     queryClient.clear()
+    // the home screen must not go on showing a signed-out person's money
+    tellApp({ type: 'clear' })
   }, [queryClient])
 
   const value = useMemo(

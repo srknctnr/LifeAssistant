@@ -3,6 +3,12 @@ import { lazy } from 'react'
 // Route-level code splitting: every page ships as its own chunk, keeping the
 // initial bundle flat as modules grow
 
+// only the packaged app has widgets to feed
+export const WidgetSync = lazy(() =>
+  import('@/features/widget/WidgetSync').then((m) => ({
+    default: m.WidgetSync,
+  })),
+)
 export const AuthPage = lazy(() =>
   import('@/features/auth/AuthPage').then((m) => ({ default: m.AuthPage })),
 )

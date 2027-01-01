@@ -58,4 +58,8 @@ create policy "activities_delete" on public.activities
          else public.is_family_member(family_id) end
   );
 
+-- Spelled out because newer projects no longer grant these by default. RLS
+-- above still decides which rows.
+grant select, insert, update, delete on public.activities to authenticated, service_role;
+
 notify pgrst, 'reload schema';

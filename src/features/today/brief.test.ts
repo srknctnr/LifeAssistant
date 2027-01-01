@@ -40,7 +40,7 @@ describe('today', () => {
       'Doktor',
     )
     expect(todayHeadline({ ...base, timeline, now: '10:00', missing: 2 })).toBe(
-      'Akşama Menemen var, 2 malzeme eksik.',
+      'Akşama menemen var, 2 malzeme eksik.',
     )
   })
 
@@ -50,6 +50,7 @@ describe('today', () => {
       behind: [{ id: 'g', name: 'Kulaklık', monthly: 1, months: 2 }],
       trip: null,
       hobby: null,
+      watched: null,
     }
     const first = pickSuggestion({ ...input, dismissed: [] })
     expect(first?.to).toBe('/lists/urun/p')

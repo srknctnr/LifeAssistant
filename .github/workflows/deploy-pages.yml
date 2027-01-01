@@ -56,6 +56,8 @@ jobs:
           # film search was exactly that until this line
           VITE_OMDB_KEY: ${{ secrets.VITE_OMDB_KEY }}
           VITE_TMDB_TOKEN: ${{ secrets.VITE_TMDB_TOKEN }}
+          # optional — without it the Google Calendar card says it is not set up
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
       # SPA fallback: Pages serves 404.html for unknown paths, so deep links
       # like /LifeAssistant/budget keep working on refresh
       - run: cp dist/index.html dist/404.html

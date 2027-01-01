@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { isNativeApp, listenInApp } from '@/lib/native-app'
+
 interface Recognition {
   lang: string
   interimResults: boolean
@@ -29,9 +31,9 @@ const MESSAGES: Record<string, string> = {
 }
 
 /**
- * The browser's own Turkish dictation. Where there is none (Firefox, and the
- * packaged Android app) `supported` is false and no button is shown: the
- * phone keyboard has its own microphone key.
+ * Turkish dictation: the phone's own in the Android app, the browser's
+ * elsewhere. Where there is neither (Firefox) `supported` is false and no
+ * button is shown.
  */
 export function useSpeech(onText: (text: string) => void) {
   const active = useRef<Recognition | null>(null)
@@ -40,7 +42,26 @@ export function useSpeech(onText: (text: string) => void) {
 
   useEffect(() => () => active.current?.abort(), [])
 
+  async function listenNatively() {
+    setError(null)
+    setListening(true)
+    try {
+      const heard = await listenInApp()
+      if (heard) onText(heard)
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : 'Ses tanıma çalışmadı.',
+      )
+    } finally {
+      setListening(false)
+    }
+  }
+
   function toggle() {
+    if (isNativeApp) {
+      void listenNatively()
+      return
+    }
     if (active.current) {
       active.current.stop()
       return
@@ -76,5 +97,10 @@ export function useSpeech(onText: (text: string) => void) {
     }
   }
 
-  return { supported: recognitionClass() !== null, listening, error, toggle }
+  return {
+    supported: isNativeApp || recognitionClass() !== null,
+    listening,
+    error,
+    toggle,
+  }
 }

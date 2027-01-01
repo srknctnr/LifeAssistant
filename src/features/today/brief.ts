@@ -39,11 +39,14 @@ export function todayHeadline(input: {
     (e) => e.kind !== 'meal' && e.time && e.time >= now,
   )
   const dinner = timeline.find((e) => e.kind === 'meal')
+  const dish =
+    dinner &&
+    dinner.title.charAt(0).toLocaleLowerCase('tr') + dinner.title.slice(1)
   if (next) return `Sırada ${next.time}, ${next.title}.`
   if (dinner && now < '20:00') {
     return missing
-      ? `Akşama ${dinner.title} var, ${missing} malzeme eksik.`
-      : `Akşama ${dinner.title} var, malzemeler tamam.`
+      ? `Akşama ${dish} var, ${missing} malzeme eksik.`
+      : `Akşama ${dish} var, malzemeler tamam.`
   }
   const allDay = timeline.find((e) => e.kind !== 'meal' && !e.time)
   if (allDay) return `Bugün ${allDay.title}.`
@@ -73,9 +76,17 @@ export function pickSuggestion(input: {
   behind: { id: string; name: string; monthly: number; months: number }[]
   trip: { title: string; days: number } | null
   hobby: { name: string; missing: number } | null
+  /** a film night that has passed and was never rated */
+  watched: { id: string; title: string } | null
   dismissed: string[]
 }): Suggestion | null {
   const all: (Suggestion | null)[] = [
+    input.watched && {
+      key: `watched-${input.watched.id}`,
+      text: `${input.watched.title} nasıldı? Puanlarsan sana göre film seçmem kolaylaşır.`,
+      action: 'Puanla',
+      to: '/movies',
+    },
     ...input.drops.map((d) => ({
       key: `drop-${d.id}-${d.to}`,
       text: `${d.name} ${formatMoney(d.from - d.to, d.currency)} ucuzladı, şimdi ${formatMoney(d.to, d.currency)}.`,

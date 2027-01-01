@@ -61,6 +61,7 @@ import {
   useSetReminderStatus,
 } from '@/features/reminders/hooks'
 import { formatClock, formatDate, toISODate, todayISO } from '@/lib/dates'
+import { isNativeApp, tellApp } from '@/lib/native-app'
 
 type CalendarView = 'week' | 'month'
 
@@ -602,16 +603,12 @@ function AgendaSection({ selectedISO }: { selectedISO: string }) {
 /**
  * Hands the calendar over as a .ics file.
  *
- * This is the whole of "Google Calendar integration" and it needs no Google:
- * .ics is the format every calendar app imports, so there is no OAuth client
- * to register, no consent screen, no token to refresh and no server to keep
- * one on — which matters, because this app is a static bundle. The reminders
- * then come from the user's own calendar, on their phone, with the app shut.
+ * The way out for anyone who has not connected Google: .ics is the format
+ * every calendar app imports, with no account and no server involved.
  *
  * ponytail: export, not live sync. Editing an entry here means exporting
- * again; the same UID means a re-import updates rather than duplicates. A
- * real two-way sync needs an OAuth client id and somewhere to run a refresh,
- * and neither exists yet.
+ * again; the same UID means a re-import updates rather than duplicates. Live
+ * sync is features/google.
  */
 function IcsExportButton() {
   const events = useEvents()
@@ -625,12 +622,18 @@ function IcsExportButton() {
       reminders: (reminders.data ?? []).filter((r) => r.status === 'pending'),
       stamp: new Date(),
     })
+    const name = `life-assistant-${todayISO()}.ics`
+    // a WebView has no downloads; the app hands the file to the calendar
+    if (isNativeApp) {
+      tellApp({ type: 'calendar', name, text: file })
+      return
+    }
     const url = URL.createObjectURL(
       new Blob([file], { type: 'text/calendar;charset=utf-8' }),
     )
     const link = document.createElement('a')
     link.href = url
-    link.download = `life-assistant-${todayISO()}.ics`
+    link.download = name
     link.click()
     URL.revokeObjectURL(url)
   }

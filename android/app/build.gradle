@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signing. With the keystore secrets set, every release carries the same
+// signature and installs over the previous one. Without them the debug key of
+// the build machine is used, and a new release needs the old app removed.
+def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'com.lifeassistant.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.lifeassistant.app'
+        minSdk 26
+        targetSdk 36
+        versionCode((System.getenv('BUILD_NUMBER') ?: '1').toInteger())
+        versionName "1.${versionCode}"
+        // The shell opens the live site, so the app is always the version
+        // that was last deployed; only widget changes need a new APK.
+        buildConfigField 'String', 'APP_URL',
+                "\"${System.getenv('APP_URL') ?: 'https://srknctnr.github.io/LifeAssistant'}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'lifeassistant'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.core:core:1.16.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

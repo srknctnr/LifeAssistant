@@ -335,7 +335,10 @@ function PurchaseCard({
   const ready = saved >= price
   const paused = goal?.status === 'paused'
   return (
-    <motion.li layout className={`${cardClass} ${paused ? 'opacity-60' : ''}`}>
+    <motion.li
+      layout="position"
+      className={`${cardClass} ${paused ? 'opacity-60' : ''}`}
+    >
       <Link
         to={`/lists/urun/${wish.id}`}
         className="flex items-baseline justify-between gap-3"

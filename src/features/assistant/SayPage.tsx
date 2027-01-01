@@ -279,7 +279,7 @@ export function SayPage() {
             !isOff
           return (
             <motion.li
-              layout
+              layout="position"
               key={card.key}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: isOff ? 0.5 : 1, y: 0 }}

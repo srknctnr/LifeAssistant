@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="spend"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/add_spend">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="life:/?add=harcama"
+            android:targetClass="com.lifeassistant.app.MainActivity"
+            android:targetPackage="com.lifeassistant.app">
+            <extra android:name="path" android:value="/?add=harcama" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="say"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/widget_say">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="life:/say"
+            android:targetClass="com.lifeassistant.app.MainActivity"
+            android:targetPackage="com.lifeassistant.app">
+            <extra android:name="path" android:value="/say" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="market"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/widget_market">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="life:/lists"
+            android:targetClass="com.lifeassistant.app.MainActivity"
+            android:targetPackage="com.lifeassistant.app">
+            <extra android:name="path" android:value="/lists" />
+        </intent>
+    </shortcut>
+</shortcuts>

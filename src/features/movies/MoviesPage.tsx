@@ -381,8 +381,13 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
       className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
     >
       <MoviePoster posterPath={movie.poster_path} tone="emerald" />
-      <button onClick={onRate} className="min-w-0 flex-1 text-left">
-        <p className="truncate font-medium">{movie.title}</p>
+      <div className="min-w-0 flex-1">
+        <button
+          onClick={onRate}
+          className="block w-full truncate text-left font-medium"
+        >
+          {movie.title}
+        </button>
         <div className="mt-1 flex items-center gap-2">
           <StarRating value={movie.rating ?? 0} size={13} />
           {movie.watched_on && (
@@ -391,7 +396,7 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
             </span>
           )}
         </div>
-      </button>
+      </div>
       <ExternalBadge
         rating={movie.external_rating}
         source={movie.external_source}

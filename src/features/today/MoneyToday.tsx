@@ -12,6 +12,7 @@ import {
   useTransactions,
 } from '@/features/budget/hooks'
 import {
+  incomeStillToCome,
   monthlyExpenseTotal,
   monthlyIncomeTotal,
   paceReport,
@@ -88,6 +89,7 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
   }
 
   const over = report.todayLeft < 0
+  const coming = incomeStillToCome(incomes.data)
   const failure = create.error ?? remove.error
   return (
     <section aria-label="Bugünün parası" className={shell}>
@@ -105,6 +107,12 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
             ? 'Ayın son günü, kalan senin.'
             : `Yarından sonra günde ${formatMoney(Math.floor(report.tomorrowRate))}`}
         </p>
+        {coming && (
+          <p className="mt-1 text-sm text-amber-200">
+            {formatMoney(coming.amount)} henüz yatmadı, ayın {coming.day}. günü
+            gelecek.
+          </p>
+        )}
       </Link>
       <div className="mt-4 flex flex-wrap gap-2">
         {last ? (
@@ -136,14 +144,14 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
                 disabled={create.isPending}
                 onClick={() => void spend(amount)}
                 aria-label={`${formatMoney(amount)} harcama yaz`}
-                className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-semibold tabular-nums disabled:opacity-50"
+                className="min-h-11 rounded-full bg-white/15 px-3 text-sm font-semibold tabular-nums disabled:opacity-50"
               >
                 −{formatMoney(amount)}
               </button>
             ))}
             <button
               onClick={onOther}
-              className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-ink-900"
+              className="min-h-11 rounded-full bg-white px-3.5 text-sm font-semibold text-ink-900"
             >
               Başka
             </button>

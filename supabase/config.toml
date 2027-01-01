@@ -1,0 +1,8 @@
+# Read by `supabase functions deploy`. Both functions check the caller
+# themselves (auth.getUser, or the cron secret), so the gateway's own check is
+# off: it would turn away the daily job, which has no user.
+[functions.google-calendar]
+verify_jwt = false
+
+[functions.check-prices]
+verify_jwt = false

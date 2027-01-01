@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#0A6A4D</color>
+    <color name="window">#F1F4F3</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_text">#10221C</color>
+    <color name="widget_muted">#55655F</color>
+    <color name="widget_brand">#0A6A4D</color>
+    <color name="widget_track">#DDEDE6</color>
+    <!-- the money widget is dark in both themes, like its card in the app -->
+    <color name="widget_money">#10221C</color>
+    <color name="widget_on_money">#FFFFFF</color>
+    <color name="widget_on_money_muted">#DCE3E0</color>
+    <color name="widget_warning">#FCD34D</color>
+</resources>
