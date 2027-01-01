@@ -5,6 +5,7 @@ import {
   createExpenseItem,
   createIncome,
   createTransaction,
+  endBudgetLine,
   listBudgetCategories,
   deleteExpenseItem,
   deleteIncome,
@@ -74,6 +75,18 @@ export function useCreateExpenseItem() {
 export function useUpdateExpenseItem() {
   const invalidate = useExpenseItemInvalidation()
   return useMutation({ mutationFn: updateExpenseItem, onSuccess: invalidate })
+}
+
+export function useEndBudgetLine() {
+  const queryClient = useQueryClient()
+  const invalidate = useExpenseItemInvalidation()
+  return useMutation({
+    mutationFn: endBudgetLine,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: incomesKey })
+      invalidate()
+    },
+  })
 }
 
 export function useBudgetCategories() {

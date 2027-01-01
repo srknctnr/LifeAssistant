@@ -24,18 +24,18 @@ export function LoadFailure({
   const detail = describeError(error)
 
   return (
-    <div className="rounded-2xl border border-dashed border-zinc-200 p-5 text-center dark:border-zinc-800">
-      <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+    <div className="border-ink-200 dark:border-ink-800 rounded-2xl border border-dashed p-5 text-center">
+      <p className="text-ink-600 dark:text-ink-300 text-sm font-medium">
         {what} yüklenemedi
       </p>
-      <p className="mx-auto mt-1 max-w-xs text-sm text-zinc-400">
+      <p className="text-ink-400 mx-auto mt-1 max-w-xs text-sm">
         {detail ??
           'Bağlantını kontrol et; olmayan veriyi varmış gibi göstermiyoruz.'}
       </p>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          className="bg-ink-100 text-ink-600 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-300 dark:hover:bg-ink-700 mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
         >
           <RotateCw size={13} /> Tekrar dene
         </button>

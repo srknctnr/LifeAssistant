@@ -5,7 +5,17 @@ import { Switch } from '@/components/Switch'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import type { Income } from '@/features/budget/api'
-import { useCreateIncome, useUpdateIncome } from '@/features/budget/hooks'
+import {
+  useCreateIncome,
+  useDeleteIncome,
+  useUpdateIncome,
+} from '@/features/budget/hooks'
+import {
+  ChangeScopeField,
+  needsScope,
+  type ChangeScope,
+} from '@/features/budget/ChangeScopeField'
+import { EndLineActions } from '@/features/budget/EndLineActions'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
@@ -22,6 +32,7 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
   const { session } = useAuth()
   const createIncome = useCreateIncome()
   const updateIncome = useUpdateIncome()
+  const removeRow = useDeleteIncome()
   const [name, setName] = useState(income?.name ?? '')
   const [amount, setAmount] = useState(income ? String(income.amount) : '')
   const [isOnce, setIsOnce] = useState(income?.income_date != null)
@@ -36,9 +47,15 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
   const [familyVisible, setFamilyVisible] = useState(
     income?.is_family_visible ?? false,
   )
+  const [scope, setScope] = useState<ChangeScope>('from-now')
   const [error, setError] = useState<string | null>(null)
 
   const isPending = createIncome.isPending || updateIncome.isPending
+
+  const asksScope =
+    !isOnce &&
+    income?.income_date == null &&
+    needsScope(income, { amount: parseAmountInput(amount) })
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -80,7 +97,15 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
 
     try {
       if (income) {
-        await updateIncome.mutateAsync({ id: income.id, patch: values })
+        await updateIncome.mutateAsync({
+          id: income.id,
+          patch: {
+            ...values,
+            ...(asksScope && scope === 'always'
+              ? { corrected_at: new Date().toISOString() }
+              : {}),
+          },
+        })
       } else {
         await createIncome.mutateAsync({ user_id: session.user.id, ...values })
       }
@@ -138,6 +163,7 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
           />
         </>
       )}
+      {asksScope && <ChangeScopeField value={scope} onChange={setScope} />}
       {shareMode === 'ask' && (
         <FamilyVisibilityField
           value={familyVisible}
@@ -152,6 +178,16 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
       <Button type="submit" isLoading={isPending} className="w-full">
         Kaydet
       </Button>
+
+      {income && (
+        <EndLineActions
+          table="incomes"
+          row={income}
+          recurring={income.income_date == null}
+          onDelete={() => removeRow.mutateAsync(income.id)}
+          onDone={onDone}
+        />
+      )}
     </form>
   )
 }

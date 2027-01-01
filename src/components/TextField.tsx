@@ -12,13 +12,13 @@ export function TextField({ label, id, ...props }: TextFieldProps) {
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
       >
         {label}
       </label>
       <input
         id={inputId}
-        className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+        className="border-ink-200 text-ink-900 placeholder:text-ink-400 focus:border-brand-400 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20 w-full rounded-xl border bg-white px-4 py-3 text-base transition focus:ring-4 focus:outline-none"
         {...props}
       />
     </div>

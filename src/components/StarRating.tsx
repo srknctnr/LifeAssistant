@@ -19,9 +19,7 @@ export function StarRating({ value, onChange, size = 28 }: StarRatingProps) {
           disabled={!onChange}
           aria-label={`${star} yıldız`}
           className={
-            star <= value
-              ? 'text-amber-400'
-              : 'text-zinc-200 dark:text-zinc-700'
+            star <= value ? 'text-amber-400' : 'text-ink-200 dark:text-ink-700'
           }
         >
           <Star size={size} fill="currentColor" strokeWidth={0} />

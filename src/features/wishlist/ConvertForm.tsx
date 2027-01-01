@@ -59,9 +59,9 @@ export function ConvertForm({ item, onDone }: ConvertFormProps) {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800">
+      <div className="bg-ink-50 dark:bg-ink-800 rounded-2xl p-4">
         <p className="font-medium">{item.name}</p>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 mt-0.5 text-sm">
           Hedef tutar: {formatMoney(item.estimated_amount, item.currency)}
         </p>
       </div>
@@ -88,9 +88,9 @@ export function ConvertForm({ item, onDone }: ConvertFormProps) {
       />
 
       {months !== null && parsedMonthly && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 text-sm">
           {months} ay × {formatMoney(parsedMonthly)} ={' '}
-          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="text-ink-700 dark:text-ink-300 font-medium">
             {formatMoney(months * parsedMonthly)}
           </span>
         </p>
@@ -103,7 +103,7 @@ export function ConvertForm({ item, onDone }: ConvertFormProps) {
       <Button type="submit" isLoading={convert.isPending} className="w-full">
         Bütçeme gider olarak ekle
       </Button>
-      <p className="text-center text-xs text-zinc-400">
+      <p className="text-ink-400 text-center text-xs">
         Bütçene &quot;{item.name}&quot; adında aylık bir tasarruf kalemi
         eklenecek.
       </p>

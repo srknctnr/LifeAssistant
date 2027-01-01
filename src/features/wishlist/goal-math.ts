@@ -7,7 +7,16 @@ export function monthsUntil(target: Date, from: Date = new Date()): number {
   const months =
     (target.getFullYear() - from.getFullYear()) * 12 +
     (target.getMonth() - from.getMonth())
-  const adjusted = target.getDate() >= from.getDate() ? months : months - 1
+  // the last day of a short month is as far as that month goes: 31 January to
+  // 30 April is three months, not two
+  const monthEnd =
+    new Date(
+      target.getFullYear(),
+      target.getMonth(),
+      target.getDate() + 1,
+    ).getDate() === 1
+  const adjusted =
+    monthEnd || target.getDate() >= from.getDate() ? months : months - 1
   return Math.max(1, adjusted)
 }
 

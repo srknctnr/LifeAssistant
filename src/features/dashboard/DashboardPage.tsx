@@ -67,7 +67,7 @@ export function DashboardPage() {
   return (
     <PageTransition>
       <h1 className="text-2xl font-semibold tracking-tight">Özet</h1>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 mt-1 text-sm">
         Merhaba{firstName ? ` ${firstName}` : ''} 👋 · {formatDate(new Date())}
       </p>
 
@@ -104,7 +104,7 @@ function SourceToggle({
   return (
     <div
       className={`flex rounded-full p-0.5 text-[11px] font-semibold ${
-        light ? 'bg-white/15' : 'bg-zinc-100 dark:bg-zinc-800'
+        light ? 'bg-white/15' : 'bg-ink-100 dark:bg-ink-800'
       }`}
     >
       {(
@@ -119,11 +119,11 @@ function SourceToggle({
           className={`rounded-full px-2.5 py-1 transition-colors ${
             value === option.value
               ? light
-                ? 'bg-white text-indigo-600'
-                : 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50'
+                ? 'text-brand-600 bg-white'
+                : 'text-ink-900 dark:bg-ink-700 dark:text-ink-50 bg-white shadow-sm'
               : light
-                ? 'text-indigo-100'
-                : 'text-zinc-500 dark:text-zinc-400'
+                ? 'text-brand-100'
+                : 'text-ink-500 dark:text-ink-400'
           }`}
         >
           {option.label}
@@ -172,17 +172,17 @@ function BudgetModule() {
 
   if (isLoading) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
   if (failed) {
     return (
-      <div className="rounded-3xl border border-dashed border-zinc-200 p-6 text-center dark:border-zinc-700">
-        <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
+      <div className="border-ink-200 dark:border-ink-700 rounded-3xl border border-dashed p-6 text-center">
+        <p className="text-ink-600 dark:text-ink-300 text-sm font-medium">
           Bütçen şu an yüklenemedi
         </p>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="text-ink-400 mt-1 text-sm">
           Bağlantını kontrol et; rakamları tahmin etmektense göstermiyoruz.
         </p>
       </div>
@@ -228,8 +228,8 @@ function BudgetModule() {
 
   return (
     <>
-      <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-600/20 transition-transform hover:-translate-y-0.5">
-        <div className="flex items-center justify-between text-sm text-indigo-100">
+      <div className="bg-brand-600 rounded-3xl p-5 text-white transition-transform hover:-translate-y-0.5">
+        <div className="text-brand-100 flex items-center justify-between text-sm">
           <span className="flex items-center gap-2">
             <Wallet size={16} /> Bütçe
           </span>
@@ -245,7 +245,7 @@ function BudgetModule() {
           onClick={() => setDetailOpen(true)}
           className="mt-3 block w-full text-left"
         >
-          <p className="text-sm text-indigo-100">
+          <p className="text-brand-100 text-sm">
             {report.todayLeft < 0 ? 'Bugünü aştın' : 'Bugün kalan'}
           </p>
           <AnimatedNumber
@@ -255,7 +255,7 @@ function BudgetModule() {
           />
           {/* the day's share is what makes the headline legible: it does not
               move when you spend, so the headline drops by exactly the spend */}
-          <p className="mt-1 text-xs text-indigo-200 tabular-nums">
+          <p className="text-brand-200 mt-1 text-xs tabular-nums">
             günün payı {formatMoney(report.todayBudget)}
             {report.spentToday > 0
               ? ` · bugün ${formatMoney(report.spentToday)} harcadın`
@@ -263,13 +263,13 @@ function BudgetModule() {
           </p>
           <div className="mt-4 flex gap-5 text-sm">
             <div>
-              <p className="text-indigo-200">Bu ay kalan</p>
+              <p className="text-brand-200">Bu ay kalan</p>
               <p className="font-semibold tabular-nums">
                 {formatMoney(report.remaining)}
               </p>
             </div>
             <div>
-              <p className="text-indigo-200">Harcanan</p>
+              <p className="text-brand-200">Harcanan</p>
               <p className="font-semibold tabular-nums">
                 {formatMoney(report.spent)}
               </p>
@@ -279,7 +279,7 @@ function BudgetModule() {
                 {/* literally tomorrow's headline, shown a day early — the
                     label has to carry "günde" or a rate reads as a total
                     beside the two month figures next to it */}
-                <p className="text-indigo-200">Yarından günde</p>
+                <p className="text-brand-200">Yarından günde</p>
                 <p className="font-semibold tabular-nums">
                   {formatMoney(report.tomorrowRate)}
                 </p>
@@ -314,20 +314,20 @@ function FamilyBudgetCard({
 
   if (budget.isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-600 p-5 text-white shadow-lg shadow-violet-600/20 transition-transform hover:-translate-y-0.5">
-      <div className="flex items-center justify-between text-sm text-violet-100">
+    <div className="bg-ink-900 dark:bg-ink-800 rounded-3xl p-5 text-white transition-transform hover:-translate-y-0.5">
+      <div className="text-brand-100 flex items-center justify-between text-sm">
         <span className="flex items-center gap-2">
           <Users size={16} /> Grup Bütçesi
         </span>
         <SourceToggle value="family" onChange={onSwitch} light />
       </div>
       <Link to="/family" className="mt-3 block">
-        <p className="text-sm text-violet-100">Günlük güvenli harcama (grup)</p>
+        <p className="text-brand-100 text-sm">Günlük güvenli harcama (grup)</p>
         <AnimatedNumber
           className="mt-0.5 block text-4xl font-bold tracking-tight tabular-nums"
           value={budget.report.dailyAllowance}
@@ -335,19 +335,19 @@ function FamilyBudgetCard({
         />
         <div className="mt-4 flex gap-6 text-sm">
           <div>
-            <p className="text-violet-200">Bu ay kalan</p>
+            <p className="text-brand-200">Bu ay kalan</p>
             <p className="font-semibold tabular-nums">
               {formatMoney(budget.report.remaining)}
             </p>
           </div>
           <div>
-            <p className="text-violet-200">Harcanan</p>
+            <p className="text-brand-200">Harcanan</p>
             <p className="font-semibold tabular-nums">
               {formatMoney(budget.report.spent)}
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-violet-100">
+        <p className="text-brand-100 mt-3 text-xs">
           {members.length} üye katılıyor · Grup özetine git →
         </p>
       </Link>
@@ -368,7 +368,7 @@ function GoalsModule() {
 
   if (goals.isPending || (source === 'family' && family.isPending)) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -398,15 +398,15 @@ function GoalsModule() {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Sparkles size={16} className="text-indigo-500" /> Hedeflerim
+          <Sparkles size={16} className="text-brand-500" /> Hedeflerim
         </span>
         {canFamily ? (
           <SourceToggle value="personal" onChange={setSource} />
         ) : (
-          <ArrowRight size={16} className="text-zinc-300 dark:text-zinc-600" />
+          <ArrowRight size={16} className="text-ink-300 dark:text-ink-600" />
         )}
       </div>
       <Link to="/wishlist" className="mt-4 block">
@@ -420,13 +420,13 @@ function GoalsModule() {
                   <p className="truncate text-sm font-medium">
                     {goal.wishlist_items?.name ?? 'Hedef'}
                   </p>
-                  <p className="text-xs font-medium text-zinc-400 tabular-nums">
+                  <p className="text-ink-400 text-xs font-medium tabular-nums">
                     %{Math.round(progress * 100)}
                   </p>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <div className="bg-ink-100 dark:bg-ink-800 mt-1.5 h-2 overflow-hidden rounded-full">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                    className="bg-brand-600 h-full rounded-full"
                     initial={{ width: 0 }}
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ type: 'spring', stiffness: 90, damping: 22 }}
@@ -438,7 +438,7 @@ function GoalsModule() {
           })}
         </ul>
         {activeGoals.length > 3 && (
-          <p className="mt-3 text-xs text-zinc-400">
+          <p className="text-ink-400 mt-3 text-xs">
             +{activeGoals.length - 3} hedef daha
           </p>
         )}
@@ -459,23 +459,23 @@ function FamilyGoalsCard({
 
   if (isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
   const activeGoals = goals.filter((g) => g.status === 'active')
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Users size={16} className="text-indigo-500" /> Grup Hedefleri
+          <Users size={16} className="text-brand-500" /> Grup Hedefleri
         </span>
         <SourceToggle value="family" onChange={onSwitch} />
       </div>
       <Link to="/family" className="mt-4 block">
         {activeGoals.length === 0 ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-ink-400 text-sm">
             Ortak alanda hedef yok — Grup özetine git →
           </p>
         ) : (
@@ -487,17 +487,17 @@ function FamilyGoalsCard({
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="truncate text-sm font-medium">
                       {goal.wishlist_items?.name ?? 'Hedef'}
-                      <span className="ml-1.5 text-xs font-normal text-indigo-500 dark:text-indigo-400">
+                      <span className="text-brand-500 dark:text-brand-400 ml-1.5 text-xs font-normal">
                         {goal.ownerIsSelf ? 'sen' : goal.ownerName}
                       </span>
                     </p>
-                    <p className="text-xs font-medium text-zinc-400 tabular-nums">
+                    <p className="text-ink-400 text-xs font-medium tabular-nums">
                       %{Math.round(progress * 100)}
                     </p>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div className="bg-ink-100 dark:bg-ink-800 mt-1.5 h-2 overflow-hidden rounded-full">
                     <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                      className="bg-brand-600 h-full rounded-full"
                       initial={{ width: 0 }}
                       animate={{ width: `${progress * 100}%` }}
                       transition={{
@@ -513,7 +513,7 @@ function FamilyGoalsCard({
           </ul>
         )}
         {activeGoals.length > 3 && (
-          <p className="mt-3 text-xs text-zinc-400">
+          <p className="text-ink-400 mt-3 text-xs">
             +{activeGoals.length - 3} hedef daha
           </p>
         )}
@@ -534,7 +534,7 @@ function MoviesModule() {
 
   if (movies.isPending || (source === 'family' && family.isPending)) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -561,26 +561,26 @@ function MoviesModule() {
     .sort((a, b) => a.planned_for!.localeCompare(b.planned_for!))[0]
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Clapperboard size={16} className="text-indigo-500" /> Film Listesi
+          <Clapperboard size={16} className="text-brand-500" /> Film Listesi
         </span>
         {canFamily ? (
           <SourceToggle value="personal" onChange={setSource} />
         ) : (
-          <ArrowRight size={16} className="text-zinc-300 dark:text-zinc-600" />
+          <ArrowRight size={16} className="text-ink-300 dark:text-ink-600" />
         )}
       </div>
       <Link to="/movies" className="mt-3 block">
         <p className="text-3xl font-bold tracking-tight tabular-nums">
           {toWatch.length}
         </p>
-        <p className="text-sm text-zinc-400">izlenecek film</p>
+        <p className="text-ink-400 text-sm">izlenecek film</p>
         {nextPlanned && (
-          <p className="mt-3 text-xs text-zinc-400">
+          <p className="text-ink-400 mt-3 text-xs">
             Sıradaki:{' '}
-            <span className="font-medium text-zinc-600 dark:text-zinc-300">
+            <span className="text-ink-600 dark:text-ink-300 font-medium">
               {nextPlanned.title}
             </span>{' '}
             · {formatDate(nextPlanned.planned_for!)}
@@ -603,7 +603,7 @@ function FamilyMoviesCard({
 
   if (isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -613,10 +613,10 @@ function FamilyMoviesCard({
   const latest = toWatch[0]
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Users size={16} className="text-indigo-500" /> Grup Filmleri
+          <Users size={16} className="text-brand-500" /> Grup Filmleri
         </span>
         <SourceToggle value="family" onChange={onSwitch} />
       </div>
@@ -624,11 +624,11 @@ function FamilyMoviesCard({
         <p className="text-3xl font-bold tracking-tight tabular-nums">
           {toWatch.length}
         </p>
-        <p className="text-sm text-zinc-400">izlenecek film (grup)</p>
+        <p className="text-ink-400 text-sm">izlenecek film (grup)</p>
         {latest && (
-          <p className="mt-3 text-xs text-zinc-400">
+          <p className="text-ink-400 mt-3 text-xs">
             Son eklenen:{' '}
-            <span className="font-medium text-zinc-600 dark:text-zinc-300">
+            <span className="text-ink-600 dark:text-ink-300 font-medium">
               {latest.title}
             </span>{' '}
             · {latest.ownerIsSelf ? 'sen' : latest.ownerName}
@@ -656,7 +656,7 @@ function CalendarModule() {
     (source === 'family' && family.isPending)
   ) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -683,15 +683,15 @@ function CalendarModule() {
     ).length
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <CalendarDays size={16} className="text-indigo-500" /> Bu Hafta
+          <CalendarDays size={16} className="text-brand-500" /> Bu Hafta
         </span>
         {canFamily ? (
           <SourceToggle value="personal" onChange={setSource} />
         ) : (
-          <ArrowRight size={16} className="text-zinc-300 dark:text-zinc-600" />
+          <ArrowRight size={16} className="text-ink-300 dark:text-ink-600" />
         )}
       </div>
       <Link to="/calendar" className="mt-4 block">
@@ -706,7 +706,7 @@ function CalendarModule() {
                 className={`rounded-full px-3 py-1.5 text-xs font-medium tabular-nums ${
                   met
                     ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                    : 'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300'
                 }`}
               >
                 {category.emoji ? `${category.emoji} ` : ''}
@@ -733,21 +733,21 @@ function FamilyCalendarCard({
 
   if (isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
   return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none">
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Users size={16} className="text-indigo-500" /> Grupta Bu Hafta
+          <Users size={16} className="text-brand-500" /> Grupta Bu Hafta
         </span>
         <SourceToggle value="family" onChange={onSwitch} />
       </div>
       <Link to="/family" className="mt-4 block">
         {categories.length === 0 ? (
-          <p className="text-sm text-zinc-400">
+          <p className="text-ink-400 text-sm">
             Ortak alanda takvim kategorisi yok — Grup özetine git →
           </p>
         ) : (
@@ -762,7 +762,7 @@ function FamilyCalendarCard({
                   className={`rounded-full px-3 py-1.5 text-xs font-medium tabular-nums ${
                     met
                       ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-                      : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
+                      : 'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300'
                   }`}
                 >
                   {category.emoji ? `${category.emoji} ` : ''}
@@ -786,7 +786,7 @@ function FamilyModule() {
 
   if (memberships.isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -822,15 +822,15 @@ function FamilyModule() {
   return (
     <Link
       to="/family"
-      className="group block rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:bg-zinc-900 dark:shadow-none"
+      className="group shadow-ink-200/60 dark:bg-ink-900 block rounded-3xl bg-white p-5 shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none"
     >
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <Users size={16} className="text-indigo-500" /> Gruplarım
+          <Users size={16} className="text-brand-500" /> Gruplarım
         </span>
         <ArrowRight
           size={16}
-          className="text-zinc-300 transition-transform group-hover:translate-x-0.5 dark:text-zinc-600"
+          className="text-ink-300 dark:text-ink-600 transition-transform group-hover:translate-x-0.5"
         />
       </div>
       <ul className="mt-4 space-y-2">
@@ -840,7 +840,7 @@ function FamilyModule() {
             className="flex items-baseline justify-between gap-3"
           >
             <p className="truncate text-sm font-medium">{family.name}</p>
-            <p className="text-xs text-zinc-400 tabular-nums">
+            <p className="text-ink-400 text-xs tabular-nums">
               {family.count} üye
             </p>
           </li>
@@ -864,12 +864,12 @@ function CtaModule({
   return (
     <Link
       to={to}
-      className="block rounded-3xl border border-dashed border-zinc-200 bg-white/60 p-5 transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-indigo-700 dark:hover:bg-indigo-500/10"
+      className="border-ink-200 hover:border-brand-300 hover:bg-brand-50/40 dark:border-ink-800 dark:bg-ink-900/60 dark:hover:border-brand-700 dark:hover:bg-brand-500/10 block rounded-3xl border border-dashed bg-white/60 p-5 transition-colors"
     >
-      <p className="flex items-center gap-2 font-semibold text-indigo-600 dark:text-indigo-400">
+      <p className="text-brand-600 dark:text-brand-400 flex items-center gap-2 font-semibold">
         <Icon size={17} /> {title} <ArrowRight size={16} />
       </p>
-      <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">{text}</p>
+      <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">{text}</p>
     </Link>
   )
 }
@@ -881,7 +881,7 @@ function TravelModule() {
 
   if (trips.isPending) {
     return (
-      <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+      <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
     )
   }
 
@@ -906,7 +906,7 @@ function TravelModule() {
   return (
     <Link
       to="/wishlist"
-      className="group block rounded-3xl bg-gradient-to-br from-sky-600 to-indigo-600 p-5 text-white shadow-lg shadow-sky-600/20 transition-transform hover:-translate-y-0.5"
+      className="group block rounded-3xl bg-sky-700 p-5 text-white shadow-lg shadow-sky-600/20 transition-transform hover:-translate-y-0.5"
     >
       <div className="flex items-center justify-between text-sm text-sky-100">
         <span className="flex items-center gap-2">

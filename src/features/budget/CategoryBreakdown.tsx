@@ -69,7 +69,7 @@ export function CategoryBreakdown({
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-zinc-400">
+        <p className="text-ink-400 text-sm">
           {mode === 'actual'
             ? isCurrentMonth
               ? 'Bu ay henüz harcama girmedin.'
@@ -77,12 +77,12 @@ export function CategoryBreakdown({
             : 'Kategorili planlı gider yok.'}
         </p>
       ) : (
-        <div className="space-y-3 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none">
+        <div className="shadow-ink-200/60 dark:bg-ink-900 space-y-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
           {rows.map(({ category, total: amount }) => (
             <div key={category}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate font-medium">{category}</span>
-                <span className="shrink-0 text-zinc-400 tabular-nums">
+                <span className="text-ink-400 shrink-0 tabular-nums">
                   {formatMoney(amount)}
                   {total > 0 && (
                     <span className="ml-1.5 text-xs">
@@ -91,12 +91,12 @@ export function CategoryBreakdown({
                   )}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <div className="bg-ink-100 dark:bg-ink-800 mt-1.5 h-2 overflow-hidden rounded-full">
                 <motion.div
-                  className={`h-full rounded-full bg-gradient-to-r ${
+                  className={`h-full rounded-full ${
                     mode === 'actual'
-                      ? 'from-indigo-500 to-violet-500'
-                      : 'from-zinc-400 to-zinc-500'
+                      ? 'bg-brand-600'
+                      : 'bg-ink-300 dark:bg-ink-600'
                   }`}
                   initial={{ width: 0 }}
                   animate={{ width: `${(amount / rows[0].total) * 100}%` }}
@@ -105,7 +105,7 @@ export function CategoryBreakdown({
               </div>
             </div>
           ))}
-          <p className="pt-1 text-xs text-zinc-400 tabular-nums">
+          <p className="text-ink-400 pt-1 text-xs tabular-nums">
             {mode === 'actual' ? `${label} harcanan` : 'Planlı gider'}{' '}
             {formatMoney(total)}
           </p>

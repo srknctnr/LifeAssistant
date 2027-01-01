@@ -1,0 +1,65 @@
+import { useState } from 'react'
+
+import { useEndBudgetLine } from '@/features/budget/hooks'
+import { todayISO, toISODate } from '@/lib/dates'
+import { saveErrorMessage } from '@/lib/errors'
+
+/** two ways out of a budget line, because they mean different things */
+export function EndLineActions({
+  table,
+  row,
+  recurring,
+  onDelete,
+  onDone,
+}: {
+  table: 'incomes' | 'expense_items'
+  row: { id: string; created_at: string }
+  recurring: boolean
+  onDelete: () => Promise<unknown>
+  onDone: () => void
+}) {
+  const end = useEndBudgetLine()
+  const [armed, setArmed] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const hasPast =
+    recurring &&
+    toISODate(new Date(row.created_at)).slice(0, 7) < todayISO().slice(0, 7)
+
+  async function run(action: () => Promise<unknown>) {
+    setError(null)
+    try {
+      await action()
+      onDone()
+    } catch (failure) {
+      setError(saveErrorMessage(failure))
+    }
+  }
+
+  return (
+    <div className="border-ink-100 dark:border-ink-800 mt-2 border-t pt-3">
+      {hasPast && (
+        <button
+          type="button"
+          onClick={() => run(() => end.mutateAsync({ table, id: row.id }))}
+          className="text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-800 min-h-11 w-full rounded-xl text-sm font-semibold"
+        >
+          Bitti, bu aydan itibaren sayma
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => (armed ? run(onDelete) : setArmed(true))}
+        className="min-h-11 w-full rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+      >
+        {armed
+          ? 'Emin misin? Tekrar dokun'
+          : hasPast
+            ? 'Hiç olmamış gibi sil (geçmişten de)'
+            : 'Sil'}
+      </button>
+      {error && (
+        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+      )}
+    </div>
+  )
+}

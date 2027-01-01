@@ -91,8 +91,8 @@ export function BudgetPage() {
     <PageTransition>
       <h1 className="text-2xl font-semibold tracking-tight">Bütçe</h1>
 
-      <div className="mt-4 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white shadow-lg shadow-indigo-600/20">
-        <p className="flex items-center gap-2 text-sm text-indigo-100">
+      <div className="bg-brand-600 mt-4 rounded-3xl p-6 text-white">
+        <p className="text-brand-100 flex items-center gap-2 text-sm">
           {status === 'current'
             ? 'Aylık kalan'
             : status === 'past'
@@ -115,19 +115,19 @@ export function BudgetPage() {
         )}
         <div className="mt-5 flex gap-6 text-sm">
           <div>
-            <p className="text-indigo-200">Gelir</p>
+            <p className="text-brand-200">Gelir</p>
             <p className="font-semibold tabular-nums">
               {formatMoney(totalIncome)}
             </p>
           </div>
           <div>
-            <p className="text-indigo-200">Planlı gider</p>
+            <p className="text-brand-200">Planlı gider</p>
             <p className="font-semibold tabular-nums">
               {formatMoney(totalExpense)}
             </p>
           </div>
           <div>
-            <p className="text-indigo-200">Harcanan</p>
+            <p className="text-brand-200">Harcanan</p>
             <p className="font-semibold tabular-nums">
               {formatMoney(spentThisMonth)}
             </p>
@@ -208,7 +208,7 @@ export function BudgetPage() {
             {monthTransactions.length > 8 && (
               <button
                 onClick={() => setShowAllSpends((open) => !open)}
-                className="mt-2 text-xs font-medium text-indigo-600 dark:text-indigo-400"
+                className="text-brand-600 dark:text-brand-400 mt-2 text-xs font-medium"
               >
                 {showAllSpends
                   ? 'Daha az göster'
@@ -341,13 +341,13 @@ function TransactionRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <button onClick={onEdit} className="min-w-0 flex-1 text-left">
         <p className="truncate font-medium">
           {transaction.category || transaction.note || 'Harcama'}
         </p>
-        <p className="mt-0.5 text-xs text-zinc-400">
+        <p className="text-ink-400 mt-0.5 text-xs">
           {formatDate(transaction.spent_on)}
           {transaction.category && transaction.note
             ? ` · ${transaction.note}`
@@ -361,7 +361,7 @@ function TransactionRow({
         <button
           aria-label="Harcamayı sil"
           onClick={() => deleteTransaction.mutate(transaction.id)}
-          className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Trash2 size={15} />
         </button>
@@ -379,11 +379,11 @@ function IncomeRow({ income, onEdit }: { income: Income; onEdit: () => void }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <button onClick={onEdit} className="min-w-0 flex-1 text-left">
         <p className="truncate font-medium">{income.name}</p>
-        <p className="mt-0.5 text-xs text-zinc-400">
+        <p className="text-ink-400 mt-0.5 text-xs">
           {income.income_date
             ? `Tek seferlik · ${formatDate(income.income_date)}`
             : `her ayın ${income.salary_day}. günü${
@@ -398,7 +398,7 @@ function IncomeRow({ income, onEdit }: { income: Income; onEdit: () => void }) {
         <button
           aria-label={`${income.name} gelirini sil`}
           onClick={() => deleteIncome.mutate(income.id)}
-          className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Trash2 size={15} />
         </button>
@@ -418,7 +418,7 @@ function ExpenseRow({
   const isGoalLinked = item.source === 'savings_goal'
 
   const meta = (
-    <p className="mt-0.5 text-xs text-zinc-400">
+    <p className="text-ink-400 mt-0.5 text-xs">
       {item.period === 'once' && item.expense_date
         ? `${PERIOD_LABELS.once} · ${formatDate(item.expense_date)}`
         : PERIOD_LABELS[item.period]}
@@ -433,7 +433,7 @@ function ExpenseRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className={`flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none ${
+      className={`shadow-ink-200/60 dark:bg-ink-900 flex items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none ${
         item.is_active ? '' : 'opacity-60'
       }`}
     >
@@ -446,7 +446,7 @@ function ExpenseRow({
             <Link
               to="/wishlist"
               aria-label={`${item.name} hedefini aç`}
-              className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+              className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors"
             >
               <Sparkles size={10} />
               Hedef
@@ -464,12 +464,12 @@ function ExpenseRow({
         <div className="text-right">
           <p className="font-semibold tabular-nums">
             {formatMoney(item.amount, item.currency)}
-            <span className="text-xs font-normal text-zinc-400">
+            <span className="text-ink-400 text-xs font-normal">
               {PERIOD_SUFFIX[item.period]}
             </span>
           </p>
           {item.period !== 'monthly' && item.period !== 'once' && (
-            <p className="text-xs text-zinc-400 tabular-nums">
+            <p className="text-ink-400 text-xs tabular-nums">
               ≈ {formatMoney(monthlyEquivalent(item.amount, item.period))}
               /ay
             </p>
@@ -479,7 +479,7 @@ function ExpenseRow({
           <button
             aria-label={`${item.name} giderini sil`}
             onClick={() => deleteExpenseItem.mutate(item.id)}
-            className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+            className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
           >
             <Trash2 size={15} />
           </button>

@@ -527,6 +527,9 @@ export interface Database {
       }
       incomes: {
         Row: {
+          past_values: Json
+          ended_on: string | null
+          corrected_at: string | null
           id: string
           user_id: string
           name: string
@@ -540,6 +543,9 @@ export interface Database {
           updated_at: string
         }
         Insert: {
+          past_values?: Json
+          ended_on?: string | null
+          corrected_at?: string | null
           id?: string
           user_id: string
           name: string
@@ -553,6 +559,9 @@ export interface Database {
           updated_at?: string
         }
         Update: {
+          past_values?: Json
+          ended_on?: string | null
+          corrected_at?: string | null
           id?: string
           user_id?: string
           name?: string
@@ -569,6 +578,9 @@ export interface Database {
       }
       expense_items: {
         Row: {
+          past_values: Json
+          ended_on: string | null
+          corrected_at: string | null
           id: string
           user_id: string
           name: string
@@ -584,6 +596,9 @@ export interface Database {
           updated_at: string
         }
         Insert: {
+          past_values?: Json
+          ended_on?: string | null
+          corrected_at?: string | null
           id?: string
           user_id: string
           name: string
@@ -599,6 +614,9 @@ export interface Database {
           updated_at?: string
         }
         Update: {
+          past_values?: Json
+          ended_on?: string | null
+          corrected_at?: string | null
           id?: string
           user_id?: string
           name?: string
@@ -659,6 +677,9 @@ export interface Database {
       }
       wishlist_items: {
         Row: {
+          product_url: string | null
+          price_checked_at: string | null
+          price_check_error: string | null
           id: string
           user_id: string
           name: string
@@ -673,6 +694,9 @@ export interface Database {
           updated_at: string
         }
         Insert: {
+          product_url?: string | null
+          price_checked_at?: string | null
+          price_check_error?: string | null
           id?: string
           user_id: string
           name: string
@@ -687,6 +711,9 @@ export interface Database {
           updated_at?: string
         }
         Update: {
+          product_url?: string | null
+          price_checked_at?: string | null
+          price_check_error?: string | null
           id?: string
           user_id?: string
           name?: string
@@ -867,6 +894,8 @@ export interface Database {
       }
       events: {
         Row: {
+          time_kind: 'family' | 'me' | null
+          category_id: string | null
           id: string
           user_id: string
           kind: Database['public']['Enums']['event_kind']
@@ -881,6 +910,8 @@ export interface Database {
           updated_at: string
         }
         Insert: {
+          time_kind?: 'family' | 'me' | null
+          category_id?: string | null
           id?: string
           user_id: string
           kind?: Database['public']['Enums']['event_kind']
@@ -895,6 +926,8 @@ export interface Database {
           updated_at?: string
         }
         Update: {
+          time_kind?: 'family' | 'me' | null
+          category_id?: string | null
           id?: string
           user_id?: string
           kind?: Database['public']['Enums']['event_kind']
@@ -975,6 +1008,139 @@ export interface Database {
         }
         Relationships: []
       }
+      meals: {
+        Row: {
+          id: string
+          user_id: string
+          family_id: string | null
+          planned_on: string
+          title: string
+          ingredients: string[]
+          minutes: number | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          family_id?: string | null
+          planned_on: string
+          title: string
+          ingredients?: string[]
+          minutes?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          family_id?: string | null
+          planned_on?: string
+          title?: string
+          ingredients?: string[]
+          minutes?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shopping_items: {
+        Row: {
+          id: string
+          user_id: string
+          family_id: string | null
+          meal_id: string | null
+          name: string
+          name_key: string
+          done_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          family_id?: string | null
+          meal_id?: string | null
+          name: string
+          done_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          family_id?: string | null
+          meal_id?: string | null
+          name?: string
+          done_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      activities: {
+        Row: {
+          id: string
+          user_id: string
+          family_id: string | null
+          title: string
+          time_kind: 'family' | 'me'
+          done_on: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          family_id?: string | null
+          title: string
+          time_kind?: 'family' | 'me'
+          done_on?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          family_id?: string | null
+          title?: string
+          time_kind?: 'family' | 'me'
+          done_on?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      price_points: {
+        Row: {
+          id: string
+          user_id: string
+          wishlist_item_id: string
+          price: number
+          currency: string
+          source: 'manual' | 'auto'
+          seen_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          wishlist_item_id: string
+          price: number
+          currency?: string
+          source?: 'manual' | 'auto'
+          seen_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          wishlist_item_id?: string
+          price?: number
+          currency?: string
+          source?: 'manual' | 'auto'
+          seen_at?: string
+        }
+        Relationships: []
+      }
       reminders: {
         Row: {
           id: string
@@ -1014,6 +1180,16 @@ export interface Database {
     }
     Views: Record<string, never>
     Functions: {
+      plan_meal: {
+        Args: {
+          p_planned_on: string
+          p_title: string
+          p_ingredients?: string[]
+          p_minutes?: number | null
+          p_family_id?: string | null
+        }
+        Returns: string
+      }
       accept_family_invite: {
         Args: { p_code: string }
         Returns: string

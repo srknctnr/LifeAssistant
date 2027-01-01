@@ -124,7 +124,7 @@ export function FamilyPage() {
   return (
     <PageTransition>
       <h1 className="text-2xl font-semibold tracking-tight">Gruplarım</h1>
-      <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
         Ailen ve grupların: ortak kasa, paylaşılan bütçe, hedefler ve planlar.
       </p>
 
@@ -149,23 +149,23 @@ export function FamilyPage() {
         <div className="mt-6 space-y-3">
           <button
             onClick={() => setCreateOpen(true)}
-            className="block w-full rounded-3xl border border-dashed border-zinc-200 bg-white/60 p-5 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-indigo-700 dark:hover:bg-indigo-500/10"
+            className="border-ink-200 hover:border-brand-300 hover:bg-brand-50/40 dark:border-ink-800 dark:bg-ink-900/60 dark:hover:border-brand-700 dark:hover:bg-brand-500/10 block w-full rounded-3xl border border-dashed bg-white/60 p-5 text-left transition-colors"
           >
-            <p className="flex items-center gap-2 font-semibold text-indigo-600 dark:text-indigo-400">
+            <p className="text-brand-600 dark:text-brand-400 flex items-center gap-2 font-semibold">
               <Plus size={17} /> Grup kur
             </p>
-            <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">
               Aile, ev arkadaşların ya da tatil ekibin için bir grup kur.
             </p>
           </button>
           <button
             onClick={() => setJoinOpen(true)}
-            className="block w-full rounded-3xl border border-dashed border-zinc-200 bg-white/60 p-5 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-indigo-700 dark:hover:bg-indigo-500/10"
+            className="border-ink-200 hover:border-brand-300 hover:bg-brand-50/40 dark:border-ink-800 dark:bg-ink-900/60 dark:hover:border-brand-700 dark:hover:bg-brand-500/10 block w-full rounded-3xl border border-dashed bg-white/60 p-5 text-left transition-colors"
           >
-            <p className="flex items-center gap-2 font-semibold text-indigo-600 dark:text-indigo-400">
+            <p className="text-brand-600 dark:text-brand-400 flex items-center gap-2 font-semibold">
               <KeyRound size={17} /> Davet kodum var
             </p>
-            <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">
               Sana gönderilen 6 haneli kodla gruba katıl.
             </p>
           </button>
@@ -179,8 +179,8 @@ export function FamilyPage() {
                 onClick={() => setSelectedFamilyId(family.id)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   selected?.id === family.id
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
                 }`}
               >
                 {family.name}
@@ -189,14 +189,14 @@ export function FamilyPage() {
             <button
               onClick={() => setCreateOpen(true)}
               aria-label="Yeni grup kur"
-              className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 text-zinc-500 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              className="bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700 shrink-0 rounded-full px-2.5 py-1.5 transition-colors"
             >
               <Plus size={16} />
             </button>
             <button
               onClick={() => setJoinOpen(true)}
               aria-label="Kod ile katıl"
-              className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1.5 text-zinc-500 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              className="bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700 shrink-0 rounded-full px-2.5 py-1.5 transition-colors"
             >
               <KeyRound size={16} />
             </button>
@@ -244,16 +244,16 @@ export function FamilyPage() {
                         return (
                           <li
                             key={member.id}
-                            className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+                            className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
                           >
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium">
                                 {member.profiles?.display_name ?? 'Üye'}
                                 {isSelf && (
-                                  <span className="text-zinc-400"> · sen</span>
+                                  <span className="text-ink-400"> · sen</span>
                                 )}
                               </p>
-                              <p className="text-xs text-zinc-400">
+                              <p className="text-ink-400 text-xs">
                                 {member.role === 'owner' ? 'Yönetici' : 'Üye'}
                               </p>
                               {memberShares.length > 0 && (
@@ -262,7 +262,7 @@ export function FamilyPage() {
                                     isSelf ? (
                                       <span
                                         key={share.id}
-                                        className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                                        className="bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400 rounded-full px-2.5 py-1 text-[11px] font-medium"
                                       >
                                         {MODULE_LABELS[share.module]}
                                         {levelSuffix(share.level)}
@@ -273,7 +273,7 @@ export function FamilyPage() {
                                         onClick={() =>
                                           setViewing({ member, share })
                                         }
-                                        className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+                                        className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors"
                                       >
                                         {MODULE_LABELS[share.module]}
                                         {levelSuffix(share.level)}
@@ -310,7 +310,7 @@ export function FamilyPage() {
                   )}
 
                   <Section title="Paylaşımlarım">
-                    <p className="mb-3 text-xs text-zinc-400">
+                    <p className="text-ink-400 mb-3 text-xs">
                       <strong>Tam:</strong> eklediğin her kayıt otomatik Grup
                       Özeti&apos;ne düşer. <strong>Sor:</strong> eklerken
                       &quot;Sadece ben / Aile ile&quot; diye sorulur.{' '}
@@ -429,9 +429,9 @@ function ProfileGate() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 space-y-4 rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 mt-6 space-y-4 rounded-3xl bg-white p-5 shadow-sm dark:shadow-none"
     >
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 text-sm">
         Grup üyeleri seni bu adla görecek. Önce kendini tanıtalım:
       </p>
       <TextField
@@ -452,7 +452,7 @@ function ProfileGate() {
 }
 
 const selectClass =
-  'w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20'
+  'w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:focus:border-brand-500 dark:focus:ring-brand-500/20'
 
 function CurrencyField({
   value,
@@ -468,7 +468,7 @@ function CurrencyField({
     <div className="space-y-1.5">
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
       >
         Ortak kasa para birimi
       </label>
@@ -484,7 +484,7 @@ function CurrencyField({
           </option>
         ))}
       </select>
-      {hint && <p className="text-xs text-zinc-400">{hint}</p>}
+      {hint && <p className="text-ink-400 text-xs">{hint}</p>}
     </div>
   )
 }
@@ -618,7 +618,7 @@ function JoinForm({ onDone }: { onDone: () => void }) {
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase())}
       />
-      <p className="text-xs text-zinc-400">
+      <p className="text-ink-400 text-xs">
         Kod, davetin gönderildiği e-posta adresiyle giriş yapmış olmanı
         gerektirir.
       </p>
@@ -666,7 +666,7 @@ function InviteForm({
   if (createdCode) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 text-sm">
           Davet hazır! Bu kodu {email} adresinin sahibiyle paylaş — uygulamaya
           kayıt olup Gruplarım → kod ile katılabilir. Kod 7 gün geçerli.
         </p>
@@ -691,7 +691,7 @@ function InviteForm({
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <p className="text-xs text-zinc-400">
+      <p className="text-ink-400 text-xs">
         Kod yalnızca bu e-postayla giriş yapan kişi tarafından kullanılabilir.
       </p>
       {error && (
@@ -711,16 +711,16 @@ function InviteRow({
 }) {
   const cancel = useCancelInvite()
   return (
-    <li className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none">
+    <li className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none">
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{invite.invited_email}</p>
-        <p className="text-xs text-zinc-400 tabular-nums">Kod: {invite.code}</p>
+        <p className="text-ink-400 text-xs tabular-nums">Kod: {invite.code}</p>
       </div>
       <CopyButton text={invite.code} compact />
       <button
         aria-label="Daveti iptal et"
         onClick={() => cancel.mutate(invite.id)}
-        className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+        className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />
       </button>
@@ -746,7 +746,7 @@ function CopyButton({ text, compact }: { text: string; compact?: boolean }) {
       <button
         aria-label="Kodu kopyala"
         onClick={copy}
-        className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-indigo-50 hover:text-indigo-600 dark:text-zinc-600 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400"
+        className="text-ink-300 hover:bg-brand-50 hover:text-brand-600 dark:text-ink-600 dark:hover:bg-brand-500/10 dark:hover:text-brand-400 rounded-full p-1.5 transition-colors"
       >
         {copied ? <Check size={15} /> : <Copy size={15} />}
       </button>
@@ -788,9 +788,9 @@ function ShareRow({
         ]
 
   return (
-    <li className="rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none">
+    <li className="shadow-ink-200/60 dark:bg-ink-900 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
       <div className="mb-2.5 flex items-center gap-2">
-        <Icon size={16} className="text-indigo-500" />
+        <Icon size={16} className="text-brand-500" />
         <p className="text-sm font-medium">{module.label}</p>
       </div>
       <Segmented<ShareChoice>
@@ -823,7 +823,7 @@ function RemoveMemberButton({
       aria-label={`${name} üyesini çıkar`}
       onClick={() => remove.mutate(memberRowId)}
       disabled={remove.isPending}
-      className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+      className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:hover:bg-red-500/10 dark:hover:text-red-400"
     >
       <Trash2 size={15} />
     </button>
@@ -868,7 +868,7 @@ function DangerButton({
       >
         {armed ? `Emin misin? Tekrar dokun: ${label}` : label}
       </button>
-      <p className="mt-1 text-center text-xs text-zinc-400">{note}</p>
+      <p className="text-ink-400 mt-1 text-center text-xs">{note}</p>
     </div>
   )
 }

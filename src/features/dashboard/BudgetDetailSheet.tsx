@@ -148,7 +148,7 @@ export function BudgetDetailSheet({ open, onClose }: BudgetDetailSheetProps) {
         <Link
           to="/budget"
           onClick={onClose}
-          className="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition-colors hover:bg-indigo-500"
+          className="bg-brand-600 shadow-brand-600/20 hover:bg-brand-500 block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors"
         >
           Bütçe sayfasına git
         </Link>
@@ -184,10 +184,10 @@ function DetailRow({
   tone?: 'positive'
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800">
+    <div className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{label}</p>
-        {sub && <p className="text-xs text-zinc-400">{sub}</p>}
+        {sub && <p className="text-ink-400 text-xs">{sub}</p>}
       </div>
       <p
         className={`shrink-0 text-sm font-semibold tabular-nums ${
@@ -201,5 +201,5 @@ function DetailRow({
 }
 
 function EmptyLine({ text }: { text: string }) {
-  return <p className="text-xs text-zinc-400">{text}</p>
+  return <p className="text-ink-400 text-xs">{text}</p>
 }

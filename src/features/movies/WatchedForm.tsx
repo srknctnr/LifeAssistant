@@ -40,12 +40,12 @@ export function WatchedForm({ movie, onDone }: WatchedFormProps) {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800">
+      <div className="bg-ink-50 dark:bg-ink-800 rounded-2xl p-4">
         <p className="font-medium">{movie.title}</p>
       </div>
 
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Puanın
         </span>
         <StarRating value={rating} onChange={setRating} />

@@ -9,9 +9,16 @@ import type { ExpenseItem } from '@/features/budget/api'
 import { CategoryPicker } from '@/features/budget/CategoryPicker'
 import {
   useCreateExpenseItem,
+  useDeleteExpenseItem,
   useUpdateExpenseItem,
 } from '@/features/budget/hooks'
 import { PERIOD_LABELS, type ExpensePeriod } from '@/features/budget/money'
+import {
+  ChangeScopeField,
+  needsScope,
+  type ChangeScope,
+} from '@/features/budget/ChangeScopeField'
+import { EndLineActions } from '@/features/budget/EndLineActions'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
@@ -34,6 +41,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
   const { session } = useAuth()
   const createExpenseItem = useCreateExpenseItem()
   const updateExpenseItem = useUpdateExpenseItem()
+  const removeRow = useDeleteExpenseItem()
   const [name, setName] = useState(item?.name ?? '')
   const [amount, setAmount] = useState(item ? String(item.amount) : '')
   const [isOnce, setIsOnce] = useState(item?.period === 'once')
@@ -48,9 +56,18 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
   const [familyVisible, setFamilyVisible] = useState(
     item?.is_family_visible ?? false,
   )
+  const [scope, setScope] = useState<ChangeScope>('from-now')
   const [error, setError] = useState<string | null>(null)
 
   const isPending = createExpenseItem.isPending || updateExpenseItem.isPending
+
+  const asksScope =
+    !isOnce &&
+    item?.period !== 'once' &&
+    needsScope(item, {
+      amount: parseAmountInput(amount),
+      changed: period !== item?.period,
+    })
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -82,7 +99,15 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
 
     try {
       if (item) {
-        await updateExpenseItem.mutateAsync({ id: item.id, patch: values })
+        await updateExpenseItem.mutateAsync({
+          id: item.id,
+          patch: {
+            ...values,
+            ...(asksScope && scope === 'always'
+              ? { corrected_at: new Date().toISOString() }
+              : {}),
+          },
+        })
       } else {
         await createExpenseItem.mutateAsync({
           user_id: session.user.id,
@@ -127,7 +152,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
         />
       ) : (
         <div className="space-y-1.5">
-          <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
             Periyot
           </span>
           <Segmented<RecurringPeriod>
@@ -138,6 +163,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
         </div>
       )}
       <CategoryPicker value={category} onChange={setCategory} />
+      {asksScope && <ChangeScopeField value={scope} onChange={setScope} />}
       {shareMode === 'ask' && (
         <FamilyVisibilityField
           value={familyVisible}
@@ -152,6 +178,16 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
       <Button type="submit" isLoading={isPending} className="w-full">
         Kaydet
       </Button>
+
+      {item && (
+        <EndLineActions
+          table="expense_items"
+          row={item}
+          recurring={item.period !== 'once'}
+          onDelete={() => removeRow.mutateAsync(item.id)}
+          onDone={onDone}
+        />
+      )}
     </form>
   )
 }

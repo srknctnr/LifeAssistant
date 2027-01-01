@@ -1,12 +1,44 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/bricolage-grotesque';
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * One accent (brand), one neutral (ink), and two hues that only ever mean
+ * "whose time is this": family is blue (sky), mine is amber. Anything else on
+ * screen is a state — red for overspent, emerald for done.
+ */
 @theme {
   --font-sans:
-    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     Roboto, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+
+  --color-brand-50: #edf6f2;
+  --color-brand-100: #ddede6;
+  --color-brand-200: #bfddd0;
+  --color-brand-300: #8fc4af;
+  --color-brand-400: #55ad8c;
+  --color-brand-500: #17805f;
+  --color-brand-600: #0a6a4d;
+  --color-brand-700: #085640;
+  --color-brand-800: #074433;
+  --color-brand-900: #063629;
+  --color-brand-950: #03211a;
+
+  --color-ink-50: #f1f4f3;
+  --color-ink-100: #e6ebe9;
+  --color-ink-200: #dce3e0;
+  --color-ink-300: #a9b6b0;
+  --color-ink-400: #5f6f69;
+  --color-ink-500: #55655f;
+  --color-ink-600: #42514b;
+  --color-ink-700: #31443c;
+  --color-ink-800: #1d332b;
+  --color-ink-900: #10221c;
+  --color-ink-950: #081410;
 }
 
 :root {
@@ -15,10 +47,34 @@
 
 .dark {
   color-scheme: dark;
+  /* the same step is small secondary text in both themes, so it has to lift
+     with the background to stay readable */
+  --color-ink-400: #9aaaa3;
+  --color-ink-500: #a3b2ab;
 }
 
 @layer base {
   body {
-    @apply bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+    @apply bg-ink-50 text-ink-900 dark:bg-ink-950 dark:text-ink-100 font-sans antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

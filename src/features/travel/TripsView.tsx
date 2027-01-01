@@ -63,10 +63,10 @@ export function TripsView() {
                   >
                     <button
                       onClick={() => setOpenTrip(trip)}
-                      className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left shadow-sm shadow-zinc-200/60 transition-transform hover:-translate-y-0.5 dark:shadow-none ${
+                      className={`shadow-ink-200/60 flex w-full items-center gap-3 rounded-2xl p-4 text-left shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none ${
                         phase === 'past'
-                          ? 'bg-zinc-50 opacity-70 dark:bg-zinc-900/60'
-                          : 'bg-white dark:bg-zinc-900'
+                          ? 'bg-ink-50 dark:bg-ink-900/60 opacity-70'
+                          : 'dark:bg-ink-900 bg-white'
                       }`}
                     >
                       <span className="shrink-0 text-2xl">
@@ -76,13 +76,13 @@ export function TripsView() {
                         <span className="block truncate font-medium">
                           {trip.title}
                         </span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-400">
+                        <span className="text-ink-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
                           <span>
                             {trip.destination ? `${trip.destination} · ` : ''}
                             {formatDate(trip.starts_on)}
                           </span>
                           {name && (
-                            <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                            <span className="bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium">
                               <Users size={9} /> {name}
                             </span>
                           )}
@@ -93,8 +93,8 @@ export function TripsView() {
                           phase === 'ongoing'
                             ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                             : phase === 'upcoming'
-                              ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
-                              : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800'
+                              ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400'
+                              : 'bg-ink-100 text-ink-400 dark:bg-ink-800'
                         }`}
                       >
                         {phase === 'ongoing'

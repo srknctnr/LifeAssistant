@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   expenseTotalsByCategory,
+  incomeStillToCome,
   monthlyEquivalent,
   monthlyExpenseTotal,
   monthlyFlowSeries,
@@ -566,5 +567,84 @@ describe('the header and the chart agree about a month', () => {
     expect(series.find((m) => m.key === '2026-06')?.spent).toBe(2000)
     expect(series.find((m) => m.key === '2026-07')?.spent).toBe(700)
     expect(series.find((m) => m.key === '2026-05')?.spent).toBe(0)
+  })
+})
+
+describe('past months stay what they were', () => {
+  const rent = {
+    amount: 27500,
+    period: 'monthly' as const,
+    expense_date: null,
+    is_active: true,
+    created_at: '2026-05-10T09:00:00Z',
+    past_values: [
+      { until: '2026-08', amount: 15000, period: 'monthly', is_active: true },
+      { until: '2026-12', amount: 22000, period: 'monthly', is_active: true },
+    ],
+  }
+
+  it('reads the amount that was true in the month asked about', () => {
+    const at = (y: number, m: number) =>
+      monthlyExpenseTotal([rent], new Date(y, m - 1, 15))
+    expect(at(2026, 4)).toBe(0) // not created yet
+    expect(at(2026, 8)).toBe(15000)
+    expect(at(2026, 9)).toBe(22000)
+    expect(at(2026, 12)).toBe(22000)
+    expect(at(2027, 1)).toBe(27500)
+  })
+
+  it('keeps an ended line in the months it was true', () => {
+    const ended = { ...rent, past_values: [], ended_on: '2027-01-01' }
+    expect(monthlyExpenseTotal([ended], new Date(2026, 11, 1))).toBe(27500)
+    expect(monthlyExpenseTotal([ended], new Date(2027, 0, 1))).toBe(0)
+  })
+
+  it('does not let a pause reach back into months that were saved', () => {
+    const paused = {
+      ...rent,
+      is_active: false,
+      past_values: [
+        { until: '2026-12', amount: 9000, period: 'monthly', is_active: true },
+      ],
+    }
+    expect(monthlyExpenseTotal([paused], new Date(2026, 11, 1))).toBe(9000)
+    expect(monthlyExpenseTotal([paused], new Date(2027, 0, 1))).toBe(0)
+  })
+
+  it('agrees with the month strip for every month', () => {
+    const today = new Date(2027, 0, 10)
+    for (const flow of monthlyFlowSeries({
+      incomes: [],
+      expenses: [rent],
+      today,
+    })) {
+      expect(flow.expense).toBe(monthlyExpenseTotal([rent], flow.date))
+    }
+  })
+
+  it('survives a history column that is not what it should be', () => {
+    for (const past_values of [null, undefined, {}, [null], [{ amount: 1 }]]) {
+      expect(
+        monthlyExpenseTotal([{ ...rent, past_values }], new Date(2026, 11, 1)),
+      ).toBe(27500)
+    }
+  })
+})
+
+describe('incomeStillToCome', () => {
+  const salary = { amount: 68000, income_date: null, salary_day: 15 }
+
+  it('names what has not landed, and when', () => {
+    expect(incomeStillToCome([salary], new Date(2027, 0, 3))).toEqual({
+      amount: 68000,
+      day: 15,
+    })
+    expect(incomeStillToCome([salary], new Date(2027, 0, 15))).toBeNull()
+  })
+
+  it('lands a 31st salary on the last day of a short month', () => {
+    const late = { ...salary, salary_day: 31 }
+    expect(incomeStillToCome([late], new Date(2027, 1, 27))?.day).toBe(28)
+    expect(incomeStillToCome([late], new Date(2027, 1, 28))).toBeNull()
   })
 })

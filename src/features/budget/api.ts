@@ -1,4 +1,5 @@
 import type { Tables, TablesInsert, TablesUpdate } from '@/lib/database.types'
+import { todayISO } from '@/lib/dates'
 import { currentUserId, supabase } from '@/lib/supabase'
 
 export type Income = Tables<'incomes'>
@@ -86,6 +87,26 @@ export async function updateExpenseItem(params: {
 export async function deleteExpenseItem(id: string): Promise<void> {
   const { error } = await supabase.from('expense_items').delete().eq('id', id)
   if (error) throw error
+}
+
+/**
+ * A line that stops, as opposed to one that never was.
+ *
+ * Deleting it takes it out of every month it was ever true in, which is right
+ * for a typo and wrong for a subscription you cancelled. Ending keeps the
+ * months before this one exactly as they were.
+ */
+export async function endBudgetLine(params: {
+  table: 'incomes' | 'expense_items'
+  id: string
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from(params.table)
+    .update({ ended_on: `${todayISO().slice(0, 7)}-01` })
+    .eq('id', params.id)
+    .select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error('Bu kaydı değiştirme yetkin yok.')
 }
 
 export async function listTransactions(): Promise<Transaction[]> {

@@ -116,7 +116,7 @@ function BudgetViewer({ ownerId, full }: { ownerId: string; full: boolean }) {
       </div>
 
       {!full && (
-        <p className="text-xs text-zinc-400">
+        <p className="text-ink-400 text-xs">
           Özet paylaşım: kalem ayrıntıları görünmez.
         </p>
       )}
@@ -208,19 +208,19 @@ function WishlistViewer({ ownerId }: { ownerId: string }) {
           return (
             <div
               key={goal.id}
-              className="rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800"
+              className="bg-ink-50 dark:bg-ink-800 rounded-xl px-3.5 py-2.5"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-sm font-medium">
                   {goal.wishlist_items?.name ?? 'Hedef'}
                 </p>
-                <p className="text-xs text-zinc-400 tabular-nums">
+                <p className="text-ink-400 text-xs tabular-nums">
                   %{Math.round(progress * 100)}
                 </p>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+              <div className="bg-ink-200 dark:bg-ink-700 mt-1.5 h-1.5 overflow-hidden rounded-full">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                  className="bg-brand-600 h-full rounded-full"
                   style={{ width: `${progress * 100}%` }}
                 />
               </div>
@@ -288,7 +288,7 @@ function MovieViewerRow({
 }) {
   const poster = tmdbPosterUrl(movie.poster_path)
   return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-zinc-50 px-3 py-2 dark:bg-zinc-800">
+    <div className="bg-ink-50 dark:bg-ink-800 flex items-center gap-2.5 rounded-xl px-3 py-2">
       {poster ? (
         <img
           src={poster}
@@ -296,7 +296,7 @@ function MovieViewerRow({
           className="h-10 w-7 shrink-0 rounded object-cover"
         />
       ) : (
-        <span className="flex h-10 w-7 shrink-0 items-center justify-center rounded bg-zinc-200 text-zinc-400 dark:bg-zinc-700">
+        <span className="bg-ink-200 text-ink-400 dark:bg-ink-700 flex h-10 w-7 shrink-0 items-center justify-center rounded">
           <Clapperboard size={12} />
         </span>
       )}
@@ -347,7 +347,7 @@ function CalendarViewer({ ownerId }: { ownerId: string }) {
         return (
           <div
             key={category.id}
-            className="flex items-center justify-between rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800"
+            className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between rounded-xl px-3.5 py-2.5"
           >
             <p className="truncate text-sm font-medium">
               {category.emoji ? `${category.emoji} ` : ''}
@@ -355,7 +355,7 @@ function CalendarViewer({ ownerId }: { ownerId: string }) {
             </p>
             <span
               className={`text-xs font-semibold tabular-nums ${
-                met ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'
+                met ? 'text-emerald-600 dark:text-emerald-400' : 'text-ink-400'
               }`}
             >
               {count}
@@ -371,8 +371,8 @@ function CalendarViewer({ ownerId }: { ownerId: string }) {
 
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800">
-      <p className="text-xs text-zinc-400">{label}</p>
+    <div className="bg-ink-50 dark:bg-ink-800 rounded-xl px-3.5 py-2.5">
+      <p className="text-ink-400 text-xs">{label}</p>
       <p className="mt-0.5 text-sm font-semibold tabular-nums">{value}</p>
     </div>
   )
@@ -396,7 +396,7 @@ function ViewerGroup({
       {pending ? (
         <SkeletonRows count={1} />
       ) : isEmpty ? (
-        <p className="text-xs text-zinc-400">Kayıt yok.</p>
+        <p className="text-ink-400 text-xs">Kayıt yok.</p>
       ) : (
         <div className="space-y-1.5">{children}</div>
       )}
@@ -414,10 +414,10 @@ function ViewerRow({
   amount: string
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800">
+    <div className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{label}</p>
-        {sub && <p className="text-xs text-zinc-400">{sub}</p>}
+        {sub && <p className="text-ink-400 text-xs">{sub}</p>}
       </div>
       <p className="shrink-0 text-sm font-semibold tabular-nums">{amount}</p>
     </div>

@@ -49,7 +49,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
 
   return (
     <div className="space-y-1.5">
-      <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
         Kategori
       </span>
       <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto pr-1">
@@ -70,7 +70,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex shrink-0 items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-500 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-indigo-500 dark:hover:text-indigo-400"
+            className="border-ink-300 text-ink-500 hover:border-brand-400 hover:text-brand-600 dark:border-ink-700 dark:text-ink-400 dark:hover:border-brand-500 dark:hover:text-brand-400 flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1.5 text-xs font-medium transition-colors"
           >
             <Plus size={12} strokeWidth={2.4} /> Yeni
           </button>
@@ -89,13 +89,13 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
               }
             }}
             placeholder="Yeni kategori adı"
-            className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+            className="border-ink-200 text-ink-900 placeholder:text-ink-400 focus:border-brand-400 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20 w-full rounded-xl border bg-white px-3.5 py-2 text-sm transition focus:ring-4 focus:outline-none"
           />
           <button
             type="button"
             onClick={() => void handleAdd()}
             disabled={createCategory.isPending || !newName.trim()}
-            className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-60"
+            className="bg-brand-600 hover:bg-brand-500 shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-colors disabled:opacity-60"
           >
             Ekle
           </button>
@@ -120,8 +120,8 @@ function PickerChip({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
         active
-          ? 'bg-indigo-600 text-white'
-          : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+          ? 'bg-brand-600 text-white'
+          : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
       }`}
     >
       {label}

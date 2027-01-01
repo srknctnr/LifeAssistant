@@ -78,7 +78,7 @@ export function PackingList({
         <p className="flex items-center gap-1.5 text-sm font-semibold tracking-tight">
           🧳 Bavul
           {progress.total > 0 && (
-            <span className="text-xs font-medium text-zinc-400 tabular-nums">
+            <span className="text-ink-400 text-xs font-medium tabular-nums">
               {progress.done}/{progress.total}
             </span>
           )}
@@ -92,9 +92,9 @@ export function PackingList({
       </div>
 
       {progress.total > 0 && (
-        <div className="mb-2.5 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+        <div className="bg-ink-100 dark:bg-ink-800 mb-2.5 h-1.5 overflow-hidden rounded-full">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-500"
+            className="h-full rounded-full bg-sky-600"
             initial={{ width: 0 }}
             animate={{ width: `${progress.ratio * 100}%` }}
             transition={{ type: 'spring', stiffness: 90, damping: 22 }}
@@ -105,7 +105,7 @@ export function PackingList({
       {items.isPending ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <p className="mb-2.5 text-sm text-zinc-400">
+        <p className="text-ink-400 mb-2.5 text-sm">
           {isGroupTrip
             ? 'Herkes kendi tikini atar. Çadır gibi ortak bir şeyi işaretleyince herkes için kapanır.'
             : 'Yanına alacaklarını yaz; tik atınca üstü çizilir.'}
@@ -115,7 +115,7 @@ export function PackingList({
           {groups.map((group) => (
             <div key={group.category ?? '__loose__'}>
               {group.category && (
-                <p className="mb-1 text-xs font-medium text-zinc-400">
+                <p className="text-ink-400 mb-1 text-xs font-medium">
                   {group.category}
                 </p>
               )}
@@ -150,7 +150,7 @@ export function PackingList({
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Eşya ekle…"
           aria-label="Eşya ekle"
-          className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:focus:border-sky-500 dark:focus:ring-sky-500/20"
+          className="border-ink-200 dark:border-ink-700 dark:bg-ink-800 min-w-0 flex-1 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 focus:outline-none dark:focus:border-sky-500 dark:focus:ring-sky-500/20"
         />
         <button
           type="submit"
@@ -208,7 +208,7 @@ function PackingRowView({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 shadow-sm dark:shadow-none"
     >
       <button
         onClick={onToggle}
@@ -217,7 +217,7 @@ function PackingRowView({
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
           done
             ? 'border-emerald-500 bg-emerald-500 text-white'
-            : 'border-zinc-300 text-transparent hover:border-emerald-400 dark:border-zinc-600'
+            : 'border-ink-300 dark:border-ink-600 text-transparent hover:border-emerald-400'
         }`}
       >
         <Check size={14} strokeWidth={3} />
@@ -226,15 +226,15 @@ function PackingRowView({
       <span className="min-w-0 flex-1">
         <span
           className={`block truncate text-sm ${
-            done ? 'text-zinc-400 line-through' : ''
+            done ? 'text-ink-400 line-through' : ''
           }`}
         >
           {item.title}
         </span>
         {isGroupTrip && (item.is_group_item || checkedLabel) && (
-          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-400">
+          <span className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
             {item.is_group_item && (
-              <span className="flex items-center gap-1 rounded-full bg-zinc-100 px-1.5 py-0.5 font-medium dark:bg-zinc-800">
+              <span className="bg-ink-100 dark:bg-ink-800 flex items-center gap-1 rounded-full px-1.5 py-0.5 font-medium">
                 <Users size={10} /> Ortak
               </span>
             )}
@@ -261,7 +261,7 @@ function PackingRowView({
           className={`shrink-0 rounded-full p-1.5 transition-colors ${
             item.is_group_item
               ? 'text-sky-600 dark:text-sky-400'
-              : 'text-zinc-300 hover:text-zinc-500 dark:text-zinc-600'
+              : 'text-ink-300 hover:text-ink-500 dark:text-ink-600'
           }`}
         >
           <Users size={14} />
@@ -275,7 +275,7 @@ function PackingRowView({
         className={`shrink-0 rounded-full p-1.5 transition-colors ${
           armed
             ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'
-            : 'text-zinc-300 hover:text-red-500 dark:text-zinc-600'
+            : 'text-ink-300 dark:text-ink-600 hover:text-red-500'
         }`}
       >
         <Trash2 size={14} />

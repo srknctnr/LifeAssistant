@@ -50,6 +50,6 @@ export function GoalPaceLine({
   }
 
   return (
-    <p className={`text-xs text-zinc-400 ${className}`}>Planında gidiyorsun</p>
+    <p className={`text-ink-400 text-xs ${className}`}>Planında gidiyorsun</p>
   )
 }

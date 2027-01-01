@@ -47,7 +47,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             onClick={() => setManualMode(false)}
-            className="mx-auto block text-sm font-medium text-zinc-500 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+            className="text-ink-500 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400 mx-auto block text-sm font-medium transition-colors"
           >
             ← Aramaya dön
           </button>
@@ -66,7 +66,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
       <div className="relative">
         <Search
           size={16}
-          className="absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-400"
+          className="text-ink-400 absolute top-1/2 left-3.5 -translate-y-1/2"
         />
         <input
           autoFocus
@@ -76,7 +76,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
             isTmdbConfigured ? 'TMDB’de film ara…' : 'IMDb’de film ara…'
           }
           aria-label="Film ara"
-          className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pr-4 pl-10 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+          className="border-ink-200 text-ink-900 placeholder:text-ink-400 focus:border-brand-400 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20 w-full rounded-xl border bg-white py-2.5 pr-4 pl-10 text-sm transition focus:ring-4 focus:outline-none"
         />
       </div>
 
@@ -88,7 +88,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
       )}
 
       {!isTmdbConfigured && (
-        <p className="text-xs text-zinc-400">
+        <p className="text-ink-400 text-xs">
           IMDb araması orijinal (İngilizce) film adlarıyla çalışır. TMDB
           anahtarı eklenince Türkçe arama ve vizyondakiler açılır.
         </p>
@@ -96,8 +96,8 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
 
       {results.isFetching && (
         <div className="space-y-2">
-          <div className="h-16 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
-          <div className="h-16 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
+          <div className="bg-ink-100 dark:bg-ink-800 h-16 animate-pulse rounded-xl" />
+          <div className="bg-ink-100 dark:bg-ink-800 h-16 animate-pulse rounded-xl" />
         </div>
       )}
 
@@ -121,7 +121,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
                 <button
                   onClick={() => handlePick(result)}
                   disabled={addingKey !== null}
-                  className="flex w-full items-center gap-3 rounded-xl bg-zinc-50 p-2.5 text-left transition-colors hover:bg-indigo-50 disabled:opacity-60 dark:bg-zinc-800 dark:hover:bg-indigo-500/10"
+                  className="bg-ink-50 hover:bg-brand-50 dark:bg-ink-800 dark:hover:bg-brand-500/10 flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors disabled:opacity-60"
                 >
                   {poster ? (
                     <img
@@ -130,7 +130,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
                       className="h-14 w-10 shrink-0 rounded-lg object-cover"
                     />
                   ) : (
-                    <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-zinc-400 dark:bg-zinc-700">
+                    <span className="bg-ink-200 text-ink-400 dark:bg-ink-700 flex h-14 w-10 shrink-0 items-center justify-center rounded-lg">
                       <Clapperboard size={16} />
                     </span>
                   )}
@@ -138,7 +138,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
                     <span className="block truncate text-sm font-medium">
                       {result.title}
                     </span>
-                    <span className="mt-0.5 flex items-center gap-2 text-xs text-zinc-400">
+                    <span className="text-ink-400 mt-0.5 flex items-center gap-2 text-xs">
                       {result.year && <span>{result.year}</span>}
                       {result.tmdbScore && (
                         <span className="flex items-center gap-0.5 tabular-nums">
@@ -156,7 +156,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
                   {addingKey === key && (
                     <Loader2
                       size={16}
-                      className="animate-spin text-indigo-500"
+                      className="text-brand-500 animate-spin"
                     />
                   )}
                 </button>
@@ -173,7 +173,7 @@ export function AddMovieSearch({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         onClick={() => setManualMode(true)}
-        className="mx-auto block text-sm font-medium text-zinc-500 transition-colors hover:text-indigo-600 dark:text-zinc-400 dark:hover:text-indigo-400"
+        className="text-ink-500 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400 mx-auto block text-sm font-medium transition-colors"
       >
         Listede yok mu? Elle ekle
       </button>

@@ -99,7 +99,7 @@ export function MovieForm({ movie, onDone }: MovieFormProps) {
         onChange={(e) => setPlannedFor(e.target.value)}
       />
       {dateLocked && (
-        <p className="-mt-2 text-xs text-zinc-400">
+        <p className="text-ink-400 -mt-2 text-xs">
           {linkedEvent
             ? 'Film günü takvimdeki etkinlikten geliyor.'
             : 'Takvim kontrol ediliyor…'}

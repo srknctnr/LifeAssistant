@@ -95,7 +95,7 @@ export function MonthReportCard() {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mt-6 rounded-3xl bg-white p-5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 mt-6 rounded-3xl bg-white p-5 shadow-sm dark:shadow-none"
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold tracking-tight">
@@ -104,7 +104,7 @@ export function MonthReportCard() {
         <button
           onClick={dismiss}
           aria-label="Ay raporunu kapat"
-          className="-mt-1 -mr-1 shrink-0 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-800"
+          className="text-ink-300 hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 -mt-1 -mr-1 shrink-0 rounded-full p-1.5 transition-colors"
         >
           <X size={15} />
         </button>
@@ -121,7 +121,7 @@ export function MonthReportCard() {
           ? `${formatMoney(report.left)} artırdın`
           : `${formatMoney(-report.left)} aştın`}
       </p>
-      <p className="mt-0.5 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 mt-0.5 text-sm tabular-nums">
         {formatMoney(report.spent)} harcadın, planın{' '}
         {formatMoney(report.spendable)}
         {delta !== null && delta !== 0 && (
@@ -144,19 +144,17 @@ export function MonthReportCard() {
           {report.topCategories.map((c) => (
             <span
               key={c.category}
-              className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              className="bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-300 rounded-full px-2.5 py-1 text-xs font-medium"
             >
               {c.category} · {formatMoney(c.total)}{' '}
-              <span className="text-zinc-400">
-                %{Math.round(c.share * 100)}
-              </span>
+              <span className="text-ink-400">%{Math.round(c.share * 100)}</span>
             </span>
           ))}
         </div>
       )}
 
       {extras.length > 0 && (
-        <p className="mt-2.5 text-xs text-zinc-400">{extras.join(' · ')}</p>
+        <p className="text-ink-400 mt-2.5 text-xs">{extras.join(' · ')}</p>
       )}
     </motion.div>
   )

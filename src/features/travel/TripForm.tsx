@@ -15,7 +15,7 @@ import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 
 const fieldClass =
-  'w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20'
+  'w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:focus:border-brand-500 dark:focus:ring-brand-500/20'
 
 const EMOJIS = ['✈️', '🏖️', '🏔️', '🎒', '🚗', '🏛️', '🗺️', '⛺']
 
@@ -129,7 +129,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
       />
 
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Simge
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -142,8 +142,8 @@ export function TripForm({ trip, onDone }: TripFormProps) {
               aria-label={`Simge ${option}`}
               className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg transition-colors ${
                 emoji === option
-                  ? 'bg-indigo-600'
-                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700'
+                  ? 'bg-brand-600'
+                  : 'bg-ink-100 hover:bg-ink-200 dark:bg-ink-800 dark:hover:bg-ink-700'
               }`}
             >
               {option}
@@ -174,7 +174,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
       <div className="space-y-1.5">
         <label
           htmlFor={groupId}
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
         >
           Kimlerle?
         </label>
@@ -192,7 +192,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
             </option>
           ))}
         </select>
-        <p className="text-xs text-zinc-400">
+        <p className="text-ink-400 text-xs">
           {canChangeGroup
             ? 'Bir grup seçersen gezi grubun olur: herkes görür, birlikte düzenlersiniz, masrafları Ortak Kasa’dan bölüşürsünüz.'
             : 'Grubu yalnızca geziyi kuran kişi değiştirebilir.'}
@@ -225,7 +225,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
         </button>
       )}
       {canDelete && (
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-ink-400 text-center text-xs">
           Gezi silinse de birikimin, bütçe kalemin ve takvim kaydın durur.
         </p>
       )}

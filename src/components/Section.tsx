@@ -16,7 +16,7 @@ export function Section({ title, onAdd, children }: SectionProps) {
           <button
             onClick={onAdd}
             aria-label={`${title} ekle`}
-            className="rounded-full bg-indigo-50 p-2 text-indigo-600 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+            className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 rounded-full p-2 transition-colors"
           >
             <Plus size={17} strokeWidth={2.4} />
           </button>

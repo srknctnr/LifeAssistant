@@ -55,7 +55,7 @@ export function AppLayout() {
     <button
       onClick={() => void signOut()}
       aria-label="Çıkış yap"
-      className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+      className="text-ink-400 hover:bg-ink-100 hover:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-300 rounded-full p-2 transition-colors"
     >
       <LogOut size={18} />
     </button>
@@ -63,7 +63,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-60 flex-col border-r border-zinc-200/70 px-4 py-6 md:flex dark:border-zinc-800/70">
+      <aside className="border-ink-200/70 dark:border-ink-800/70 sticky top-0 hidden h-dvh w-60 flex-col border-r px-4 py-6 md:flex">
         <div className="flex items-center gap-2.5 px-2">
           <img
             src={`${import.meta.env.BASE_URL}logo.svg`}
@@ -75,7 +75,7 @@ export function AppLayout() {
 
         <button
           onClick={() => setSpendOpen(true)}
-          className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition-transform hover:-translate-y-0.5"
+          className="bg-brand-600 mt-7 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
         >
           <Plus size={17} />
           Hızlı ekle
@@ -86,14 +86,14 @@ export function AppLayout() {
             <NavLink
               key={to}
               to={to}
-              className="relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-800 aria-[current=page]:text-indigo-600 dark:text-zinc-400 dark:hover:text-zinc-200 dark:aria-[current=page]:text-indigo-400"
+              className="text-ink-500 hover:text-ink-800 aria-[current=page]:text-brand-600 dark:text-ink-400 dark:hover:text-ink-200 dark:aria-[current=page]:text-brand-400 relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors"
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-desktop"
-                      className="absolute inset-0 rounded-xl bg-indigo-50 dark:bg-indigo-500/10"
+                      className="bg-brand-50 dark:bg-brand-500/10 absolute inset-0 rounded-xl"
                       transition={{
                         type: 'spring',
                         stiffness: 400,
@@ -149,8 +149,8 @@ export function AppLayout() {
           <Suspense
             fallback={
               <div className="mt-2 space-y-4">
-                <div className="h-8 w-40 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
-                <div className="h-40 animate-pulse rounded-3xl bg-zinc-100 dark:bg-zinc-800" />
+                <div className="bg-ink-100 dark:bg-ink-800 h-8 w-40 animate-pulse rounded-xl" />
+                <div className="bg-ink-100 dark:bg-ink-800 h-40 animate-pulse rounded-3xl" />
               </div>
             }
           >
@@ -165,7 +165,7 @@ export function AppLayout() {
         onClick={() => setSpendOpen(true)}
         aria-label="Hızlı ekle"
         whileTap={{ scale: 0.92 }}
-        className="fixed right-5 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-600/30 md:hidden"
+        className="bg-brand-600 fixed right-5 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-14 w-14 items-center justify-center rounded-full text-white md:hidden"
       >
         <Plus size={26} />
       </motion.button>
@@ -188,8 +188,8 @@ export function AppLayout() {
         <Suspense
           fallback={
             <div className="space-y-4">
-              <div className="h-12 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
-              <div className="h-12 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
+              <div className="bg-ink-100 dark:bg-ink-800 h-12 animate-pulse rounded-xl" />
+              <div className="bg-ink-100 dark:bg-ink-800 h-12 animate-pulse rounded-xl" />
             </div>
           }
         >
@@ -203,21 +203,21 @@ export function AppLayout() {
 
       <nav
         aria-label="Alt gezinme"
-        className="fixed inset-x-0 bottom-0 border-t border-zinc-200/70 bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden dark:border-zinc-800/70 dark:bg-zinc-950/80"
+        className="border-ink-200/70 dark:border-ink-800/70 dark:bg-ink-950/80 fixed inset-x-0 bottom-0 border-t bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
       >
         <div className="mx-auto flex max-w-md items-stretch justify-around">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className="relative flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium text-zinc-400 transition-colors aria-[current=page]:text-indigo-600 dark:text-zinc-500 dark:aria-[current=page]:text-indigo-400"
+              className="text-ink-400 aria-[current=page]:text-brand-600 dark:text-ink-500 dark:aria-[current=page]:text-brand-400 relative flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium transition-colors"
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-mobile"
-                      className="absolute -top-px h-0.5 w-10 rounded-full bg-indigo-600 dark:bg-indigo-400"
+                      className="bg-brand-600 dark:bg-brand-400 absolute -top-px h-0.5 w-10 rounded-full"
                       transition={{
                         type: 'spring',
                         stiffness: 400,

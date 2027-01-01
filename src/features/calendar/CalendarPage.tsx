@@ -113,7 +113,7 @@ export function CalendarPage() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Takvim</h1>
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
             Planların, etkinliklerin ve yaşam kategorilerin.
           </p>
         </div>
@@ -133,7 +133,7 @@ export function CalendarPage() {
 
       <motion.div
         layout
-        className="mt-3 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+        className="shadow-ink-200/60 dark:bg-ink-900 mt-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
       >
         <div className="mb-3 flex items-center justify-between">
           <button
@@ -145,7 +145,7 @@ export function CalendarPage() {
               )
             }
             aria-label={view === 'week' ? 'Önceki hafta' : 'Önceki ay'}
-            className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+            className="text-ink-400 hover:bg-ink-100 hover:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-300 rounded-full p-1.5 transition-colors"
           >
             <ChevronLeft size={17} />
           </button>
@@ -153,8 +153,8 @@ export function CalendarPage() {
             onClick={() => setSelected(new Date())}
             className={`text-sm font-medium ${
               isAway
-                ? 'text-indigo-600 dark:text-indigo-400'
-                : 'text-zinc-700 dark:text-zinc-200'
+                ? 'text-brand-600 dark:text-brand-400'
+                : 'text-ink-700 dark:text-ink-200'
             }`}
           >
             {view === 'week'
@@ -169,7 +169,7 @@ export function CalendarPage() {
               )
             }
             aria-label={view === 'week' ? 'Sonraki hafta' : 'Sonraki ay'}
-            className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+            className="text-ink-400 hover:bg-ink-100 hover:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-300 rounded-full p-1.5 transition-colors"
           >
             <ChevronRight size={17} />
           </button>
@@ -352,11 +352,11 @@ function DayPlans({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -16 }}
-            className={`flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none ${
+            className={`shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none ${
               isPast ? 'opacity-60' : ''
             }`}
           >
-            <span className="shrink-0 rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+            <span className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 shrink-0 rounded-lg p-2">
               {event.kind === 'movie' ? (
                 <Clapperboard size={15} />
               ) : (
@@ -369,7 +369,7 @@ function DayPlans({
               className="min-w-0 flex-1 text-left"
             >
               <p className="truncate text-sm font-medium">{event.title}</p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-400">
+              <p className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
                 {event.starts_at ? formatClock(event.starts_at) : 'Gün boyu'}
                 {event.kind === 'movie' && !event.movie_id && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
@@ -388,7 +388,7 @@ function DayPlans({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -16 }}
-            className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+            className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
           >
             <Bell
               size={14}
@@ -402,7 +402,7 @@ function DayPlans({
               onClick={() =>
                 setStatus.mutate({ id: reminder.id, status: 'done' })
               }
-              className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-zinc-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+              className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
             >
               <Check size={15} strokeWidth={2.4} />
             </button>
@@ -444,7 +444,7 @@ function CategoryCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <div className="flex items-center gap-2">
         <button onClick={onEdit} className="min-w-0 flex-1 text-left">
@@ -457,7 +457,7 @@ function CategoryCard({
           className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
             targetMet
               ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
-              : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+              : 'bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400'
           }`}
         >
           {weekCount}
@@ -467,7 +467,7 @@ function CategoryCard({
         <button
           aria-label={`${category.name} kategorisini sil`}
           onClick={() => deleteCategory.mutate(category.id)}
-          className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Trash2 size={15} />
         </button>
@@ -482,7 +482,7 @@ function CategoryCard({
           const done = Boolean(existing)
           return (
             <div key={iso} className="flex flex-col items-center gap-1">
-              <span className="text-[10px] font-medium text-zinc-400">
+              <span className="text-ink-400 text-[10px] font-medium">
                 {DAY_INITIALS[index]}
               </span>
               <button
@@ -503,9 +503,9 @@ function CategoryCard({
                 }
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-medium transition-colors ${
                   done
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
-                } ${isToday ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900' : ''} ${
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
+                } ${isToday ? 'ring-brand-400 dark:ring-offset-ink-900 ring-2 ring-offset-2 ring-offset-white' : ''} ${
                   isFuture ? 'opacity-35' : ''
                 }`}
               >
@@ -559,8 +559,8 @@ function AgendaSection({ selectedISO }: { selectedISO: string }) {
                   date < today
                     ? 'text-red-500 dark:text-red-400'
                     : date === today
-                      ? 'text-indigo-600 dark:text-indigo-400'
-                      : 'text-zinc-400'
+                      ? 'text-brand-600 dark:text-brand-400'
+                      : 'text-ink-400'
                 }`}
               >
                 {agendaDayLabel.format(new Date(date))}
@@ -570,7 +570,7 @@ function AgendaSection({ selectedISO }: { selectedISO: string }) {
                 {list.map((reminder) => (
                   <li
                     key={reminder.id}
-                    className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+                    className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
                   >
                     <Bell
                       size={14}
@@ -584,7 +584,7 @@ function AgendaSection({ selectedISO }: { selectedISO: string }) {
                       onClick={() =>
                         setStatus.mutate({ id: reminder.id, status: 'done' })
                       }
-                      className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-zinc-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+                      className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
                     >
                       <Check size={15} strokeWidth={2.4} />
                     </button>
@@ -639,7 +639,7 @@ function IcsExportButton() {
     <button
       onClick={download}
       disabled={!ready}
-      className="shrink-0 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-semibold text-zinc-600 transition-colors hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      className="border-ink-200 text-ink-600 hover:bg-ink-100 dark:border-ink-700 dark:text-ink-300 dark:hover:bg-ink-800 shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50"
     >
       <CalendarArrowDown size={14} className="mr-1.5 inline" />
       .ics indir

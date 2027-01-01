@@ -28,18 +28,18 @@ export function ResetPasswordPage() {
         <img
           src={`${import.meta.env.BASE_URL}logo.svg`}
           alt=""
-          className="h-14 w-14 rounded-2xl shadow-lg shadow-indigo-600/25"
+          className="h-14 w-14 rounded-2xl"
         />
         <h1 className="mt-5 text-xl font-semibold tracking-tight">
           Bağlantı geçersiz
         </h1>
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
           Şifre sıfırlama bağlantısının süresi dolmuş ya da bağlantı hatalı.
           Giriş ekranından yeni bir bağlantı isteyebilirsin.
         </p>
         <Link
           to="/auth"
-          className="mt-5 text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 mt-5 text-sm font-semibold"
         >
           Girişe dön
         </Link>
@@ -75,12 +75,12 @@ export function ResetPasswordPage() {
         <img
           src={`${import.meta.env.BASE_URL}logo.svg`}
           alt=""
-          className="h-14 w-14 rounded-2xl shadow-lg shadow-indigo-600/25"
+          className="h-14 w-14 rounded-2xl"
         />
         <h1 className="mt-5 text-xl font-semibold tracking-tight">
           Yeni şifre belirle
         </h1>
-        <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">
           Hesabın için yeni bir şifre seç.
         </p>
       </div>
@@ -101,7 +101,7 @@ export function ResetPasswordPage() {
             className={`text-xs ${
               passwordValid
                 ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-zinc-400'
+                : 'text-ink-400'
             }`}
           >
             {passwordValid ? '✓' : '•'} En az 6 karakter

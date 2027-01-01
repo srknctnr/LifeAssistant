@@ -79,7 +79,7 @@ export function MoviesPage() {
   return (
     <PageTransition>
       <h1 className="text-2xl font-semibold tracking-tight">Filmler</h1>
-      <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
         İzleme listen, puanların ve vizyondakiler.
       </p>
 
@@ -103,14 +103,14 @@ export function MoviesPage() {
           <div className="relative mt-4">
             <Search
               size={16}
-              className="absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-400"
+              className="text-ink-400 absolute top-1/2 left-3.5 -translate-y-1/2"
             />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Film ara…"
               aria-label="Film ara"
-              className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pr-4 pl-10 text-sm text-zinc-900 transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+              className="border-ink-200 text-ink-900 placeholder:text-ink-400 focus:border-brand-400 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20 w-full rounded-xl border bg-white py-2.5 pr-4 pl-10 text-sm transition focus:ring-4 focus:outline-none"
             />
           </div>
           <div className="mt-3">
@@ -140,9 +140,9 @@ export function MoviesPage() {
           )}
 
           {favoriteGenres.length > 0 && (
-            <p className="mt-3 text-xs text-zinc-400">
+            <p className="text-ink-400 mt-3 text-xs">
               En sevdiğin türler:{' '}
-              <span className="font-medium text-zinc-600 dark:text-zinc-300">
+              <span className="text-ink-600 dark:text-ink-300 font-medium">
                 {favoriteGenres.join(' · ')}
               </span>
               {taste.available
@@ -255,8 +255,8 @@ function GenreChip({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
         active
-          ? 'bg-indigo-600 text-white'
-          : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+          ? 'bg-brand-600 text-white'
+          : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
       }`}
     >
       {label}
@@ -305,7 +305,7 @@ function MoviePoster({
     <span
       className={
         tone === 'indigo'
-          ? 'rounded-xl bg-indigo-50 p-2.5 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
+          ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 rounded-xl p-2.5'
           : 'rounded-xl bg-emerald-50 p-2.5 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
       }
     >
@@ -331,12 +331,12 @@ function WatchlistRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <MoviePoster posterPath={movie.poster_path} tone="indigo" />
       <button onClick={onEdit} className="min-w-0 flex-1 text-left">
         <p className="truncate font-medium">{movie.title}</p>
-        <p className="mt-0.5 text-xs text-zinc-400">
+        <p className="text-ink-400 mt-0.5 text-xs">
           {movie.planned_for
             ? `Film günü · ${formatDate(movie.planned_for)}`
             : movie.release_date
@@ -353,14 +353,14 @@ function WatchlistRow({
       <button
         aria-label={`${movie.title} filmini izledim`}
         onClick={onWatched}
-        className="rounded-full p-2 text-zinc-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-zinc-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+        className="text-ink-300 dark:text-ink-600 rounded-full p-2 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
       >
         <Check size={17} strokeWidth={2.4} />
       </button>
       <button
         aria-label={`${movie.title} filmini sil`}
         onClick={() => deleteMovie.mutate(movie.id)}
-        className="-ml-1 rounded-full p-2 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+        className="text-ink-300 dark:text-ink-600 -ml-1 rounded-full p-2 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />
       </button>
@@ -378,7 +378,7 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <MoviePoster posterPath={movie.poster_path} tone="emerald" />
       <button onClick={onRate} className="min-w-0 flex-1 text-left">
@@ -386,7 +386,7 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
         <div className="mt-1 flex items-center gap-2">
           <StarRating value={movie.rating ?? 0} size={13} />
           {movie.watched_on && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-ink-400 text-xs">
               {formatDate(movie.watched_on)}
             </span>
           )}
@@ -404,14 +404,14 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
             patch: { status: 'to_watch', watched_on: null },
           })
         }
-        className="rounded-full p-2 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-400"
+        className="text-ink-300 hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400 rounded-full p-2 transition-colors"
       >
         <RotateCcw size={15} />
       </button>
       <button
         aria-label={`${movie.title} filmini sil`}
         onClick={() => deleteMovie.mutate(movie.id)}
-        className="-ml-1 rounded-full p-2 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+        className="text-ink-300 dark:text-ink-600 -ml-1 rounded-full p-2 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />
       </button>

@@ -175,7 +175,7 @@ function ReminderRow({
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{reminder.title}</p>
         <p
-          className={`text-xs ${isOverdue ? 'font-medium text-red-500 dark:text-red-400' : 'text-zinc-400'}`}
+          className={`text-xs ${isOverdue ? 'font-medium text-red-500 dark:text-red-400' : 'text-ink-400'}`}
         >
           {formatDate(reminder.due_on)}
           {isOverdue ? ' · gecikti' : ''}
@@ -184,7 +184,7 @@ function ReminderRow({
       {onAction && (
         <ChevronRight
           size={16}
-          className="-ml-1 shrink-0 text-zinc-300 dark:text-zinc-600"
+          className="text-ink-300 dark:text-ink-600 -ml-1 shrink-0"
         />
       )}
     </>
@@ -196,7 +196,7 @@ function ReminderRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       {onAction ? (
         <button
@@ -211,7 +211,7 @@ function ReminderRow({
       <button
         aria-label={`${reminder.title} hatırlatmasını tamamla`}
         onClick={() => setStatus.mutate({ id: reminder.id, status: 'done' })}
-        className="rounded-full p-2 text-zinc-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-zinc-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+        className="text-ink-300 dark:text-ink-600 rounded-full p-2 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
       >
         <Check size={17} strokeWidth={2.4} />
       </button>
@@ -220,7 +220,7 @@ function ReminderRow({
         onClick={() =>
           setStatus.mutate({ id: reminder.id, status: 'dismissed' })
         }
-        className="-ml-1 rounded-full p-2 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-400"
+        className="text-ink-300 hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400 -ml-1 rounded-full p-2 transition-colors"
       >
         <X size={17} />
       </button>

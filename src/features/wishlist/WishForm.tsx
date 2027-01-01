@@ -85,7 +85,7 @@ export function WishForm({ item, onDone }: WishFormProps) {
         onChange={(e) => setName(e.target.value)}
       />
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Tür
         </span>
         <Segmented<WishlistKind>

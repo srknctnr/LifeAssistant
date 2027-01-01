@@ -85,7 +85,7 @@ export function WishlistPage() {
   return (
     <PageTransition>
       <h1 className="text-2xl font-semibold tracking-tight">İstek Listesi</h1>
-      <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
         Bir istek ekle, tarihini seç; aylık biriktirme tutarını hesaplayıp
         bütçene ekleyelim.
       </p>
@@ -157,13 +157,13 @@ export function WishlistPage() {
                   <li key={goal.id}>
                     <button
                       onClick={() => setManageGoal(goal)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 text-left opacity-75 shadow-sm shadow-zinc-200/60 transition-opacity hover:opacity-100 dark:bg-zinc-900 dark:shadow-none"
+                      className="shadow-ink-200/60 dark:bg-ink-900 flex w-full items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 text-left opacity-75 shadow-sm transition-opacity hover:opacity-100 dark:shadow-none"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
                           🎉 {goal.wishlist_items?.name ?? 'Hedef'}
                         </p>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-ink-400 text-xs">
                           {formatDate(goal.updated_at)} · tamamlandı
                         </p>
                       </div>
@@ -269,23 +269,23 @@ function GoalCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className={`rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none ${
+      className={`shadow-ink-200/60 dark:bg-ink-900 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none ${
         isPaused ? 'opacity-70' : ''
       }`}
     >
       <div className="flex items-center gap-3">
-        <span className="rounded-xl bg-indigo-50 p-2.5 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+        <span className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 rounded-xl p-2.5">
           <Icon size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{name}</p>
-          <p className="text-xs text-zinc-400">
+          <p className="text-ink-400 text-xs">
             {targetDate ? formatDate(targetDate) : kindLabels[kind]} · aylık{' '}
             {formatMoney(goal.monthly_amount, goal.currency)}
           </p>
         </div>
         {isPaused ? (
-          <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+          <span className="bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400 rounded-full px-2.5 py-1 text-xs font-semibold">
             Duraklatıldı
           </span>
         ) : isComplete ? (
@@ -295,7 +295,7 @@ function GoalCard({
         ) : (
           <button
             onClick={onContribute}
-            className="flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+            className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
           >
             <PiggyBank size={14} />
             Katkı ekle
@@ -304,21 +304,21 @@ function GoalCard({
         <button
           onClick={onManage}
           aria-label={`${name} hedefini yönet`}
-          className="-mr-1 rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-500 dark:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-400"
+          className="text-ink-300 hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400 -mr-1 rounded-full p-1.5 transition-colors"
         >
           <MoreHorizontal size={17} />
         </button>
       </div>
 
-      <div className="mt-3.5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+      <div className="bg-ink-100 dark:bg-ink-800 mt-3.5 h-2 overflow-hidden rounded-full">
         <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+          className="bg-brand-600 h-full rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${progress * 100}%` }}
           transition={{ type: 'spring', stiffness: 90, damping: 22 }}
         />
       </div>
-      <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-zinc-400">
+      <div className="text-ink-400 mt-1.5 flex items-center justify-between gap-2 text-xs">
         <span className="tabular-nums">
           {formatMoney(saved, goal.currency)} /{' '}
           {formatMoney(goal.target_amount, goal.currency)}
@@ -365,9 +365,9 @@ function GoalManageActions({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-800">
+      <div className="bg-ink-50 dark:bg-ink-800 rounded-2xl p-4">
         <p className="font-medium">{goal.wishlist_items?.name ?? 'Hedef'}</p>
-        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 mt-0.5 text-sm">
           {formatMoney(saved, goal.currency)} /{' '}
           {formatMoney(goal.target_amount, goal.currency)} birikti
         </p>
@@ -385,13 +385,13 @@ function GoalManageActions({
                   key={contribution.id}
                   layout
                   exit={{ opacity: 0, x: -16 }}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800"
+                  className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium tabular-nums">
                       {formatMoney(contribution.amount, goal.currency)}
                     </p>
-                    <p className="truncate text-xs text-zinc-400">
+                    <p className="text-ink-400 truncate text-xs">
                       {formatDate(contribution.contributed_on)}
                       {contribution.note ? ` · ${contribution.note}` : ''}
                     </p>
@@ -400,7 +400,7 @@ function GoalManageActions({
                     aria-label="Katkıyı sil"
                     disabled={deleteContribution.isPending}
                     onClick={() => deleteContribution.mutate(contribution.id)}
-                    className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                    className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -412,7 +412,7 @@ function GoalManageActions({
       )}
 
       {goal.status !== 'completed' && (
-        <div className="rounded-2xl border border-zinc-100 p-4 dark:border-zinc-800">
+        <div className="border-ink-100 dark:border-ink-800 rounded-2xl border p-4">
           <p className="mb-3 text-sm font-semibold tracking-tight">
             Planı güncelle
           </p>
@@ -435,7 +435,7 @@ function GoalManageActions({
         <>
           <Button
             variant="ghost"
-            className="w-full bg-zinc-100 dark:bg-zinc-800"
+            className="bg-ink-100 dark:bg-ink-800 w-full"
             isLoading={setPaused.isPending}
             disabled={busy}
             onClick={() =>
@@ -444,7 +444,7 @@ function GoalManageActions({
           >
             {isPaused ? 'Hedefe devam et' : 'Hedefi duraklat'}
           </Button>
-          <p className="text-center text-xs text-zinc-400">
+          <p className="text-ink-400 text-center text-xs">
             Duraklatınca bütçendeki aylık tasarruf kalemi de duraklar.
           </p>
         </>
@@ -457,7 +457,7 @@ function GoalManageActions({
       >
         Hedefi sil — istek listesine geri döner
       </button>
-      <p className="text-center text-xs text-zinc-400">
+      <p className="text-ink-400 text-center text-xs">
         Katkı geçmişi ve bütçedeki kalemi silinir; istek yeniden
         dönüştürülebilir.
       </p>
@@ -487,15 +487,15 @@ function WishRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none"
+      className="shadow-ink-200/60 dark:bg-ink-900 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
     >
       <div className="flex items-center gap-3">
-        <span className="rounded-xl bg-zinc-100 p-2.5 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+        <span className="bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400 rounded-xl p-2.5">
           <Icon size={18} />
         </span>
         <button onClick={onEdit} className="min-w-0 flex-1 text-left">
           <p className="truncate font-medium">{item.name}</p>
-          <p className="text-xs text-zinc-400">
+          <p className="text-ink-400 text-xs">
             {kindLabels[item.kind]}
             {item.target_date ? ` · ${formatDate(item.target_date)}` : ''}
           </p>
@@ -506,14 +506,14 @@ function WishRow({
         <button
           aria-label={`${item.name} isteğini sil`}
           onClick={() => deleteItem.mutate(item.id)}
-          className="rounded-full p-1.5 text-zinc-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-zinc-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Trash2 size={15} />
         </button>
       </div>
       <button
         onClick={onConvert}
-        className="mt-3 w-full rounded-xl bg-indigo-50 py-2.5 text-sm font-semibold text-indigo-600 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+        className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 mt-3 w-full rounded-xl py-2.5 text-sm font-semibold transition-colors"
       >
         Tasarruf hedefine dönüştür
       </button>

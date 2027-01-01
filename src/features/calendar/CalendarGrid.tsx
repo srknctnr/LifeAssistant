@@ -34,7 +34,7 @@ export function CalendarGrid({
         {DAY_INITIALS.map((initial) => (
           <span
             key={initial}
-            className="text-center text-[10px] font-medium text-zinc-400"
+            className="text-ink-400 text-center text-[10px] font-medium"
           >
             {initial}
           </span>
@@ -64,10 +64,10 @@ export function CalendarGrid({
                   className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full transition-colors ${
                     isSelected
                       ? 'text-white'
-                      : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                      : 'text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800'
                   } ${
                     isToday && !isSelected
-                      ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900'
+                      ? 'ring-brand-400 dark:ring-offset-ink-900 ring-2 ring-offset-2 ring-offset-white'
                       : ''
                   } ${
                     anchorMonth !== null && day.getMonth() !== anchorMonth
@@ -88,7 +88,7 @@ export function CalendarGrid({
                   {isSelected && (
                     <motion.span
                       layoutId="calendar-selected"
-                      className="absolute inset-0 rounded-full bg-indigo-600"
+                      className="bg-brand-600 absolute inset-0 rounded-full"
                       transition={{
                         type: 'spring',
                         stiffness: 420,
@@ -110,7 +110,7 @@ export function CalendarGrid({
                       {isBusy && (
                         <span
                           className={`h-1 w-1 rounded-full ${
-                            isSelected ? 'bg-white/70' : 'bg-indigo-500'
+                            isSelected ? 'bg-white/70' : 'bg-brand-500'
                           }`}
                         />
                       )}

@@ -202,9 +202,9 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
       <div>
         <label
           htmlFor="quick-entry"
-          className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-300"
+          className="text-ink-600 dark:text-ink-300 mb-1.5 flex items-center gap-1.5 text-sm font-medium"
         >
-          <Sparkles size={14} className="text-indigo-500" />
+          <Sparkles size={14} className="text-brand-500" />
           Bir cümleyle yaz
         </label>
         <textarea
@@ -214,7 +214,7 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
           value={text}
           onChange={(e) => reread(e.target.value)}
           placeholder={PLACEHOLDER}
-          className="w-full resize-none rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 transition placeholder:text-zinc-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20"
+          className="border-ink-200 text-ink-900 placeholder:text-ink-400 focus:border-brand-400 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:placeholder:text-ink-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/20 w-full resize-none rounded-xl border bg-white px-4 py-3 text-base transition focus:ring-4 focus:outline-none"
         />
       </div>
 
@@ -225,7 +225,7 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
           {draft.matched.map((m) => (
             <span
               key={`${m.field}-${m.text}`}
-              className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+              className="bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300 rounded-full px-2.5 py-1 text-xs font-medium"
             >
               {m.text}
             </span>
@@ -234,7 +234,7 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
       )}
 
       {text.trim() && !draft && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-ink-500 dark:text-ink-400 text-sm">
           Bunu çözemedim. Bir tarih, tutar ya da “market”, “sinema” gibi bir
           kelime eklersen anlarım — ya da aşağıdaki formu kullan.
         </p>
@@ -295,16 +295,16 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
                 aria-pressed={chosen.includes(action)}
                 className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition-colors ${
                   chosen.includes(action)
-                    ? 'border-indigo-300 bg-indigo-50/60 dark:border-indigo-500/40 dark:bg-indigo-500/10'
-                    : 'border-zinc-200 dark:border-zinc-700'
+                    ? 'border-brand-300 bg-brand-50/60 dark:border-brand-500/40 dark:bg-brand-500/10'
+                    : 'border-ink-200 dark:border-ink-700'
                 }`}
               >
                 <span
                   aria-hidden
                   className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
                     chosen.includes(action)
-                      ? 'border-indigo-600 bg-indigo-600'
-                      : 'border-zinc-300 dark:border-zinc-600'
+                      ? 'border-brand-600 bg-brand-600'
+                      : 'border-ink-300 dark:border-ink-600'
                   }`}
                 >
                   {chosen.includes(action) && (
@@ -315,7 +315,7 @@ export function QuickEntry({ onDone }: { onDone: () => void }) {
                   <span className="block text-sm font-medium">
                     {ACTION_LABELS[action]}
                   </span>
-                  <span className="block text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
+                  <span className="text-ink-500 dark:text-ink-400 block text-xs tabular-nums">
                     {describe(action)}
                   </span>
                 </span>

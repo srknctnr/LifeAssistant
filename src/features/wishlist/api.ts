@@ -1,4 +1,5 @@
 import type { Tables, TablesInsert, TablesUpdate } from '@/lib/database.types'
+import { todayISO, toISODate } from '@/lib/dates'
 import { currentUserId, supabase } from '@/lib/supabase'
 
 export type WishlistItem = Tables<'wishlist_items'>
@@ -138,8 +139,10 @@ export async function completeGoal(goal: GoalWithWish): Promise<void> {
   if (wishError) throw wishError
 }
 
-// Undo a conversion: removes the goal (contributions cascade) and the
-// auto-created budget item, then puts the wish back on the active list
+// Undo a conversion: removes the goal (contributions cascade), ends its budget
+// line and puts the wish back on the active list. A line born this month goes
+// away whole; an older one stays in the months it was really set aside in, so
+// giving up on a goal does not rewrite last month's budget.
 export async function deleteGoal(goal: GoalWithWish): Promise<void> {
   const { error } = await supabase
     .from('savings_goals')
@@ -148,10 +151,12 @@ export async function deleteGoal(goal: GoalWithWish): Promise<void> {
   if (error) throw error
 
   if (goal.expense_item_id) {
-    const { error: expenseError } = await supabase
-      .from('expense_items')
-      .delete()
-      .eq('id', goal.expense_item_id)
+    const month = todayISO().slice(0, 7)
+    const isNew = toISODate(new Date(goal.created_at)).startsWith(month)
+    const line = supabase.from('expense_items')
+    const { error: expenseError } = await (
+      isNew ? line.delete() : line.update({ ended_on: `${month}-01` })
+    ).eq('id', goal.expense_item_id)
     if (expenseError) throw expenseError
   }
 

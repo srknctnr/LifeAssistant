@@ -100,7 +100,7 @@ export function TripItemForm({ trip, item, onDone }: TripItemFormProps) {
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Ne kaydediyorsun?
         </span>
         <Segmented<TripItemKind>
@@ -113,7 +113,7 @@ export function TripItemForm({ trip, item, onDone }: TripItemFormProps) {
           value={kind}
           onChange={setKind}
         />
-        <p className="text-xs text-zinc-400">{ITEM_LABELS[kind]}</p>
+        <p className="text-ink-400 text-xs">{ITEM_LABELS[kind]}</p>
       </div>
 
       <TextField

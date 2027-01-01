@@ -15,7 +15,7 @@ export function Segmented<T extends string>({
   const id = useId()
 
   return (
-    <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+    <div className="bg-ink-100 dark:bg-ink-800 flex rounded-xl p-1">
       {options.map((option) => (
         <button
           key={option.value}
@@ -23,14 +23,14 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option.value)}
           className={`relative flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
             value === option.value
-              ? 'text-zinc-900 dark:text-zinc-50'
-              : 'text-zinc-500 dark:text-zinc-400'
+              ? 'text-ink-900 dark:text-ink-50'
+              : 'text-ink-500 dark:text-ink-400'
           }`}
         >
           {value === option.value && (
             <motion.span
               layoutId={`segmented-${id}`}
-              className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-zinc-700"
+              className="dark:bg-ink-700 absolute inset-0 rounded-lg bg-white shadow-sm"
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
           )}

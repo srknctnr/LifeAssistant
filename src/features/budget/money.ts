@@ -41,35 +41,62 @@ export function monthlyEquivalent(
   }
 }
 
-interface ExpenseLike {
+interface Historic {
+  // optional so callers with synthetic rows still type-check; when present it
+  // bounds how far back the item existed
+  created_at?: string
+  /** what the row said in earlier months — see 20270101010000 */
+  past_values?: unknown
+  /** the month it stopped counting; earlier months keep it */
+  ended_on?: string | null
+}
+
+interface ExpenseLike extends Historic {
   amount: number
   period: ExpensePeriod
   expense_date: string | null
   is_active: boolean
-  // optional so callers with synthetic rows still type-check; when present it
-  // bounds how far back the item existed
-  created_at?: string
 }
 
-// A recurring row did not exist before the month it was created in. Two
-// readers of the same data disagreed about this — the totals counted every
-// recurring row in every month while the flow series gated on created_at — and
-// nothing showed, because both were only ever asked about the current month.
-// The moment a month can be chosen, that asymmetry prints two different
-// figures for one month side by side. One definition, used by both.
-function existedIn(createdAt: string | undefined, month: string): boolean {
-  return !createdAt || monthKey(new Date(createdAt)) <= month
+// A recurring row did not exist before the month it was created in, nor from
+// the month it ended in. Two readers of the same data once disagreed about
+// the first half of that — the totals counted every recurring row in every
+// month while the flow series gated on created_at — and nothing showed until
+// a month could be chosen. One definition, used by every reader.
+export function existedIn(item: Historic, month: string): boolean {
+  if (item.created_at && monthKey(new Date(item.created_at)) > month) {
+    return false
+  }
+  return !item.ended_on || item.ended_on.slice(0, 7) > month
+}
+
+/**
+ * The row as it stood in the given month.
+ *
+ * Each history entry says "through `until`, the row was this", so the one
+ * that answers for a month is the entry with the smallest `until` that is not
+ * before it. None means the live row was already true then.
+ */
+export function asOf<T extends Historic>(item: T, month: string): T {
+  if (!Array.isArray(item.past_values)) return item
+  let found: { until: string } | null = null
+  for (const entry of item.past_values as { until?: unknown }[]) {
+    if (typeof entry?.until !== 'string' || entry.until < month) continue
+    if (!found || entry.until < found.until) found = entry as { until: string }
+  }
+  return found ? { ...item, ...found } : item
 }
 
 // What this item contributes to the given month: recurring items are
 // normalized to monthly, one-time items count only in their own month,
 // inactive items (e.g. paused savings goals) count as zero
-function monthlyValue(item: ExpenseLike, month: string): number {
+function monthlyValue(row: ExpenseLike, month: string): number {
+  const item = asOf(row, month)
   if (!item.is_active) return 0
   if (item.period === 'once') {
     return item.expense_date?.startsWith(month) ? item.amount : 0
   }
-  if (!existedIn(item.created_at, month)) return 0
+  if (!existedIn(item, month)) return 0
   return monthlyEquivalent(item.amount, item.period)
 }
 
@@ -102,19 +129,54 @@ export function expenseTotalsByCategory(
     .sort((a, b) => b.total - a.total)
 }
 
-interface IncomeLike {
+interface IncomeLike extends Historic {
   amount: number
   income_date: string | null
-  created_at?: string
+  salary_day?: number | null
 }
 
 // Same rule as expenses: recurring incomes count from the month they were
 // created onward, one-time incomes only in their own month
-function monthlyIncomeValue(item: IncomeLike, month: string): number {
+function monthlyIncomeValue(row: IncomeLike, month: string): number {
+  const item = asOf(row, month)
   if (item.income_date) {
     return item.income_date.startsWith(month) ? item.amount : 0
   }
-  return existedIn(item.created_at, month) ? item.amount : 0
+  return existedIn(item, month) ? item.amount : 0
+}
+
+/**
+ * Recurring income this month that has not landed yet.
+ *
+ * The month's budget rightly counts a salary paid on the 15th from the 1st —
+ * the daily share already stops it being spent early — but the page should
+ * not let anyone think the money is in the account. This names the amount and
+ * the day; it never changes the budget.
+ */
+export function incomeStillToCome(
+  items: IncomeLike[],
+  today: Date = new Date(),
+): { amount: number; day: number } | null {
+  const month = monthKey(today)
+  const lastDay = new Date(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    0,
+  ).getDate()
+  let amount = 0
+  let day = 32
+  for (const row of items) {
+    const item = asOf(row, month)
+    if (item.income_date || !item.salary_day || !existedIn(item, month)) {
+      continue
+    }
+    // a salary "on the 31st" lands on the last day of a shorter month
+    const lands = Math.min(item.salary_day, lastDay)
+    if (lands <= today.getDate()) continue
+    amount += item.amount
+    day = Math.min(day, lands)
+  }
+  return amount > 0 ? { amount, day } : null
 }
 
 export function monthlyIncomeTotal(

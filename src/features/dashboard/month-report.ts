@@ -9,6 +9,8 @@ interface IncomeLike {
   amount: number
   income_date: string | null
   created_at?: string
+  past_values?: unknown
+  ended_on?: string | null
 }
 
 interface ExpenseLike {
@@ -17,6 +19,8 @@ interface ExpenseLike {
   expense_date: string | null
   is_active: boolean
   created_at?: string
+  past_values?: unknown
+  ended_on?: string | null
 }
 
 interface TransactionLike {

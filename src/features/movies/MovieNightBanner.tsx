@@ -73,16 +73,16 @@ export function MovieNightBanner() {
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         onClick={() => setPickOpen(true)}
-        className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-indigo-50 p-4 text-left transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20"
+        className="bg-brand-50 hover:bg-brand-100 dark:bg-brand-500/10 dark:hover:bg-brand-500/20 mt-4 flex w-full items-center gap-3 rounded-2xl p-4 text-left transition-colors"
       >
-        <span className="shrink-0 rounded-xl bg-white/70 p-2.5 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+        <span className="text-brand-600 dark:bg-brand-500/20 dark:text-brand-300 shrink-0 rounded-xl bg-white/70 p-2.5">
           <Clapperboard size={18} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+          <span className="text-brand-700 dark:text-brand-300 block text-sm font-semibold">
             🎬 {bandDayLabel.format(new Date(next.starts_on))} film gecen var
           </span>
-          <span className="mt-0.5 block text-xs text-indigo-600/80 dark:text-indigo-400/80">
+          <span className="text-brand-600/80 dark:text-brand-400/80 mt-0.5 block text-xs">
             Listenden seç, film günü otomatik ayarlansın.
           </span>
         </span>
@@ -97,7 +97,7 @@ export function MovieNightBanner() {
           <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>
         )}
         {watchlist.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-ink-500 dark:text-ink-400 text-sm">
             Seçilebilecek film yok. Önce izleme listene bir film ekle.
           </p>
         ) : (
@@ -109,7 +109,7 @@ export function MovieNightBanner() {
                   <button
                     onClick={() => pick(movie.id, movie.title)}
                     disabled={updateEvent.isPending}
-                    className="flex w-full items-center gap-3 rounded-xl bg-zinc-50 p-2.5 text-left transition-colors hover:bg-indigo-50 disabled:opacity-60 dark:bg-zinc-800 dark:hover:bg-indigo-500/10"
+                    className="bg-ink-50 hover:bg-brand-50 dark:bg-ink-800 dark:hover:bg-brand-500/10 flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors disabled:opacity-60"
                   >
                     {poster ? (
                       <img
@@ -118,7 +118,7 @@ export function MovieNightBanner() {
                         className="h-14 w-10 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-zinc-400 dark:bg-zinc-700">
+                      <span className="bg-ink-200 text-ink-400 dark:bg-ink-700 flex h-14 w-10 shrink-0 items-center justify-center rounded-lg">
                         <Clapperboard size={16} />
                       </span>
                     )}
@@ -127,7 +127,7 @@ export function MovieNightBanner() {
                         {movie.title}
                       </span>
                       {movie.genres.length > 0 && (
-                        <span className="mt-0.5 block truncate text-xs text-zinc-400">
+                        <span className="text-ink-400 mt-0.5 block truncate text-xs">
                           {movie.genres.slice(0, 2).join(', ')}
                         </span>
                       )}

@@ -73,18 +73,15 @@ export function MonthlyTrend({
   const remaining = selected.income - selected.expense - selected.spent
 
   return (
-    <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none">
+    <div className="shadow-ink-200/60 dark:bg-ink-900 mt-4 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
       <div className="flex items-center justify-between gap-2">
         <h2 className="shrink-0 text-sm font-semibold tracking-tight">
           Aylık akış
         </h2>
-        <div className="flex items-center gap-2.5 text-[11px] text-zinc-400">
-          <Legend className="bg-indigo-500" label="Gelir" />
-          <Legend
-            className="bg-zinc-300 dark:bg-zinc-600"
-            label="Planlı gider"
-          />
-          <Legend className="bg-violet-500" label="Harcanan" />
+        <div className="text-ink-400 flex items-center gap-2.5 text-[11px]">
+          <Legend className="bg-brand-500" label="Gelir" />
+          <Legend className="bg-ink-300 dark:bg-ink-600" label="Planlı gider" />
+          <Legend className="bg-amber-400" label="Harcanan" />
         </div>
       </div>
 
@@ -104,26 +101,26 @@ export function MonthlyTrend({
               aria-pressed={isSelected}
               aria-label={fullMonth.format(month.date)}
               className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-1.5 pt-2 pb-1.5 transition-colors ${
-                isSelected ? 'bg-zinc-100 dark:bg-zinc-800' : ''
+                isSelected ? 'bg-ink-100 dark:bg-ink-800' : ''
               }`}
             >
               <span
                 className="flex items-end gap-0.5"
                 style={{ height: BAR_AREA_HEIGHT }}
               >
-                <Bar className="bg-indigo-500" value={month.income} max={max} />
+                <Bar className="bg-brand-500" value={month.income} max={max} />
                 <Bar
-                  className="bg-zinc-300 dark:bg-zinc-600"
+                  className="bg-ink-300 dark:bg-ink-600"
                   value={month.expense}
                   max={max}
                 />
-                <Bar className="bg-violet-500" value={month.spent} max={max} />
+                <Bar className="bg-amber-400" value={month.spent} max={max} />
               </span>
               <span
                 className={`text-[11px] font-medium ${
                   isCurrent
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-zinc-400'
+                    ? 'text-brand-600 dark:text-brand-400'
+                    : 'text-ink-400'
                 }`}
               >
                 {shortMonth.format(month.date)}
@@ -133,8 +130,8 @@ export function MonthlyTrend({
         })}
       </div>
 
-      <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+      <div className="border-ink-100 dark:border-ink-800 mt-3 border-t pt-3">
+        <p className="text-ink-500 dark:text-ink-400 text-xs font-medium">
           {fullMonth.format(selected.date)}
           {selected.key === currentKey ? ' · bu ay' : ''}
         </p>
@@ -196,7 +193,7 @@ function Figure({
 }) {
   return (
     <div>
-      <p className="text-xs text-zinc-400">{label}</p>
+      <p className="text-ink-400 text-xs">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${className}`}>
         {formatMoney(value)}
       </p>

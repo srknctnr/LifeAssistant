@@ -19,7 +19,7 @@ import { saveErrorMessage } from '@/lib/errors'
 import { currencySymbol, formatMoney, parseAmountInput } from '@/lib/money'
 
 const fieldClass =
-  'w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20'
+  'w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-base text-ink-900 transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 focus:outline-none dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:focus:border-brand-500 dark:focus:ring-brand-500/20'
 
 type SplitMode = 'equal' | 'weight' | 'amount'
 
@@ -206,7 +206,7 @@ export function SharedExpenseForm({
       <div className="space-y-1.5">
         <label
           htmlFor={payerId}
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
         >
           Kim ödedi?
         </label>
@@ -226,7 +226,7 @@ export function SharedExpenseForm({
       </div>
 
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Kimler paylaşıyor?
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -240,8 +240,8 @@ export function SharedExpenseForm({
                 aria-pressed={on}
                 className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
                   on
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
                 }`}
               >
                 {on && <Check size={13} strokeWidth={3} />}
@@ -256,7 +256,7 @@ export function SharedExpenseForm({
       </div>
 
       <div className="space-y-1.5">
-        <span className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
           Nasıl bölüşülsün?
         </span>
         <Segmented<SplitMode>
@@ -272,7 +272,7 @@ export function SharedExpenseForm({
 
       {splitMode === 'weight' && (
         <div className="space-y-2">
-          <p className="text-xs text-zinc-400">
+          <p className="text-ink-400 text-xs">
             Kaç pay alsın? Örneğin iki yetişkin 2, çocuk 1. Sayılar birbirine
             göre; toplamlarının bir anlamı yok.
           </p>
@@ -299,13 +299,13 @@ export function SharedExpenseForm({
       )}
 
       {preview.length > 0 && (
-        <ul className="space-y-1 rounded-xl bg-zinc-50 px-3.5 py-2.5 dark:bg-zinc-800/60">
+        <ul className="bg-ink-50 dark:bg-ink-800/60 space-y-1 rounded-xl px-3.5 py-2.5">
           {preview.map((share) => {
             const member = members.find((m) => m.userId === share.user_id)
             return (
               <li
                 key={share.user_id}
-                className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400"
+                className="text-ink-500 dark:text-ink-400 flex justify-between text-xs"
               >
                 <span>{member?.isSelf ? 'Ben' : (member?.name ?? 'Üye')}</span>
                 <span className="font-medium tabular-nums">
@@ -368,7 +368,7 @@ export function SharedExpenseForm({
         <div className="space-y-1.5">
           <label
             htmlFor={tripId}
-            className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
           >
             Gezi (isteğe bağlı)
           </label>
@@ -385,7 +385,7 @@ export function SharedExpenseForm({
               </option>
             ))}
           </select>
-          <p className="text-xs text-zinc-400">
+          <p className="text-ink-400 text-xs">
             Etiketlemek yalnızca listeyi ve gezi toplamını değiştirir; kim kime
             ne borçlu hesabı her zaman grubun tamamı üzerinden yapılır.
           </p>

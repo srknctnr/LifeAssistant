@@ -137,7 +137,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
         title={trip.title}
       >
         <div className="space-y-5">
-          <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-600 p-4 text-white">
+          <div className="rounded-2xl bg-sky-700 p-4 text-white">
             <p className="text-3xl">{trip.cover_emoji ?? '✈️'}</p>
             <p className="mt-2 text-sm text-sky-100">
               {trip.destination ? `${trip.destination} · ` : ''}
@@ -159,7 +159,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
           </div>
 
           {trip.note && (
-            <p className="rounded-xl bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            <p className="bg-ink-50 text-ink-600 dark:bg-ink-800 dark:text-ink-300 rounded-xl px-3.5 py-2.5 text-sm">
               {trip.note}
             </p>
           )}
@@ -177,7 +177,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
 
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-              <PiggyBank size={15} className="text-indigo-500" /> Birikim
+              <PiggyBank size={15} className="text-brand-500" /> Birikim
             </p>
             {/* without this the CTA below offers to create a savings goal for
                 a trip that already has one, and taking it up would make a
@@ -192,24 +192,24 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
                 }}
               />
             ) : myGoal ? (
-              <div className="rounded-xl bg-white p-3.5 shadow-sm shadow-zinc-200/60 dark:bg-zinc-900 dark:shadow-none">
+              <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-xl bg-white p-3.5 shadow-sm dark:shadow-none">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-sm font-medium tabular-nums">
                     {formatMoney(saved)} / {formatMoney(myGoal.target_amount)}
                   </p>
-                  <p className="text-xs text-zinc-400 tabular-nums">
+                  <p className="text-ink-400 text-xs tabular-nums">
                     %{Math.round(progress * 100)}
                   </p>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <div className="bg-ink-100 dark:bg-ink-800 mt-2 h-2 overflow-hidden rounded-full">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                    className="bg-brand-600 h-full rounded-full"
                     initial={{ width: 0 }}
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ type: 'spring', stiffness: 90, damping: 22 }}
                   />
                 </div>
-                <p className="mt-2 text-xs text-zinc-400">
+                <p className="text-ink-400 mt-2 text-xs">
                   Aylık {formatMoney(myGoal.monthly_amount)} · bütçende gider
                   kalemi olarak duruyor
                 </p>
@@ -217,7 +217,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
             ) : myWish ? (
               <button
                 onClick={() => setConvertItem(myWish)}
-                className="flex w-full items-center justify-between rounded-xl bg-indigo-50 px-3.5 py-3 text-left text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                className="bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors"
               >
                 Hedefe çevir, bütçene ekle
                 <ArrowRight size={15} />
@@ -225,7 +225,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
             ) : (
               <button
                 onClick={() => setSaveOpen(true)}
-                className="flex w-full items-center justify-between rounded-xl bg-indigo-50 px-3.5 py-3 text-left text-sm font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+                className="bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors"
               >
                 Bu gezi için biriktir
                 <ArrowRight size={15} />
@@ -236,19 +236,19 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
           {group && (
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-                <Users size={15} className="text-indigo-500" /> {group.name}
+                <Users size={15} className="text-brand-500" /> {group.name}
               </p>
               <button
                 onClick={openLedger}
-                className="flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm shadow-zinc-200/60 transition-colors hover:bg-indigo-50 dark:bg-zinc-900 dark:shadow-none dark:hover:bg-indigo-500/10"
+                className="shadow-ink-200/60 hover:bg-brand-50 dark:bg-ink-900 dark:hover:bg-brand-500/10 flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm transition-colors dark:shadow-none"
               >
                 <span className="flex items-center gap-2">
-                  <HandCoins size={15} className="text-indigo-500" />
+                  <HandCoins size={15} className="text-brand-500" />
                   Ortak Kasa’yı aç
                 </span>
-                <ArrowRight size={15} className="text-zinc-400" />
+                <ArrowRight size={15} className="text-ink-400" />
               </button>
-              <p className="mt-1.5 text-xs text-zinc-400">
+              <p className="text-ink-400 mt-1.5 text-xs">
                 Masraflar grubun ortak defterinde tutulur — bu geziye özel
                 filtre henüz yok.
               </p>
@@ -257,7 +257,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
 
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-              <CalendarPlus size={15} className="text-indigo-500" /> Takvim
+              <CalendarPlus size={15} className="text-brand-500" /> Takvim
             </p>
             {anchor && !anchorStale ? (
               <p className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-3 text-sm font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
@@ -268,10 +268,10 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
                 <button
                   onClick={writeAnchor}
                   disabled={createEvent.isPending || updateEvent.isPending}
-                  className="flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm shadow-zinc-200/60 transition-colors hover:bg-indigo-50 disabled:opacity-60 dark:bg-zinc-900 dark:shadow-none dark:hover:bg-indigo-500/10"
+                  className="shadow-ink-200/60 hover:bg-brand-50 dark:bg-ink-900 dark:hover:bg-brand-500/10 flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm transition-colors disabled:opacity-60 dark:shadow-none"
                 >
                   {anchorStale ? 'Takvimi güncelle' : 'Takvime ekle'}
-                  <ArrowRight size={15} className="text-zinc-400" />
+                  <ArrowRight size={15} className="text-ink-400" />
                 </button>
                 {anchorStale && (
                   <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
@@ -410,7 +410,7 @@ function TripSavingForm({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-ink-500 dark:text-ink-400 text-sm">
         Gezi ne kadara mal olacak? Sonraki adımda bunu aylık birikime çevirip
         bütçene ekleyeceğiz.
       </p>

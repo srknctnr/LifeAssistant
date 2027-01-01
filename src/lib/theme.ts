@@ -16,7 +16,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#09090b' : '#fafafa')
+    ?.setAttribute('content', theme === 'dark' ? '#081410' : '#f1f4f3')
 }
 
 export function useTheme() {

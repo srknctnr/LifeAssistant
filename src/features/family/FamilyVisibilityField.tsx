@@ -13,8 +13,8 @@ export function FamilyVisibilityField({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-        <Users size={14} className="text-indigo-500" /> Kimin için?
+      <span className="text-ink-700 dark:text-ink-300 flex items-center gap-1.5 text-sm font-medium">
+        <Users size={14} className="text-brand-500" /> Kimin için?
       </span>
       <Segmented<'me' | 'family'>
         options={[
@@ -37,9 +37,9 @@ export function FamilyVisibilityToggle({
   onChange: (value: boolean) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-zinc-50 px-3.5 py-2 dark:bg-zinc-800/60">
-      <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-        <Users size={13} className="text-indigo-500" /> Eklenenler kimin için?
+    <div className="bg-ink-50 dark:bg-ink-800/60 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2">
+      <span className="text-ink-500 dark:text-ink-400 flex items-center gap-1.5 text-xs font-medium">
+        <Users size={13} className="text-brand-500" /> Eklenenler kimin için?
       </span>
       <div className="flex gap-1">
         {(
@@ -54,8 +54,8 @@ export function FamilyVisibilityToggle({
             onClick={() => onChange(option.shared)}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
               value === option.shared
-                ? 'bg-indigo-600 text-white'
-                : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                ? 'bg-brand-600 text-white'
+                : 'bg-ink-100 text-ink-500 hover:bg-ink-200 dark:bg-ink-800 dark:text-ink-400 dark:hover:bg-ink-700'
             }`}
           >
             {option.label}
