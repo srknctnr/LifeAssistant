@@ -15,7 +15,7 @@ export function Segmented<T extends string>({
   const id = useId()
 
   return (
-    <div className="bg-ink-100 dark:bg-ink-800 flex rounded-xl p-1">
+    <div className="flex rounded-xl bg-ink-100 p-1 dark:bg-ink-800">
       {options.map((option) => (
         <button
           key={option.value}
@@ -30,7 +30,7 @@ export function Segmented<T extends string>({
           {value === option.value && (
             <motion.span
               layoutId={`segmented-${id}`}
-              className="dark:bg-ink-700 absolute inset-0 rounded-lg bg-white shadow-sm"
+              className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-ink-700"
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
           )}

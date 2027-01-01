@@ -36,12 +36,12 @@ export function EndLineActions({
   }
 
   return (
-    <div className="border-ink-100 dark:border-ink-800 mt-2 border-t pt-3">
+    <div className="mt-2 border-t border-ink-100 pt-3 dark:border-ink-800">
       {hasPast && (
         <button
           type="button"
           onClick={() => run(() => end.mutateAsync({ table, id: row.id }))}
-          className="text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-800 min-h-11 w-full rounded-xl text-sm font-semibold"
+          className="min-h-11 w-full rounded-xl text-sm font-semibold text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-ink-800"
         >
           Bitti, bu aydan itibaren sayma
         </button>

@@ -69,7 +69,7 @@ export function CategoryBreakdown({
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-ink-400 text-sm">
+        <p className="text-sm text-ink-400">
           {mode === 'actual'
             ? isCurrentMonth
               ? 'Bu ay henüz harcama girmedin.'
@@ -77,12 +77,12 @@ export function CategoryBreakdown({
             : 'Kategorili planlı gider yok.'}
         </p>
       ) : (
-        <div className="shadow-ink-200/60 dark:bg-ink-900 space-y-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
+        <div className="space-y-3 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
           {rows.map(({ category, total: amount }) => (
             <div key={category}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate font-medium">{category}</span>
-                <span className="text-ink-400 shrink-0 tabular-nums">
+                <span className="shrink-0 text-ink-400 tabular-nums">
                   {formatMoney(amount)}
                   {total > 0 && (
                     <span className="ml-1.5 text-xs">
@@ -91,7 +91,7 @@ export function CategoryBreakdown({
                   )}
                 </span>
               </div>
-              <div className="bg-ink-100 dark:bg-ink-800 mt-1.5 h-2 overflow-hidden rounded-full">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
                 <motion.div
                   className={`h-full rounded-full ${
                     mode === 'actual'
@@ -105,7 +105,7 @@ export function CategoryBreakdown({
               </div>
             </div>
           ))}
-          <p className="text-ink-400 pt-1 text-xs tabular-nums">
+          <p className="pt-1 text-xs text-ink-400 tabular-nums">
             {mode === 'actual' ? `${label} harcanan` : 'Planlı gider'}{' '}
             {formatMoney(total)}
           </p>

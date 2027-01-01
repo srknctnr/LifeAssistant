@@ -6,62 +6,54 @@ import { lazy } from 'react'
 export const AuthPage = lazy(() =>
   import('@/features/auth/AuthPage').then((m) => ({ default: m.AuthPage })),
 )
-
 export const ResetPasswordPage = lazy(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({
     default: m.ResetPasswordPage,
   })),
 )
-
-export const DashboardPage = lazy(() =>
-  import('@/features/dashboard/DashboardPage').then((m) => ({
-    default: m.DashboardPage,
+export const TodayPage = lazy(() =>
+  import('@/features/today/TodayPage').then((m) => ({ default: m.TodayPage })),
+)
+export const WeekPage = lazy(() =>
+  import('@/features/week/WeekPage').then((m) => ({ default: m.WeekPage })),
+)
+export const PlanWeekPage = lazy(() =>
+  import('@/features/week/PlanWeekPage').then((m) => ({
+    default: m.PlanWeekPage,
   })),
 )
-
-export const BudgetPage = lazy(() =>
-  import('@/features/budget/BudgetPage').then((m) => ({
-    default: m.BudgetPage,
+export const SayPage = lazy(() =>
+  import('@/features/assistant/SayPage').then((m) => ({ default: m.SayPage })),
+)
+export const ListsPage = lazy(() =>
+  import('@/features/lists/ListsPage').then((m) => ({ default: m.ListsPage })),
+)
+export const ProductPage = lazy(() =>
+  import('@/features/purchases/ProductPage').then((m) => ({
+    default: m.ProductPage,
   })),
 )
-
-export const WishlistPage = lazy(() =>
-  import('@/features/wishlist/WishlistPage').then((m) => ({
-    default: m.WishlistPage,
-  })),
+export const MoneyPage = lazy(() =>
+  import('@/features/budget/MoneyPage').then((m) => ({ default: m.MoneyPage })),
 )
-
+export const MePage = lazy(() =>
+  import('@/features/me/MePage').then((m) => ({ default: m.MePage })),
+)
+export const TripsPage = lazy(() =>
+  import('@/features/travel/TripsPage').then((m) => ({ default: m.TripsPage })),
+)
 export const MoviesPage = lazy(() =>
   import('@/features/movies/MoviesPage').then((m) => ({
     default: m.MoviesPage,
   })),
 )
-
 export const CalendarPage = lazy(() =>
   import('@/features/calendar/CalendarPage').then((m) => ({
     default: m.CalendarPage,
   })),
 )
-
 export const FamilyPage = lazy(() =>
   import('@/features/family/FamilyPage').then((m) => ({
     default: m.FamilyPage,
-  })),
-)
-
-// Not a page: the quick-spend form lives in the layout so it is reachable from
-// every route, but it must not drag the budget module into the shell chunk —
-// it only downloads when someone actually opens the form.
-export const QuickTransactionForm = lazy(() =>
-  import('@/features/budget/TransactionForm').then((m) => ({
-    default: m.TransactionForm,
-  })),
-)
-
-// Same reasoning as above: the sentence parser and the three write paths it
-// can reach would otherwise pull budget, calendar and family into the shell.
-export const QuickEntryForm = lazy(() =>
-  import('@/features/assistant/QuickEntry').then((m) => ({
-    default: m.QuickEntry,
   })),
 )

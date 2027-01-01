@@ -1,0 +1,111 @@
+import { foldTr } from '@/lib/turkish'
+import { formatMoney } from '@/lib/money'
+
+export interface TimelineEntry {
+  key: string
+  time: string | null
+  title: string
+  tone: 'family' | 'me' | 'plain' | 'google' | 'film'
+  detail?: string
+  kind: 'event' | 'meal' | 'google' | 'trip'
+  id: string
+}
+
+const DINNER = '19:00'
+
+/**
+ * Today in the order it happens. Dinner has no clock of its own, so it sits
+ * where dinner sits; all-day things lead because they are true all day.
+ */
+export function buildTimeline(entries: TimelineEntry[]): TimelineEntry[] {
+  const at = (e: TimelineEntry) =>
+    e.time ?? (e.kind === 'meal' ? DINNER : '00:00')
+  return [...entries].sort(
+    (a, b) =>
+      at(a).localeCompare(at(b)) || a.title.localeCompare(b.title, 'tr'),
+  )
+}
+
+/** one sentence: the next thing that matters, or that nothing does */
+export function todayHeadline(input: {
+  timeline: TimelineEntry[]
+  now: string
+  missing: number
+  weekEmpty: boolean
+  isWeekend: boolean
+}): string {
+  const { timeline, now, missing, weekEmpty, isWeekend } = input
+  const next = timeline.find(
+    (e) => e.kind !== 'meal' && e.time && e.time >= now,
+  )
+  const dinner = timeline.find((e) => e.kind === 'meal')
+  if (next) return `Sırada ${next.time}, ${next.title}.`
+  if (dinner && now < '20:00') {
+    return missing
+      ? `Akşama ${dinner.title} var, ${missing} malzeme eksik.`
+      : `Akşama ${dinner.title} var, malzemeler tamam.`
+  }
+  const allDay = timeline.find((e) => e.kind !== 'meal' && !e.time)
+  if (allDay) return `Bugün ${allDay.title}.`
+  if (isWeekend && weekEmpty) return 'Yeni hafta boş. Birlikte kuralım mı?'
+  return 'Bugün planın yok, akşam senin.'
+}
+
+export interface Suggestion {
+  key: string
+  text: string
+  action: string
+  to: string
+}
+
+/**
+ * At most one, in order of what goes stale first. A list of suggestions is a
+ * to-do list nobody asked for.
+ */
+export function pickSuggestion(input: {
+  drops: {
+    id: string
+    name: string
+    from: number
+    to: number
+    currency: string
+  }[]
+  behind: { id: string; name: string; monthly: number; months: number }[]
+  trip: { title: string; days: number } | null
+  hobby: { name: string; missing: number } | null
+  dismissed: string[]
+}): Suggestion | null {
+  const all: (Suggestion | null)[] = [
+    ...input.drops.map((d) => ({
+      key: `drop-${d.id}-${d.to}`,
+      text: `${d.name} ${formatMoney(d.from - d.to, d.currency)} ucuzladı, şimdi ${formatMoney(d.to, d.currency)}.`,
+      action: 'Bak',
+      to: `/lists/urun/${d.id}`,
+    })),
+    input.trip && {
+      key: `trip-${foldTr(input.trip.title)}-${input.trip.days <= 3 ? 'son' : 'yakin'}`,
+      text:
+        input.trip.days === 0
+          ? `${input.trip.title} bugün başlıyor.`
+          : `${input.trip.title} gezisine ${input.trip.days} gün kaldı. Bavul listene bak.`,
+      action: 'Geziyi aç',
+      to: '/trips',
+    },
+    ...input.behind.map((b) => ({
+      key: `behind-${b.id}-${b.months}`,
+      text: `${b.name} için ${b.months} ay geridesin. Tarihi kaydırabilir ya da aylığı artırabilirsin.`,
+      action: 'Planı düzelt',
+      to: `/lists/urun/${b.id}`,
+    })),
+    input.hobby && {
+      key: `hobby-${foldTr(input.hobby.name)}-${input.hobby.missing}`,
+      text: `${input.hobby.name} için bu hafta ${input.hobby.missing} kez daha yer ayırmak istemiştin.`,
+      action: 'Yer ayır',
+      to: '/week/plan',
+    },
+  ]
+  return (
+    all.find((s): s is Suggestion => !!s && !input.dismissed.includes(s.key)) ??
+    null
+  )
+}

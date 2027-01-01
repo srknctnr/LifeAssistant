@@ -5,7 +5,11 @@ import type { ReactNode } from 'react'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { StarRating } from '@/components/StarRating'
-import { monthlyEquivalent, paceReport } from '@/features/budget/money'
+import {
+  existedIn,
+  monthlyEquivalent,
+  paceReport,
+} from '@/features/budget/money'
 import { weekDays } from '@/features/calendar/week-math'
 import type { FamilyMembership, ModuleShare } from '@/features/family/api'
 import {
@@ -116,7 +120,7 @@ function BudgetViewer({ ownerId, full }: { ownerId: string; full: boolean }) {
       </div>
 
       {!full && (
-        <p className="text-ink-400 text-xs">
+        <p className="text-xs text-ink-400">
           Özet paylaşım: kalem ayrıntıları görünmez.
         </p>
       )}
@@ -124,17 +128,19 @@ function BudgetViewer({ ownerId, full }: { ownerId: string; full: boolean }) {
       {full && (
         <>
           <ViewerGroup title="Gelirler" pending={incomes.isPending}>
-            {(incomes.data ?? []).map((income) => (
-              <ViewerRow
-                key={income.id}
-                label={income.name}
-                amount={formatMoney(income.amount, income.currency)}
-              />
-            ))}
+            {(incomes.data ?? [])
+              .filter((i) => existedIn(i, month))
+              .map((income) => (
+                <ViewerRow
+                  key={income.id}
+                  label={income.name}
+                  amount={formatMoney(income.amount, income.currency)}
+                />
+              ))}
           </ViewerGroup>
           <ViewerGroup title="Planlı giderler" pending={expenses.isPending}>
             {(expenses.data ?? [])
-              .filter((e) => e.is_active)
+              .filter((e) => e.is_active && existedIn(e, month))
               .map((item) => (
                 <ViewerRow
                   key={item.id}
@@ -208,19 +214,19 @@ function WishlistViewer({ ownerId }: { ownerId: string }) {
           return (
             <div
               key={goal.id}
-              className="bg-ink-50 dark:bg-ink-800 rounded-xl px-3.5 py-2.5"
+              className="rounded-xl bg-ink-50 px-3.5 py-2.5 dark:bg-ink-800"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-sm font-medium">
                   {goal.wishlist_items?.name ?? 'Hedef'}
                 </p>
-                <p className="text-ink-400 text-xs tabular-nums">
+                <p className="text-xs text-ink-400 tabular-nums">
                   %{Math.round(progress * 100)}
                 </p>
               </div>
-              <div className="bg-ink-200 dark:bg-ink-700 mt-1.5 h-1.5 overflow-hidden rounded-full">
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-200 dark:bg-ink-700">
                 <div
-                  className="bg-brand-600 h-full rounded-full"
+                  className="h-full rounded-full bg-brand-600"
                   style={{ width: `${progress * 100}%` }}
                 />
               </div>
@@ -288,7 +294,7 @@ function MovieViewerRow({
 }) {
   const poster = tmdbPosterUrl(movie.poster_path)
   return (
-    <div className="bg-ink-50 dark:bg-ink-800 flex items-center gap-2.5 rounded-xl px-3 py-2">
+    <div className="flex items-center gap-2.5 rounded-xl bg-ink-50 px-3 py-2 dark:bg-ink-800">
       {poster ? (
         <img
           src={poster}
@@ -296,7 +302,7 @@ function MovieViewerRow({
           className="h-10 w-7 shrink-0 rounded object-cover"
         />
       ) : (
-        <span className="bg-ink-200 text-ink-400 dark:bg-ink-700 flex h-10 w-7 shrink-0 items-center justify-center rounded">
+        <span className="flex h-10 w-7 shrink-0 items-center justify-center rounded bg-ink-200 text-ink-400 dark:bg-ink-700">
           <Clapperboard size={12} />
         </span>
       )}
@@ -347,7 +353,7 @@ function CalendarViewer({ ownerId }: { ownerId: string }) {
         return (
           <div
             key={category.id}
-            className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between rounded-xl px-3.5 py-2.5"
+            className="flex items-center justify-between rounded-xl bg-ink-50 px-3.5 py-2.5 dark:bg-ink-800"
           >
             <p className="truncate text-sm font-medium">
               {category.emoji ? `${category.emoji} ` : ''}
@@ -371,8 +377,8 @@ function CalendarViewer({ ownerId }: { ownerId: string }) {
 
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-ink-50 dark:bg-ink-800 rounded-xl px-3.5 py-2.5">
-      <p className="text-ink-400 text-xs">{label}</p>
+    <div className="rounded-xl bg-ink-50 px-3.5 py-2.5 dark:bg-ink-800">
+      <p className="text-xs text-ink-400">{label}</p>
       <p className="mt-0.5 text-sm font-semibold tabular-nums">{value}</p>
     </div>
   )
@@ -396,7 +402,7 @@ function ViewerGroup({
       {pending ? (
         <SkeletonRows count={1} />
       ) : isEmpty ? (
-        <p className="text-ink-400 text-xs">Kayıt yok.</p>
+        <p className="text-xs text-ink-400">Kayıt yok.</p>
       ) : (
         <div className="space-y-1.5">{children}</div>
       )}
@@ -414,10 +420,10 @@ function ViewerRow({
   amount: string
 }) {
   return (
-    <div className="bg-ink-50 dark:bg-ink-800 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-ink-50 px-3.5 py-2.5 dark:bg-ink-800">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{label}</p>
-        {sub && <p className="text-ink-400 text-xs">{sub}</p>}
+        {sub && <p className="text-xs text-ink-400">{sub}</p>}
       </div>
       <p className="shrink-0 text-sm font-semibold tabular-nums">{amount}</p>
     </div>

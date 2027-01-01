@@ -44,7 +44,7 @@ export function TripPlan({
         <button
           onClick={onAdd}
           aria-label="Plana ekle"
-          className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 rounded-full p-1.5 transition-colors"
+          className="rounded-full bg-brand-50 p-1.5 text-brand-600 transition-colors hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
         >
           <Plus size={15} strokeWidth={2.4} />
         </button>
@@ -57,7 +57,7 @@ export function TripPlan({
           Plan yüklenemedi.
         </p>
       ) : groups.length === 0 ? (
-        <p className="text-ink-400 text-sm">
+        <p className="text-sm text-ink-400">
           Konaklama, ulaşım, rezervasyon, unutulmayacaklar — hepsi burada
           dursun.
         </p>
@@ -65,7 +65,7 @@ export function TripPlan({
         <div className="space-y-4">
           {groups.map((group) => (
             <div key={group.iso ?? 'undated'}>
-              <p className="text-ink-400 mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold">
+              <p className="mb-1.5 flex items-baseline gap-1.5 text-xs font-semibold text-ink-400">
                 {group.iso ? (
                   <>
                     <span className="text-ink-500 dark:text-ink-300">
@@ -88,7 +88,7 @@ export function TripPlan({
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -16 }}
-                      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm dark:shadow-none"
+                      className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
                     >
                       <button
                         onClick={() => onEdit(item)}
@@ -108,7 +108,7 @@ export function TripPlan({
                           </span>
                           {/* the day is already the group's heading, so the
                               row only carries what it adds */}
-                          <span className="text-ink-400 mt-0.5 block truncate text-xs">
+                          <span className="mt-0.5 block truncate text-xs text-ink-400">
                             {[
                               item.starts_at
                                 ? formatClock(item.starts_at)
@@ -127,7 +127,7 @@ export function TripPlan({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${item.title} bağlantısını aç`}
-                          className="text-ink-300 hover:bg-brand-50 hover:text-brand-600 dark:text-ink-600 dark:hover:bg-brand-500/10 dark:hover:text-brand-400 shrink-0 rounded-full p-1.5 transition-colors"
+                          className="shrink-0 rounded-full p-1.5 text-ink-300 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:text-ink-600 dark:hover:bg-brand-500/10 dark:hover:text-brand-400"
                         >
                           <ExternalLink size={14} />
                         </a>

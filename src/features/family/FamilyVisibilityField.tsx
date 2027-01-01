@@ -13,7 +13,7 @@ export function FamilyVisibilityField({
 }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-ink-700 dark:text-ink-300 flex items-center gap-1.5 text-sm font-medium">
+      <span className="flex items-center gap-1.5 text-sm font-medium text-ink-700 dark:text-ink-300">
         <Users size={14} className="text-brand-500" /> Kimin için?
       </span>
       <Segmented<'me' | 'family'>
@@ -37,8 +37,8 @@ export function FamilyVisibilityToggle({
   onChange: (value: boolean) => void
 }) {
   return (
-    <div className="bg-ink-50 dark:bg-ink-800/60 flex items-center justify-between gap-3 rounded-xl px-3.5 py-2">
-      <span className="text-ink-500 dark:text-ink-400 flex items-center gap-1.5 text-xs font-medium">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-ink-50 px-3.5 py-2 dark:bg-ink-800/60">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-ink-500 dark:text-ink-400">
         <Users size={13} className="text-brand-500" /> Eklenenler kimin için?
       </span>
       <div className="flex gap-1">

@@ -34,7 +34,7 @@ export function CalendarGrid({
         {DAY_INITIALS.map((initial) => (
           <span
             key={initial}
-            className="text-ink-400 text-center text-[10px] font-medium"
+            className="text-center text-[10px] font-medium text-ink-400"
           >
             {initial}
           </span>
@@ -67,7 +67,7 @@ export function CalendarGrid({
                       : 'text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800'
                   } ${
                     isToday && !isSelected
-                      ? 'ring-brand-400 dark:ring-offset-ink-900 ring-2 ring-offset-2 ring-offset-white'
+                      ? 'ring-2 ring-brand-400 ring-offset-2 ring-offset-white dark:ring-offset-ink-900'
                       : ''
                   } ${
                     anchorMonth !== null && day.getMonth() !== anchorMonth
@@ -88,7 +88,7 @@ export function CalendarGrid({
                   {isSelected && (
                     <motion.span
                       layoutId="calendar-selected"
-                      className="bg-brand-600 absolute inset-0 rounded-full"
+                      className="absolute inset-0 rounded-full bg-brand-600"
                       transition={{
                         type: 'spring',
                         stiffness: 420,

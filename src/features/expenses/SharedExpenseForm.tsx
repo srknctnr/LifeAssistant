@@ -206,7 +206,7 @@ export function SharedExpenseForm({
       <div className="space-y-1.5">
         <label
           htmlFor={payerId}
-          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+          className="block text-sm font-medium text-ink-700 dark:text-ink-300"
         >
           Kim ödedi?
         </label>
@@ -226,7 +226,7 @@ export function SharedExpenseForm({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
           Kimler paylaşıyor?
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -256,7 +256,7 @@ export function SharedExpenseForm({
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
           Nasıl bölüşülsün?
         </span>
         <Segmented<SplitMode>
@@ -272,7 +272,7 @@ export function SharedExpenseForm({
 
       {splitMode === 'weight' && (
         <div className="space-y-2">
-          <p className="text-ink-400 text-xs">
+          <p className="text-xs text-ink-400">
             Kaç pay alsın? Örneğin iki yetişkin 2, çocuk 1. Sayılar birbirine
             göre; toplamlarının bir anlamı yok.
           </p>
@@ -299,13 +299,13 @@ export function SharedExpenseForm({
       )}
 
       {preview.length > 0 && (
-        <ul className="bg-ink-50 dark:bg-ink-800/60 space-y-1 rounded-xl px-3.5 py-2.5">
+        <ul className="space-y-1 rounded-xl bg-ink-50 px-3.5 py-2.5 dark:bg-ink-800/60">
           {preview.map((share) => {
             const member = members.find((m) => m.userId === share.user_id)
             return (
               <li
                 key={share.user_id}
-                className="text-ink-500 dark:text-ink-400 flex justify-between text-xs"
+                className="flex justify-between text-xs text-ink-500 dark:text-ink-400"
               >
                 <span>{member?.isSelf ? 'Ben' : (member?.name ?? 'Üye')}</span>
                 <span className="font-medium tabular-nums">
@@ -368,7 +368,7 @@ export function SharedExpenseForm({
         <div className="space-y-1.5">
           <label
             htmlFor={tripId}
-            className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+            className="block text-sm font-medium text-ink-700 dark:text-ink-300"
           >
             Gezi (isteğe bağlı)
           </label>
@@ -385,7 +385,7 @@ export function SharedExpenseForm({
               </option>
             ))}
           </select>
-          <p className="text-ink-400 text-xs">
+          <p className="text-xs text-ink-400">
             Etiketlemek yalnızca listeyi ve gezi toplamını değiştirir; kim kime
             ne borçlu hesabı her zaman grubun tamamı üzerinden yapılır.
           </p>

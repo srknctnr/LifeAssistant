@@ -1,3 +1,4 @@
+import { mirrorEvent } from '@/features/google/mirror'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
@@ -80,7 +81,10 @@ export function useUpdateTripEvent() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: updateTripEvent,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: eventsKey }),
+    onSuccess: (rows) => {
+      rows.forEach((row) => mirrorEvent(queryClient, row))
+      return queryClient.invalidateQueries({ queryKey: eventsKey })
+    },
   })
 }
 
@@ -88,7 +92,10 @@ export function useCreateTripEvent() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createTripEvent,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: eventsKey }),
+    onSuccess: (rows) => {
+      rows.forEach((row) => mirrorEvent(queryClient, row))
+      return queryClient.invalidateQueries({ queryKey: eventsKey })
+    },
   })
 }
 

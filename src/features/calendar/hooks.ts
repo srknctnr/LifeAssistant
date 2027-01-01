@@ -15,6 +15,7 @@ import {
   type CalendarEvent,
   type CategoryEntry,
 } from '@/features/calendar/api'
+import { mirrorEvent, unmirrorEvent } from '@/features/google/mirror'
 import { updateMovie } from '@/features/movies/api'
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 
@@ -98,6 +99,7 @@ export function useCreateEvent() {
   return useMutation({
     mutationFn: async (input: TablesInsert<'events'>) => {
       const event = await createEvent(input)
+      mirrorEvent(queryClient, event)
       if (event.kind === 'movie' && event.movie_id) {
         await updateMovie({
           id: event.movie_id,
@@ -128,6 +130,7 @@ export function useUpdateEvent() {
   return useMutation({
     mutationFn: async ({ id, patch, previousMovieId }: UpdateEventInput) => {
       const event = await updateEvent({ id, patch })
+      mirrorEvent(queryClient, event)
       if (previousMovieId && previousMovieId !== event.movie_id) {
         await updateMovie({
           id: previousMovieId,
@@ -159,6 +162,7 @@ export function useDeleteEvent() {
   return useMutation({
     mutationFn: async (event: CalendarEvent) => {
       await deleteEvent(event.id)
+      unmirrorEvent(queryClient, event.id)
       if (event.kind === 'movie' && event.movie_id) {
         await updateMovie({
           id: event.movie_id,

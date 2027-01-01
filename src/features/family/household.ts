@@ -52,7 +52,5 @@ export function useHousehold() {
     familyId: current?.id ?? null,
     name: current?.name ?? null,
     groups,
-    // until the groups are in, "private" is a guess and not an answer
-    ready: !stored || memberships.isSuccess || memberships.isError,
   }
 }

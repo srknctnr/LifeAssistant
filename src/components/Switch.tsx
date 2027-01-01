@@ -15,7 +15,7 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       onClick={() => onChange(!checked)}
       className="flex w-full items-center justify-between py-1"
     >
-      <span className="text-ink-700 dark:text-ink-300 text-sm font-medium">
+      <span className="text-sm font-medium text-ink-700 dark:text-ink-300">
         {label}
       </span>
       <span

@@ -22,13 +22,19 @@ export default defineConfig({
         name: 'Life Assistant',
         short_name: 'Life',
         description:
-          'Kişisel yaşam asistanı: bütçe, istek listesi ve tasarruf hedefleri',
+          'Haftanı, marketini, paranı ve büyük alımlarını bilen kişisel asistan',
         lang: 'tr',
         start_url: base,
         scope: base,
         display: 'standalone',
         background_color: '#f1f4f3',
         theme_color: '#f1f4f3',
+        // long-press on the installed icon
+        shortcuts: [
+          { name: 'Harcama gir', url: `${base}?add=harcama` },
+          { name: 'Söyle', url: `${base}say` },
+          { name: 'Market listesi', url: `${base}lists` },
+        ],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

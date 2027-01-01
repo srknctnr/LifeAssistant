@@ -33,13 +33,13 @@ export function ResetPasswordPage() {
         <h1 className="mt-5 text-xl font-semibold tracking-tight">
           Bağlantı geçersiz
         </h1>
-        <p className="text-ink-500 dark:text-ink-400 mt-2 text-sm">
+        <p className="mt-2 text-sm text-ink-500 dark:text-ink-400">
           Şifre sıfırlama bağlantısının süresi dolmuş ya da bağlantı hatalı.
           Giriş ekranından yeni bir bağlantı isteyebilirsin.
         </p>
         <Link
           to="/auth"
-          className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 mt-5 text-sm font-semibold"
+          className="mt-5 text-sm font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300"
         >
           Girişe dön
         </Link>
@@ -80,7 +80,7 @@ export function ResetPasswordPage() {
         <h1 className="mt-5 text-xl font-semibold tracking-tight">
           Yeni şifre belirle
         </h1>
-        <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">
+        <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400">
           Hesabın için yeni bir şifre seç.
         </p>
       </div>

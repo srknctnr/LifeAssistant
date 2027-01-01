@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { Sheet } from '@/components/Sheet'
-import { pillAccent } from '@/components/ui'
+import { pillAccent } from '@/components/styles'
 import { setHousehold, useHousehold } from '@/features/family/household'
 
 export function HouseholdPicker() {
@@ -22,7 +22,7 @@ export function HouseholdPicker() {
         <span className="max-w-28 truncate">{name ?? 'Yalnız sen'}</span>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Kiminle ortak?">
-        <p className="text-ink-500 mb-4 text-sm">
+        <p className="mb-4 text-sm text-ink-500">
           Market listesi, yemekler ve yapılacaklar seçtiğin grupla ortak olur.
           Gruptaki herkes görür ve değiştirebilir.
         </p>
@@ -42,11 +42,11 @@ export function HouseholdPicker() {
           ))}
         </div>
         {!groups.length && (
-          <p className="text-ink-500 mt-4 text-sm">
+          <p className="mt-4 text-sm text-ink-500">
             Henüz bir grubun yok.{' '}
             <Link
               to="/family"
-              className="text-brand-600 dark:text-brand-300 font-semibold"
+              className="font-semibold text-brand-600 dark:text-brand-300"
             >
               Grup kur, evdekileri davet et
             </Link>

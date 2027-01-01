@@ -159,7 +159,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
           </div>
 
           {trip.note && (
-            <p className="bg-ink-50 text-ink-600 dark:bg-ink-800 dark:text-ink-300 rounded-xl px-3.5 py-2.5 text-sm">
+            <p className="rounded-xl bg-ink-50 px-3.5 py-2.5 text-sm text-ink-600 dark:bg-ink-800 dark:text-ink-300">
               {trip.note}
             </p>
           )}
@@ -192,24 +192,24 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
                 }}
               />
             ) : myGoal ? (
-              <div className="shadow-ink-200/60 dark:bg-ink-900 rounded-xl bg-white p-3.5 shadow-sm dark:shadow-none">
+              <div className="rounded-xl bg-white p-3.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-sm font-medium tabular-nums">
                     {formatMoney(saved)} / {formatMoney(myGoal.target_amount)}
                   </p>
-                  <p className="text-ink-400 text-xs tabular-nums">
+                  <p className="text-xs text-ink-400 tabular-nums">
                     %{Math.round(progress * 100)}
                   </p>
                 </div>
-                <div className="bg-ink-100 dark:bg-ink-800 mt-2 h-2 overflow-hidden rounded-full">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
                   <motion.div
-                    className="bg-brand-600 h-full rounded-full"
+                    className="h-full rounded-full bg-brand-600"
                     initial={{ width: 0 }}
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ type: 'spring', stiffness: 90, damping: 22 }}
                   />
                 </div>
-                <p className="text-ink-400 mt-2 text-xs">
+                <p className="mt-2 text-xs text-ink-400">
                   Aylık {formatMoney(myGoal.monthly_amount)} · bütçende gider
                   kalemi olarak duruyor
                 </p>
@@ -217,7 +217,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
             ) : myWish ? (
               <button
                 onClick={() => setConvertItem(myWish)}
-                className="bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors"
+                className="flex w-full items-center justify-between rounded-xl bg-brand-50 px-3.5 py-3 text-left text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20"
               >
                 Hedefe çevir, bütçene ekle
                 <ArrowRight size={15} />
@@ -225,7 +225,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
             ) : (
               <button
                 onClick={() => setSaveOpen(true)}
-                className="bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20 flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-medium transition-colors"
+                className="flex w-full items-center justify-between rounded-xl bg-brand-50 px-3.5 py-3 text-left text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20"
               >
                 Bu gezi için biriktir
                 <ArrowRight size={15} />
@@ -240,7 +240,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
               </p>
               <button
                 onClick={openLedger}
-                className="shadow-ink-200/60 hover:bg-brand-50 dark:bg-ink-900 dark:hover:bg-brand-500/10 flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm transition-colors dark:shadow-none"
+                className="flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm shadow-ink-200/60 transition-colors hover:bg-brand-50 dark:bg-ink-900 dark:shadow-none dark:hover:bg-brand-500/10"
               >
                 <span className="flex items-center gap-2">
                   <HandCoins size={15} className="text-brand-500" />
@@ -248,7 +248,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
                 </span>
                 <ArrowRight size={15} className="text-ink-400" />
               </button>
-              <p className="text-ink-400 mt-1.5 text-xs">
+              <p className="mt-1.5 text-xs text-ink-400">
                 Masraflar grubun ortak defterinde tutulur — bu geziye özel
                 filtre henüz yok.
               </p>
@@ -268,7 +268,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
                 <button
                   onClick={writeAnchor}
                   disabled={createEvent.isPending || updateEvent.isPending}
-                  className="shadow-ink-200/60 hover:bg-brand-50 dark:bg-ink-900 dark:hover:bg-brand-500/10 flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm transition-colors disabled:opacity-60 dark:shadow-none"
+                  className="flex w-full items-center justify-between rounded-xl bg-white px-3.5 py-3 text-left text-sm font-medium shadow-sm shadow-ink-200/60 transition-colors hover:bg-brand-50 disabled:opacity-60 dark:bg-ink-900 dark:shadow-none dark:hover:bg-brand-500/10"
                 >
                   {anchorStale ? 'Takvimi güncelle' : 'Takvime ekle'}
                   <ArrowRight size={15} className="text-ink-400" />
@@ -410,7 +410,7 @@ function TripSavingForm({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <p className="text-ink-500 dark:text-ink-400 text-sm">
+      <p className="text-sm text-ink-500 dark:text-ink-400">
         Gezi ne kadara mal olacak? Sonraki adımda bunu aylık birikime çevirip
         bütçene ekleyeceğiz.
       </p>

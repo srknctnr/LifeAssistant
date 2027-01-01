@@ -63,10 +63,10 @@ export function TripsView() {
                   >
                     <button
                       onClick={() => setOpenTrip(trip)}
-                      className={`shadow-ink-200/60 flex w-full items-center gap-3 rounded-2xl p-4 text-left shadow-sm transition-transform hover:-translate-y-0.5 dark:shadow-none ${
+                      className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left shadow-sm shadow-ink-200/60 transition-transform hover:-translate-y-0.5 dark:shadow-none ${
                         phase === 'past'
-                          ? 'bg-ink-50 dark:bg-ink-900/60 opacity-70'
-                          : 'dark:bg-ink-900 bg-white'
+                          ? 'bg-ink-50 opacity-70 dark:bg-ink-900/60'
+                          : 'bg-white dark:bg-ink-900'
                       }`}
                     >
                       <span className="shrink-0 text-2xl">
@@ -76,13 +76,13 @@ export function TripsView() {
                         <span className="block truncate font-medium">
                           {trip.title}
                         </span>
-                        <span className="text-ink-400 mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-400">
                           <span>
                             {trip.destination ? `${trip.destination} · ` : ''}
                             {formatDate(trip.starts_on)}
                           </span>
                           {name && (
-                            <span className="bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium">
+                            <span className="flex items-center gap-1 rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-medium text-ink-500 dark:bg-ink-800 dark:text-ink-400">
                               <Users size={9} /> {name}
                             </span>
                           )}

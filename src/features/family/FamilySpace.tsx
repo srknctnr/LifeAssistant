@@ -54,12 +54,12 @@ export function FamilySpace({ family, members, shares }: FamilySpaceProps) {
 
   if (totalShares === 0) {
     return (
-      <div className="border-ink-200 dark:border-ink-800 mt-6 rounded-3xl border border-dashed p-6 text-center">
-        <Users size={22} className="text-ink-300 dark:text-ink-600 mx-auto" />
+      <div className="mt-6 rounded-3xl border border-dashed border-ink-200 p-6 text-center dark:border-ink-800">
+        <Users size={22} className="mx-auto text-ink-300 dark:text-ink-600" />
         <p className="mt-3 text-sm font-semibold">
           {family.name} alanı henüz boş
         </p>
-        <p className="text-ink-500 dark:text-ink-400 mx-auto mt-1.5 max-w-xs text-sm">
+        <p className="mx-auto mt-1.5 max-w-xs text-sm text-ink-500 dark:text-ink-400">
           Yönetim sekmesinden modüllerini &quot;Tam&quot; ya da &quot;Sor&quot;
           olarak aç; eklediklerin burada, ailenin ortak alanında birikmeye
           başlasın.
@@ -91,7 +91,7 @@ function FamilyBudgetSection({ members }: { members: ModuleMember[] }) {
 
   if (budget.isPending) {
     return (
-      <div className="bg-ink-100 dark:bg-ink-800 mt-6 h-44 animate-pulse rounded-3xl" />
+      <div className="mt-6 h-44 animate-pulse rounded-3xl bg-ink-100 dark:bg-ink-800" />
     )
   }
 
@@ -99,14 +99,14 @@ function FamilyBudgetSection({ members }: { members: ModuleMember[] }) {
 
   return (
     <>
-      <div className="bg-brand-600 mt-6 rounded-3xl p-5 text-white">
-        <div className="text-brand-100 flex items-center justify-between text-sm">
+      <div className="mt-6 rounded-3xl bg-brand-600 p-5 text-white">
+        <div className="flex items-center justify-between text-sm text-brand-100">
           <span className="flex items-center gap-2">
             <Wallet size={16} /> Grup Bütçesi
           </span>
           <span className="text-xs">{members.length} üye katılıyor</span>
         </div>
-        <p className="text-brand-100 mt-3 text-sm">
+        <p className="mt-3 text-sm text-brand-100">
           Günlük güvenli harcama (grup)
         </p>
         <AnimatedNumber
@@ -154,7 +154,7 @@ function FamilyBudgetSection({ members }: { members: ModuleMember[] }) {
 
       <Section title="Paylaşılan harcamalar · bu ay">
         {budget.transactions.length === 0 ? (
-          <p className="text-ink-400 text-sm">
+          <p className="text-sm text-ink-400">
             Bu ay ortak alana düşen harcama yok.
           </p>
         ) : (
@@ -162,13 +162,13 @@ function FamilyBudgetSection({ members }: { members: ModuleMember[] }) {
             {budget.transactions.slice(0, 8).map((t) => (
               <li
                 key={t.id}
-                className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
+                className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {t.category || t.note || 'Harcama'}
                   </p>
-                  <p className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
                     {formatDate(t.spent_on)}
                     <OwnerChip name={t.ownerName} isSelf={t.ownerIsSelf} />
                   </p>
@@ -196,7 +196,7 @@ function FamilyWishlistSection({ members }: { members: ModuleMember[] }) {
       {wishlist.isPending ? (
         <SkeletonRows count={2} />
       ) : activeGoals.length === 0 && activeWishes.length === 0 ? (
-        <p className="text-ink-400 text-sm">
+        <p className="text-sm text-ink-400">
           Ortak alanda hedef ya da istek yok.
         </p>
       ) : (
@@ -206,21 +206,21 @@ function FamilyWishlistSection({ members }: { members: ModuleMember[] }) {
             return (
               <div
                 key={goal.id}
-                className="shadow-ink-200/60 dark:bg-ink-900 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
+                className="rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="flex min-w-0 items-center gap-1.5 truncate text-sm font-medium">
-                    <Sparkles size={13} className="text-brand-500 shrink-0" />
+                    <Sparkles size={13} className="shrink-0 text-brand-500" />
                     {goal.wishlist_items?.name ?? 'Hedef'}
                   </p>
-                  <p className="text-ink-400 shrink-0 text-xs font-medium tabular-nums">
+                  <p className="shrink-0 text-xs font-medium text-ink-400 tabular-nums">
                     {formatMoney(goal.saved)} /{' '}
                     {formatMoney(goal.target_amount)}
                   </p>
                 </div>
-                <div className="bg-ink-100 dark:bg-ink-800 mt-2 h-2 overflow-hidden rounded-full">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
                   <motion.div
-                    className="bg-brand-600 h-full rounded-full"
+                    className="h-full rounded-full bg-brand-600"
                     initial={{ width: 0 }}
                     animate={{ width: `${progress * 100}%` }}
                     transition={{ type: 'spring', stiffness: 90, damping: 22 }}
@@ -235,11 +235,11 @@ function FamilyWishlistSection({ members }: { members: ModuleMember[] }) {
           {activeWishes.map((wish) => (
             <div
               key={wish.id}
-              className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
+              className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{wish.name}</p>
-                <p className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
                   {wish.target_date ? formatDate(wish.target_date) : 'İstek'}
                   <OwnerChip name={wish.ownerName} isSelf={wish.ownerIsSelf} />
                 </p>
@@ -266,7 +266,7 @@ function FamilyMoviesSection({ members }: { members: ModuleMember[] }) {
       {isPending ? (
         <SkeletonRows count={2} />
       ) : movies.length === 0 ? (
-        <p className="text-ink-400 text-sm">
+        <p className="text-sm text-ink-400">
           Ortak listede film yok — Filmler&apos;den eklediklerin buraya düşer.
         </p>
       ) : (
@@ -298,7 +298,7 @@ function MovieGroup({
 }) {
   return (
     <div>
-      <p className="text-ink-400 mb-2 text-xs font-semibold tracking-wide uppercase">
+      <p className="mb-2 text-xs font-semibold tracking-wide text-ink-400 uppercase">
         {title}
       </p>
       <ul className="space-y-1.5">{children}</ul>
@@ -321,7 +321,7 @@ function FamilyMovieRow({
 }) {
   const poster = tmdbPosterUrl(movie.poster_path)
   return (
-    <li className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-sm dark:shadow-none">
+    <li className="flex items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
       {poster ? (
         <img
           src={poster}
@@ -329,13 +329,13 @@ function FamilyMovieRow({
           className="h-12 w-8 shrink-0 rounded-md object-cover"
         />
       ) : (
-        <span className="bg-ink-100 text-ink-400 dark:bg-ink-800 flex h-12 w-8 shrink-0 items-center justify-center rounded-md">
+        <span className="flex h-12 w-8 shrink-0 items-center justify-center rounded-md bg-ink-100 text-ink-400 dark:bg-ink-800">
           <Clapperboard size={13} />
         </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{movie.title}</p>
-        <p className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
+        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
           <OwnerChip name={movie.ownerName} isSelf={movie.ownerIsSelf} />
           {movie.planned_for && <span>{formatDate(movie.planned_for)}</span>}
         </p>
@@ -362,7 +362,7 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
         {eventsPending ? (
           <SkeletonRows count={1} />
         ) : upcomingEvents.length === 0 ? (
-          <p className="text-ink-400 text-sm">
+          <p className="text-sm text-ink-400">
             Ortak alanda yaklaşan etkinlik yok.
           </p>
         ) : (
@@ -370,9 +370,9 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
             {upcomingEvents.slice(0, 8).map((event) => (
               <li
                 key={event.id}
-                className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
+                className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
               >
-                <span className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 shrink-0 rounded-lg p-2">
+                <span className="shrink-0 rounded-lg bg-brand-50 p-2 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
                   {event.kind === 'movie' ? (
                     <Clapperboard size={15} />
                   ) : (
@@ -381,7 +381,7 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{event.title}</p>
-                  <p className="text-ink-400 mt-0.5 flex items-center gap-1.5 text-xs">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
                     {formatDate(event.starts_on)}
                     {event.starts_at && (
                       <span>· {formatClock(event.starts_at)}</span>
@@ -402,7 +402,7 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
         {isPending ? (
           <SkeletonRows count={1} />
         ) : categories.length === 0 ? (
-          <p className="text-ink-400 text-sm">
+          <p className="text-sm text-ink-400">
             Ortak alanda takvim kategorisi yok.
           </p>
         ) : (
@@ -414,7 +414,7 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
               return (
                 <li
                   key={category.id}
-                  className="shadow-ink-200/60 dark:bg-ink-900 flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <p className="truncate text-sm font-medium">
@@ -449,7 +449,7 @@ function FamilyCalendarSection({ members }: { members: ModuleMember[] }) {
 
 function OwnerChip({ name, isSelf }: { name: string; isSelf: boolean }) {
   return (
-    <span className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 rounded-full px-2 py-0.5 text-[10px] font-semibold">
+    <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
       {isSelf ? 'Sen' : name}
     </span>
   )

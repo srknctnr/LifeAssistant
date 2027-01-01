@@ -85,7 +85,7 @@ export function PackingTemplates({
 
   return (
     <div className="space-y-2.5">
-      <p className="text-ink-500 dark:text-ink-400 text-sm">
+      <p className="text-sm text-ink-500 dark:text-ink-400">
         Listeyi bavuluna ekler; zaten yazdıkların tekrarlanmaz.
       </p>
 
@@ -101,14 +101,14 @@ export function PackingTemplates({
               )
             }
             disabled={busy !== null}
-            className="shadow-ink-200/60 hover:bg-ink-50 dark:bg-ink-900 dark:hover:bg-ink-800 flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left shadow-sm transition-colors disabled:opacity-60 dark:shadow-none"
+            className="flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left shadow-sm shadow-ink-200/60 transition-colors hover:bg-ink-50 disabled:opacity-60 dark:bg-ink-900 dark:shadow-none dark:hover:bg-ink-800"
           >
             <span className="text-xl">{template.emoji}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">
                 {template.label}
               </span>
-              <span className="text-ink-400 mt-0.5 block truncate text-xs">
+              <span className="mt-0.5 block truncate text-xs text-ink-400">
                 {template.titles.slice(0, 4).join(', ')}…
               </span>
             </span>
@@ -132,7 +132,7 @@ export function PackingTemplates({
       )}
 
       {pool.isError && (
-        <p className="text-ink-400 pt-2 text-sm">
+        <p className="pt-2 text-sm text-ink-400">
           Önceki listelerin yüklenemedi — bağlantını kontrol et.
         </p>
       )}
@@ -142,7 +142,7 @@ export function PackingTemplates({
           <p className="pt-2 text-sm font-semibold tracking-tight">
             Önceki gezilerinden
           </p>
-          <p className="text-ink-400 -mt-1 text-xs">
+          <p className="-mt-1 text-xs text-ink-400">
             Eşyalar gelir, tikler gelmez — geçen yılın bavulu bu gezide hazır
             değil.
           </p>
@@ -163,14 +163,14 @@ export function PackingTemplates({
                 key={source.id}
                 onClick={() => apply(source.id, drafts)}
                 disabled={busy !== null}
-                className="shadow-ink-200/60 hover:bg-ink-50 dark:bg-ink-900 dark:hover:bg-ink-800 flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left shadow-sm transition-colors disabled:opacity-60 dark:shadow-none"
+                className="flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left shadow-sm shadow-ink-200/60 transition-colors hover:bg-ink-50 disabled:opacity-60 dark:bg-ink-900 dark:shadow-none dark:hover:bg-ink-800"
               >
                 <span className="text-xl">{source.cover_emoji ?? '✈️'}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">
                     {source.title}
                   </span>
-                  <span className="text-ink-400 mt-0.5 block text-xs">
+                  <span className="mt-0.5 block text-xs text-ink-400">
                     {formatDate(source.starts_on)} · {count} eşya
                   </span>
                 </span>

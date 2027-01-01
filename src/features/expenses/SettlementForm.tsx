@@ -87,7 +87,7 @@ export function SettlementForm({
       <div className="space-y-1.5">
         <label
           htmlFor={fromId}
-          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+          className="block text-sm font-medium text-ink-700 dark:text-ink-300"
         >
           Kim ödedi?
         </label>
@@ -109,7 +109,7 @@ export function SettlementForm({
       <div className="space-y-1.5">
         <label
           htmlFor={toId}
-          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+          className="block text-sm font-medium text-ink-700 dark:text-ink-300"
         >
           Kime?
         </label>

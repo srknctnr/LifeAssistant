@@ -21,12 +21,25 @@ vi.mock('@/lib/supabase', () => {
         }),
         signOut: () => Promise.resolve({ error: null }),
       },
+      // every read answers "nothing yet", whatever it chains
       from: () => {
-        const builder: Record<string, unknown> = {}
-        builder.select = () => builder
-        builder.eq = () => builder
-        builder.order = () => Promise.resolve({ data: [], error: null })
-        builder.maybeSingle = () => Promise.resolve({ data: null, error: null })
+        const builder: Record<string, unknown> = {
+          then: (resolve: (v: unknown) => unknown) =>
+            resolve({ data: [], error: null }),
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
+        }
+        for (const method of [
+          'select',
+          'eq',
+          'order',
+          'gte',
+          'in',
+          'limit',
+          'is',
+          'or',
+        ]) {
+          builder[method] = () => builder
+        }
         return builder
       },
     },
@@ -48,45 +61,35 @@ function renderAt(path: string) {
 }
 
 describe('app routes (authenticated)', () => {
-  it('renders the dashboard at /', async () => {
+  it.each([
+    ['/week', 'Hafta'],
+    ['/week/plan', 'Haftayı kuralım'],
+    ['/say', 'Söyle'],
+    ['/lists', 'Listeler'],
+    ['/money', 'Para'],
+    ['/me', 'Hesabın'],
+    ['/movies', 'Filmler'],
+    ['/calendar', 'Takvim'],
+    ['/family', 'Gruplarım'],
+    // addresses from before the redesign
+    ['/budget', 'Para'],
+    ['/wishlist', 'Listeler'],
+  ])('%s shows %s', async (path, name) => {
+    renderAt(path)
+    expect(await screen.findByRole('heading', { name })).toBeInTheDocument()
+  })
+
+  it('opens on today, with an empty account invited to enter an income', async () => {
     renderAt('/')
     expect(
-      await screen.findByRole('heading', { name: 'Özet' }),
+      await screen.findByText('Bugün ne harcayabileceğini söyleyeyim'),
     ).toBeInTheDocument()
   })
 
-  it('renders the budget page at /budget', async () => {
-    renderAt('/budget')
+  it('opens the spend form from the home screen shortcut', async () => {
+    renderAt('/?add=harcama')
     expect(
-      await screen.findByRole('heading', { name: 'Bütçe' }),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the wishlist page at /wishlist', async () => {
-    renderAt('/wishlist')
-    expect(
-      await screen.findByRole('heading', { name: 'İstek Listesi' }),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the movies page at /movies', async () => {
-    renderAt('/movies')
-    expect(
-      await screen.findByRole('heading', { name: 'Filmler' }),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the calendar page at /calendar', async () => {
-    renderAt('/calendar')
-    expect(
-      await screen.findByRole('heading', { name: 'Takvim' }),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the group page at /family', async () => {
-    renderAt('/family')
-    expect(
-      await screen.findByRole('heading', { name: 'Gruplarım' }),
+      await screen.findByRole('dialog', { name: 'Harcama gir' }),
     ).toBeInTheDocument()
   })
 })

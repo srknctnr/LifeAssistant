@@ -106,7 +106,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
   if (isPending) {
     return (
       <div className="mt-6 space-y-3">
-        <div className="bg-ink-100 dark:bg-ink-800 h-32 animate-pulse rounded-3xl" />
+        <div className="h-32 animate-pulse rounded-3xl bg-ink-100 dark:bg-ink-800" />
         <SkeletonRows />
       </div>
     )
@@ -121,7 +121,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
         <p className="text-sm font-semibold text-red-600 dark:text-red-400">
           Ortak kasa yüklenemedi
         </p>
-        <p className="text-ink-500 dark:text-ink-400 mx-auto mt-1.5 max-w-xs text-sm">
+        <p className="mx-auto mt-1.5 max-w-xs text-sm text-ink-500 dark:text-ink-400">
           {detail ?? 'Bağlantını kontrol edip tekrar dene.'}
         </p>
       </div>
@@ -186,7 +186,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
             title={multi ? `Kim kime ödesin · ${code}` : 'Kim kime ödesin'}
           >
             {view.transfers.length === 0 ? (
-              <p className="text-ink-400 text-sm">
+              <p className="text-sm text-ink-400">
                 {view.total === 0
                   ? 'Henüz ortak harcama yok.'
                   : 'Herkes ödeşti, borç kalmadı. 🎉'}
@@ -200,13 +200,13 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
                         setSettleWith({ transfer, currency: code })
                         setSettleOpen(true)
                       }}
-                      className="shadow-ink-200/60 hover:bg-brand-50 dark:bg-ink-900 dark:hover:bg-brand-500/10 flex w-full items-center gap-3 rounded-xl bg-white px-3.5 py-3 text-left shadow-sm transition-colors dark:shadow-none"
+                      className="flex w-full items-center gap-3 rounded-xl bg-white px-3.5 py-3 text-left shadow-sm shadow-ink-200/60 transition-colors hover:bg-brand-50 dark:bg-ink-900 dark:shadow-none dark:hover:bg-brand-500/10"
                     >
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">
                         {nameOf(transfer.fromUser)}
                         <ArrowRight
                           size={13}
-                          className="text-ink-400 mx-1.5 inline"
+                          className="mx-1.5 inline text-ink-400"
                         />
                         {nameOf(transfer.toUser)}
                       </span>
@@ -247,9 +247,9 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
               </div>
             )}
             {activeTrip && (
-              <p className="text-ink-400 mb-2 text-xs">
+              <p className="mb-2 text-xs text-ink-400">
                 Bu gezide harcanan:{' '}
-                <span className="text-ink-600 dark:text-ink-300 font-semibold tabular-nums">
+                <span className="font-semibold text-ink-600 tabular-nums dark:text-ink-300">
                   {ledgerCurrencies(shownExpenses, [], currency)
                     .map((code) => ({
                       code,
@@ -265,7 +265,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
               </p>
             )}
             {shownExpenses.length === 0 ? (
-              <p className="text-ink-400 text-sm">Bu geziye ait harcama yok.</p>
+              <p className="text-sm text-ink-400">Bu geziye ait harcama yok.</p>
             ) : (
               <ul className="space-y-1.5">
                 <AnimatePresence initial={false}>
@@ -277,20 +277,20 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, x: -16 }}
                     >
-                      <div className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none">
+                      <div className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
                         <button
                           onClick={() => setEditExpense(expense)}
                           aria-label={`${expense.title}, düzenle`}
                           className="flex min-w-0 flex-1 items-center gap-3 text-left"
                         >
-                          <span className="bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400 shrink-0 rounded-lg p-2">
+                          <span className="shrink-0 rounded-lg bg-brand-50 p-2 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
                             <Receipt size={15} />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium">
                               {expense.title}
                             </span>
-                            <span className="text-ink-400 mt-0.5 block truncate text-xs">
+                            <span className="mt-0.5 block truncate text-xs text-ink-400">
                               {nameOf(expense.paid_by)} ödedi ·{' '}
                               {expense.expense_shares.length} kişi ·{' '}
                               {formatDate(expense.spent_on)}
@@ -328,7 +328,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
           </p>
         )}
         {(settlements.data ?? []).length === 0 ? (
-          <p className="text-ink-400 text-sm">
+          <p className="text-sm text-ink-400">
             Kayıtlı ödeşme yok. Borcunu ödeyince buraya yaz, bakiye kapansın.
           </p>
         ) : (
@@ -336,7 +336,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
             {(settlements.data ?? []).map((settlement) => (
               <li
                 key={settlement.id}
-                className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm dark:shadow-none"
+                className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-2.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
               >
                 <span className="shrink-0 rounded-lg bg-emerald-50 p-2 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
                   <HandCoins size={15} />
@@ -346,11 +346,11 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
                     {nameOf(settlement.from_user)}
                     <ArrowRight
                       size={13}
-                      className="text-ink-400 mx-1.5 inline"
+                      className="mx-1.5 inline text-ink-400"
                     />
                     {nameOf(settlement.to_user)}
                   </p>
-                  <p className="text-ink-400 mt-0.5 text-xs">
+                  <p className="mt-0.5 text-xs text-ink-400">
                     {formatDate(settlement.settled_on)}
                     {settlement.note ? ` · ${settlement.note}` : ''}
                   </p>
@@ -368,7 +368,7 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
                       setDeleteError(saveErrorMessage(error))
                     }
                   }}
-                  className="text-ink-300 dark:text-ink-600 rounded-full p-1.5 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                  className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 >
                   <Trash2 size={15} />
                 </button>

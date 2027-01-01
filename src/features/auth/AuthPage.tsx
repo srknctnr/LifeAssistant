@@ -127,7 +127,7 @@ export function AuthPage() {
           <h1 className="mt-5 text-2xl font-semibold tracking-tight">
             Life Assistant
           </h1>
-          <p className="text-ink-500 dark:text-ink-400 mt-1.5 text-sm">
+          <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-400">
             Hedeflerin, bütçenle buluşsun.
           </p>
         </motion.div>
@@ -144,7 +144,7 @@ export function AuthPage() {
               <h2 className="text-lg font-semibold tracking-tight">
                 Şifreni sıfırla
               </h2>
-              <p className="text-ink-500 dark:text-ink-400 mt-1 text-sm">
+              <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
                 Kayıtlı e-postana bir sıfırlama bağlantısı gönderelim.
               </p>
             </div>
@@ -238,7 +238,7 @@ export function AuthPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('forgot')}
-                  className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 mt-1 block font-semibold"
+                  className="mt-1 block font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300"
                 >
                   Şifreni mi unuttun? Sıfırlama bağlantısı gönder →
                 </button>
@@ -276,7 +276,7 @@ export function AuthPage() {
             <button
               type="button"
               onClick={() => switchMode('forgot')}
-              className="text-ink-500 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400 mx-auto block text-sm font-medium transition-colors"
+              className="mx-auto block text-sm font-medium text-ink-500 transition-colors hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400"
             >
               Şifremi unuttum
             </button>
@@ -285,7 +285,7 @@ export function AuthPage() {
             <button
               type="button"
               onClick={() => switchMode('signIn')}
-              className="text-ink-500 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400 mx-auto block text-sm font-medium transition-colors"
+              className="mx-auto block text-sm font-medium text-ink-500 transition-colors hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400"
             >
               ← Girişe dön
             </button>

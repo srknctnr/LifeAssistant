@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 
 import { LoadFailure } from '@/components/LoadFailure'
 import { SkeletonRows } from '@/components/SkeletonRows'
-import { cardClass, pillAccent } from '@/components/ui'
+import { cardClass, pillAccent } from '@/components/styles'
 import { HouseholdPicker } from '@/features/family/HouseholdPicker'
 import {
   useAddShopping,
@@ -49,7 +49,7 @@ export function MarketView() {
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-ink-500 text-sm">
+        <p className="text-sm text-ink-500">
           {items.isSuccess &&
             (list.open
               ? `${list.open} ürün alınacak`
@@ -67,12 +67,12 @@ export function MarketView() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Süt, ekmek, 6 yumurta…"
           enterKeyHint="done"
-          className="border-ink-200 placeholder:text-ink-400 dark:border-ink-700 dark:bg-ink-900 min-h-12 min-w-0 flex-1 rounded-full border bg-white px-5 text-base"
+          className="min-h-12 min-w-0 flex-1 rounded-full border border-ink-200 bg-white px-5 text-base placeholder:text-ink-400 dark:border-ink-700 dark:bg-ink-900"
         />
         <button
           aria-label="Ekle"
           disabled={!text.trim() || add.isPending}
-          className="bg-brand-600 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-40"
         >
           <Plus size={22} />
         </button>
@@ -96,7 +96,7 @@ export function MarketView() {
         ) : items.isPending || meals.isPending ? (
           <SkeletonRows />
         ) : list.groups.length === 0 ? (
-          <p className="text-ink-500 px-2 py-8 text-center text-sm">
+          <p className="px-2 py-8 text-center text-sm text-ink-500">
             Yazdıkların ve haftanın yemeklerinin malzemeleri burada, markette
             gezdiğin sırayla durur.
           </p>
@@ -104,7 +104,7 @@ export function MarketView() {
           <div className={`${cardClass} space-y-5`}>
             {list.groups.map((group) => (
               <section key={group.aisle} aria-label={group.aisle}>
-                <h2 className="text-ink-500 text-sm font-semibold">
+                <h2 className="text-sm font-semibold text-ink-500">
                   {group.aisle}
                 </h2>
                 <ul>
@@ -139,7 +139,7 @@ export function MarketView() {
                             {line.name}
                           </span>
                           {line.reasons.length > 0 && (
-                            <span className="text-ink-400 ml-auto max-w-[45%] truncate text-right text-[13px]">
+                            <span className="ml-auto max-w-[45%] truncate text-right text-[13px] text-ink-400">
                               {line.reasons.join(', ')}
                             </span>
                           )}
@@ -147,7 +147,7 @@ export function MarketView() {
                         <button
                           aria-label={`${line.name} ürününü listeden çıkar`}
                           onClick={() => remove.mutate(line.ids)}
-                          className="text-ink-300 dark:text-ink-600 -mr-2 flex h-11 w-9 items-center justify-center hover:text-red-500"
+                          className="-mr-2 flex h-11 w-9 items-center justify-center text-ink-300 hover:text-red-500 dark:text-ink-600"
                         >
                           <X size={16} />
                         </button>

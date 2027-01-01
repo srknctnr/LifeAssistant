@@ -171,10 +171,10 @@ export function GoalPlanForm({ goal, saved, onDone }: GoalPlanFormProps) {
       )}
 
       {months !== null && parsedMonthly && (
-        <p className="text-ink-500 dark:text-ink-400 text-sm">
+        <p className="text-sm text-ink-500 dark:text-ink-400">
           Kalan {formatMoney(remaining, goal.currency)} · {months} ay ×{' '}
           {formatMoney(parsedMonthly)} ={' '}
-          <span className="text-ink-700 dark:text-ink-300 font-medium">
+          <span className="font-medium text-ink-700 dark:text-ink-300">
             {formatMoney(months * parsedMonthly)}
           </span>
         </p>
@@ -187,7 +187,7 @@ export function GoalPlanForm({ goal, saved, onDone }: GoalPlanFormProps) {
       <Button type="submit" isLoading={update.isPending} className="w-full">
         Planı güncelle
       </Button>
-      <p className="text-ink-400 text-center text-xs">
+      <p className="text-center text-xs text-ink-400">
         Bütçendeki aylık tasarruf kalemi de yeni tutara güncellenir. Biriken
         para ve katkı geçmişi değişmez.
       </p>
@@ -211,7 +211,7 @@ function PresetButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors disabled:opacity-50"
+      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-50 px-3 py-2.5 text-xs font-semibold text-brand-600 transition-colors hover:bg-brand-100 disabled:opacity-50 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
     >
       {icon}
       {label}

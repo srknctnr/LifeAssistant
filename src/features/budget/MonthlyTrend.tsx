@@ -73,15 +73,15 @@ export function MonthlyTrend({
   const remaining = selected.income - selected.expense - selected.spent
 
   return (
-    <div className="shadow-ink-200/60 dark:bg-ink-900 mt-4 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
+    <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
       <div className="flex items-center justify-between gap-2">
         <h2 className="shrink-0 text-sm font-semibold tracking-tight">
           Aylık akış
         </h2>
-        <div className="text-ink-400 flex items-center gap-2.5 text-[11px]">
+        <div className="flex items-center gap-2.5 text-[11px] text-ink-400">
           <Legend className="bg-brand-500" label="Gelir" />
           <Legend className="bg-ink-300 dark:bg-ink-600" label="Planlı gider" />
-          <Legend className="bg-amber-400" label="Harcanan" />
+          <Legend className="bg-amber-600" label="Harcanan" />
         </div>
       </div>
 
@@ -114,7 +114,7 @@ export function MonthlyTrend({
                   value={month.expense}
                   max={max}
                 />
-                <Bar className="bg-amber-400" value={month.spent} max={max} />
+                <Bar className="bg-amber-600" value={month.spent} max={max} />
               </span>
               <span
                 className={`text-[11px] font-medium ${
@@ -130,8 +130,8 @@ export function MonthlyTrend({
         })}
       </div>
 
-      <div className="border-ink-100 dark:border-ink-800 mt-3 border-t pt-3">
-        <p className="text-ink-500 dark:text-ink-400 text-xs font-medium">
+      <div className="mt-3 border-t border-ink-100 pt-3 dark:border-ink-800">
+        <p className="text-xs font-medium text-ink-500 dark:text-ink-400">
           {fullMonth.format(selected.date)}
           {selected.key === currentKey ? ' · bu ay' : ''}
         </p>
@@ -193,7 +193,7 @@ function Figure({
 }) {
   return (
     <div>
-      <p className="text-ink-400 text-xs">{label}</p>
+      <p className="text-xs text-ink-400">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${className}`}>
         {formatMoney(value)}
       </p>

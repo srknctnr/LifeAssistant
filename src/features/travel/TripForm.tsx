@@ -129,7 +129,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
       />
 
       <div className="space-y-1.5">
-        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
           Simge
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -174,7 +174,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
       <div className="space-y-1.5">
         <label
           htmlFor={groupId}
-          className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+          className="block text-sm font-medium text-ink-700 dark:text-ink-300"
         >
           Kimlerle?
         </label>
@@ -192,7 +192,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
             </option>
           ))}
         </select>
-        <p className="text-ink-400 text-xs">
+        <p className="text-xs text-ink-400">
           {canChangeGroup
             ? 'Bir grup seçersen gezi grubun olur: herkes görür, birlikte düzenlersiniz, masrafları Ortak Kasa’dan bölüşürsünüz.'
             : 'Grubu yalnızca geziyi kuran kişi değiştirebilir.'}
@@ -225,7 +225,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
         </button>
       )}
       {canDelete && (
-        <p className="text-ink-400 text-center text-xs">
+        <p className="text-center text-xs text-ink-400">
           Gezi silinse de birikimin, bütçe kalemin ve takvim kaydın durur.
         </p>
       )}

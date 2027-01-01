@@ -13,23 +13,32 @@ import {
   useUpdateWishlistItem,
 } from '@/features/wishlist/hooks'
 import type { Enums } from '@/lib/database.types'
+import { todayISO } from '@/lib/dates'
+import { saveErrorMessage } from '@/lib/errors'
 import { parseAmountInput } from '@/lib/money'
 
 type WishlistKind = Enums<'wishlist_kind'>
 
 interface WishFormProps {
   item?: WishlistItem
-  onDone: () => void
+  /** filled in from a product page the user linked */
+  defaults?: { name?: string; amount?: number | null; url?: string }
+  onDone: (saved?: WishlistItem) => void
 }
 
-export function WishForm({ item, onDone }: WishFormProps) {
+export function WishForm({ item, defaults, onDone }: WishFormProps) {
   const { session } = useAuth()
   const createItem = useCreateWishlistItem()
   const updateItem = useUpdateWishlistItem()
-  const [name, setName] = useState(item?.name ?? '')
+  const [name, setName] = useState(item?.name ?? defaults?.name ?? '')
+  const [url, setUrl] = useState(item?.product_url ?? defaults?.url ?? '')
   const [kind, setKind] = useState<WishlistKind>(item?.kind ?? 'purchase')
   const [amount, setAmount] = useState(
-    item ? String(item.estimated_amount) : '',
+    item
+      ? String(item.estimated_amount)
+      : defaults?.amount
+        ? String(defaults.amount)
+        : '',
   )
   const [targetDate, setTargetDate] = useState(item?.target_date ?? '')
   const shareMode = useMyShareMode('wishlist')
@@ -49,6 +58,10 @@ export function WishForm({ item, onDone }: WishFormProps) {
       setError('Geçerli bir tutar gir (örn. 4500 veya 4500,50).')
       return
     }
+    if (url.trim() && !/^https?:\/\/\S+\.\S+/i.test(url.trim())) {
+      setError('Link http ile başlamalı. Ürün sayfasını kopyalayıp yapıştır.')
+      return
+    }
     if (!session) return
 
     const values = {
@@ -56,6 +69,7 @@ export function WishForm({ item, onDone }: WishFormProps) {
       kind,
       estimated_amount: parsedAmount,
       target_date: targetDate || null,
+      product_url: url.trim() || null,
       is_family_visible: resolveFamilyVisibility(
         shareMode,
         familyVisible,
@@ -65,13 +79,17 @@ export function WishForm({ item, onDone }: WishFormProps) {
 
     try {
       if (item) {
-        await updateItem.mutateAsync({ id: item.id, patch: values })
+        onDone(await updateItem.mutateAsync({ id: item.id, patch: values }))
       } else {
-        await createItem.mutateAsync({ user_id: session.user.id, ...values })
+        onDone(
+          await createItem.mutateAsync({
+            user_id: session.user.id,
+            ...values,
+          }),
+        )
       }
-      onDone()
-    } catch {
-      setError('Kaydedilemedi. Bağlantını kontrol edip tekrar dene.')
+    } catch (saveError) {
+      setError(saveErrorMessage(saveError))
     }
   }
 
@@ -85,7 +103,7 @@ export function WishForm({ item, onDone }: WishFormProps) {
         onChange={(e) => setName(e.target.value)}
       />
       <div className="space-y-1.5">
-        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
           Tür
         </span>
         <Segmented<WishlistKind>
@@ -108,9 +126,17 @@ export function WishForm({ item, onDone }: WishFormProps) {
       <TextField
         label="Hedef tarih (isteğe bağlı)"
         type="date"
-        min={new Date().toISOString().split('T')[0]}
+        min={todayISO()}
         value={targetDate}
         onChange={(e) => setTargetDate(e.target.value)}
+      />
+      <TextField
+        label="Ürün linki (isteğe bağlı)"
+        type="url"
+        inputMode="url"
+        placeholder="https://…"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
       />
       {shareMode === 'ask' && (
         <FamilyVisibilityField

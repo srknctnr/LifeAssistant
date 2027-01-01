@@ -25,13 +25,28 @@ const fieldClass =
 
 const MOVIE_TITLE_SUGGESTION = 'Film gecesi'
 
+type TimeKind = 'family' | 'me' | 'none'
+
 interface EventFormProps {
   event?: CalendarEvent
   defaultDate?: string
+  /** what the place that opened the form already knows */
+  defaults?: {
+    title?: string
+    time?: string
+    timeKind?: TimeKind
+    categoryId?: string
+    kind?: EventKind
+  }
   onDone: () => void
 }
 
-export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
+export function EventForm({
+  event,
+  defaultDate,
+  defaults,
+  onDone,
+}: EventFormProps) {
   const { session } = useAuth()
   const createEvent = useCreateEvent()
   const updateEvent = useUpdateEvent()
@@ -40,15 +55,30 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
   const shareMode = useMyShareMode('calendar')
   const movieSelectId = useId()
 
-  const [kind, setKind] = useState<EventKind>(event?.kind ?? 'general')
-  const [title, setTitle] = useState(event?.title ?? '')
-  const [titleTouched, setTitleTouched] = useState(Boolean(event))
+  const [kind, setKind] = useState<EventKind>(
+    event?.kind ?? defaults?.kind ?? 'general',
+  )
+  const [timeKind, setTimeKind] = useState<TimeKind>(
+    event ? (event.time_kind ?? 'none') : (defaults?.timeKind ?? 'none'),
+  )
+  const [title, setTitle] = useState(
+    event?.title ??
+      defaults?.title ??
+      (defaults?.kind === 'movie' ? MOVIE_TITLE_SUGGESTION : ''),
+  )
+  const [titleTouched, setTitleTouched] = useState(
+    Boolean(event ?? defaults?.title),
+  )
   const [startsOn, setStartsOn] = useState(
     event?.starts_on ?? defaultDate ?? todayISO(),
   )
-  const [hasTime, setHasTime] = useState(event?.starts_at != null)
+  const [hasTime, setHasTime] = useState(
+    event ? event.starts_at != null : defaults?.time != null,
+  )
   const [time, setTime] = useState(
-    event?.starts_at ? formatClock(event.starts_at) : '20:00',
+    event?.starts_at
+      ? formatClock(event.starts_at)
+      : (defaults?.time ?? '20:00'),
   )
   const [movieId, setMovieId] = useState(event?.movie_id ?? '')
   const [note, setNote] = useState(event?.note ?? '')
@@ -118,6 +148,8 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
       starts_on: startsOn,
       starts_at: hasTime ? time : null,
       note: note.trim() || null,
+      time_kind: timeKind === 'none' ? null : timeKind,
+      category_id: event?.category_id ?? defaults?.categoryId ?? null,
       movie_id: kind === 'movie' ? movieId || null : null,
       is_family_visible: resolveFamilyVisibility(
         shareMode,
@@ -164,7 +196,7 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="space-y-1.5">
-        <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
           Tür
         </span>
         <Segmented<EventKind>
@@ -174,6 +206,21 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
           ]}
           value={kind}
           onChange={handleKindChange}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
+          Kimin zamanı?
+        </span>
+        <Segmented<TimeKind>
+          options={[
+            { value: 'none', label: 'Plan' },
+            { value: 'family', label: 'Aile' },
+            { value: 'me', label: 'Sana ait' },
+          ]}
+          value={timeKind}
+          onChange={setTimeKind}
         />
       </div>
 
@@ -221,7 +268,7 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
         <div className="space-y-1.5">
           <label
             htmlFor={movieSelectId}
-            className="text-ink-700 dark:text-ink-300 block text-sm font-medium"
+            className="block text-sm font-medium text-ink-700 dark:text-ink-300"
           >
             Film
           </label>
@@ -238,7 +285,7 @@ export function EventForm({ event, defaultDate, onDone }: EventFormProps) {
               </option>
             ))}
           </select>
-          <p className="text-ink-400 text-xs">
+          <p className="text-xs text-ink-400">
             Seçmezsen Filmler sekmesinde hatırlatırım.
           </p>
         </div>

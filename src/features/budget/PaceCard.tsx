@@ -24,7 +24,7 @@ export function PaceCard({
   const overshoot = report.projectedTotal - report.spendable
 
   return (
-    <div className="shadow-ink-200/60 dark:bg-ink-900 mt-4 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none">
+    <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold tracking-tight">Limit Asistanı</h2>
         <span
@@ -43,9 +43,9 @@ export function PaceCard({
           "will I make it" and so spreads the same spend over the days left.
           They are the same quantity a day apart: tonight's right-hand number
           is tomorrow's left-hand one. */}
-      <div className="divide-ink-100 dark:divide-ink-800 mt-3 flex divide-x">
+      <div className="mt-3 flex divide-x divide-ink-100 dark:divide-ink-800">
         <div className="flex-1 pr-4">
-          <p className="text-ink-400 text-xs">
+          <p className="text-xs text-ink-400">
             {report.todayLeft < 0 ? 'Bugünü aştın' : 'Bugün kalan'}
           </p>
           <AnimatedNumber
@@ -55,12 +55,12 @@ export function PaceCard({
             value={Math.abs(report.todayLeft)}
             format={(v) => formatMoney(v)}
           />
-          <p className="text-ink-400 mt-1 text-xs tabular-nums">
+          <p className="mt-1 text-xs text-ink-400 tabular-nums">
             günün payı {formatMoney(report.todayBudget)}
           </p>
         </div>
         <div className="flex-1 pl-4">
-          <p className="text-ink-400 text-xs">
+          <p className="text-xs text-ink-400">
             {report.tomorrowRate === null
               ? 'Bugün ayın sonu'
               : 'Yarından günde'}
@@ -70,7 +70,7 @@ export function PaceCard({
               ? '—'
               : formatMoney(report.tomorrowRate)}
           </p>
-          <p className="text-ink-400 mt-1 text-xs">
+          <p className="mt-1 text-xs text-ink-400">
             {report.tomorrowRate === null
               ? 'kalanı bugün harcayabilirsin'
               : `${report.daysLeft - 1} gün için`}
@@ -78,7 +78,7 @@ export function PaceCard({
         </div>
       </div>
 
-      <div className="bg-ink-100 dark:bg-ink-800 mt-4 h-2 overflow-hidden rounded-full">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
         <motion.div
           className={`h-full rounded-full ${
             report.onTrack ? 'bg-brand-600' : 'bg-red-500'
@@ -88,7 +88,7 @@ export function PaceCard({
           transition={{ type: 'spring', stiffness: 90, damping: 22 }}
         />
       </div>
-      <div className="text-ink-400 mt-1.5 flex justify-between text-xs tabular-nums">
+      <div className="mt-1.5 flex justify-between text-xs text-ink-400 tabular-nums">
         <span>Harcanan {formatMoney(report.spent)}</span>
         <span>Bütçe {formatMoney(report.spendable)}</span>
       </div>

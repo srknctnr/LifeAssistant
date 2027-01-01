@@ -10,11 +10,8 @@ import {
   useDeleteIncome,
   useUpdateIncome,
 } from '@/features/budget/hooks'
-import {
-  ChangeScopeField,
-  needsScope,
-  type ChangeScope,
-} from '@/features/budget/ChangeScopeField'
+import { needsScope, type ChangeScope } from '@/features/budget/change-scope'
+import { ChangeScopeField } from '@/features/budget/ChangeScopeField'
 import { EndLineActions } from '@/features/budget/EndLineActions'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
 import { useMyShareMode } from '@/features/family/hooks'

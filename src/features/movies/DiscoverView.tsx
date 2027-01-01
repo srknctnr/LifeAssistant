@@ -28,8 +28,8 @@ export function DiscoverView() {
   if (isOmdbConfigured) return <CuratedSuggestions />
 
   return (
-    <div className="border-ink-200 text-ink-500 dark:border-ink-800 dark:text-ink-400 mt-4 rounded-2xl border border-dashed p-5 text-sm">
-      <p className="text-ink-700 dark:text-ink-200 font-semibold">
+    <div className="mt-4 rounded-2xl border border-dashed border-ink-200 p-5 text-sm text-ink-500 dark:border-ink-800 dark:text-ink-400">
+      <p className="font-semibold text-ink-700 dark:text-ink-200">
         Keşfet için bir API anahtarı gerekiyor
       </p>
       <p className="mt-1.5">
@@ -96,9 +96,9 @@ function TheatricalFeeds() {
       <Segmented<Feed> options={options} value={active} onChange={setFeed} />
 
       {active === 'taste' && (
-        <p className="text-ink-400 mt-3 text-xs">
+        <p className="mt-3 text-xs text-ink-400">
           Puan verdiğin filmlerden çıkardığım türlere göre:{' '}
-          <span className="text-ink-600 dark:text-ink-300 font-medium">
+          <span className="font-medium text-ink-600 dark:text-ink-300">
             {liked.join(' · ')}
           </span>
           {disliked.length > 0 && ` — ${disliked.join(' ve ')} eleniyor.`}
@@ -126,7 +126,7 @@ function TheatricalFeeds() {
       {/* an empty list rendered nothing at all, which reads as a broken
           screen rather than an answer */}
       {results.data?.length === 0 && (
-        <p className="text-ink-500 dark:text-ink-400 mt-4 text-sm">
+        <p className="mt-4 text-sm text-ink-500 dark:text-ink-400">
           {active === 'taste'
             ? 'Bu türlerde önerecek yeni bir şey bulamadım. Birkaç film daha puanlarsan profil genişler.'
             : 'Şu an gösterilecek film yok.'}
@@ -190,7 +190,7 @@ function CuratedSuggestions() {
 
   return (
     <div className="mt-4">
-      <p className="text-ink-400 text-xs">
+      <p className="text-xs text-ink-400">
         Zevk profiline göre IMDb klasikleri havuzundan seçildi — puan verdikçe
         isabet artar. Vizyondakiler için TMDB anahtarı gerekmeye devam ediyor.
       </p>
@@ -237,9 +237,9 @@ function CuratedSuggestions() {
 function DiscoverSkeleton() {
   return (
     <div className="mt-4 space-y-2.5">
-      <div className="bg-ink-100 dark:bg-ink-800 h-20 animate-pulse rounded-2xl" />
-      <div className="bg-ink-100 dark:bg-ink-800 h-20 animate-pulse rounded-2xl" />
-      <div className="bg-ink-100 dark:bg-ink-800 h-20 animate-pulse rounded-2xl" />
+      <div className="h-20 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />
+      <div className="h-20 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />
+      <div className="h-20 animate-pulse rounded-2xl bg-ink-100 dark:bg-ink-800" />
     </div>
   )
 }
@@ -261,7 +261,7 @@ function DiscoverRow({
   const poster = tmdbPosterUrl(result.posterPath)
 
   return (
-    <li className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm dark:shadow-none">
+    <li className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none">
       {poster ? (
         <img
           src={poster}
@@ -269,13 +269,13 @@ function DiscoverRow({
           className="h-16 w-11 shrink-0 rounded-lg object-cover"
         />
       ) : (
-        <span className="bg-ink-100 text-ink-400 dark:bg-ink-800 flex h-16 w-11 shrink-0 items-center justify-center rounded-lg">
+        <span className="flex h-16 w-11 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-ink-400 dark:bg-ink-800">
           <Clapperboard size={16} />
         </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{result.title}</p>
-        <p className="text-ink-400 mt-0.5 text-xs">
+        <p className="mt-0.5 text-xs text-ink-400">
           {meta}
           {result.genres.length > 0 &&
             `${meta ? ' · ' : ''}${result.genres.slice(0, 2).join(', ')}`}
@@ -299,7 +299,7 @@ function DiscoverRow({
           aria-label={`${result.title} filmini listeye ekle`}
           onClick={() => onAdd(result)}
           disabled={addingKey !== null}
-          className="bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 rounded-full p-2 transition-colors disabled:opacity-60"
+          className="rounded-full bg-brand-50 p-2 text-brand-600 transition-colors hover:bg-brand-100 disabled:opacity-60 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
         >
           {addingKey === key ? (
             <Loader2 size={17} className="animate-spin" />

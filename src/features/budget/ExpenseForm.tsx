@@ -13,11 +13,8 @@ import {
   useUpdateExpenseItem,
 } from '@/features/budget/hooks'
 import { PERIOD_LABELS, type ExpensePeriod } from '@/features/budget/money'
-import {
-  ChangeScopeField,
-  needsScope,
-  type ChangeScope,
-} from '@/features/budget/ChangeScopeField'
+import { needsScope, type ChangeScope } from '@/features/budget/change-scope'
+import { ChangeScopeField } from '@/features/budget/ChangeScopeField'
 import { EndLineActions } from '@/features/budget/EndLineActions'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
 import { useMyShareMode } from '@/features/family/hooks'
@@ -152,7 +149,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
         />
       ) : (
         <div className="space-y-1.5">
-          <span className="text-ink-700 dark:text-ink-300 block text-sm font-medium">
+          <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
             Periyot
           </span>
           <Segmented<RecurringPeriod>

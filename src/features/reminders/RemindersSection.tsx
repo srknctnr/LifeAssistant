@@ -184,7 +184,7 @@ function ReminderRow({
       {onAction && (
         <ChevronRight
           size={16}
-          className="text-ink-300 dark:text-ink-600 -ml-1 shrink-0"
+          className="-ml-1 shrink-0 text-ink-300 dark:text-ink-600"
         />
       )}
     </>
@@ -196,7 +196,7 @@ function ReminderRow({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -16 }}
-      className="shadow-ink-200/60 dark:bg-ink-900 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm dark:shadow-none"
+      className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
     >
       {onAction ? (
         <button
@@ -211,7 +211,7 @@ function ReminderRow({
       <button
         aria-label={`${reminder.title} hatırlatmasını tamamla`}
         onClick={() => setStatus.mutate({ id: reminder.id, status: 'done' })}
-        className="text-ink-300 dark:text-ink-600 rounded-full p-2 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+        className="rounded-full p-2 text-ink-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-ink-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
       >
         <Check size={17} strokeWidth={2.4} />
       </button>
@@ -220,7 +220,7 @@ function ReminderRow({
         onClick={() =>
           setStatus.mutate({ id: reminder.id, status: 'dismissed' })
         }
-        className="text-ink-300 hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400 -ml-1 rounded-full p-2 transition-colors"
+        className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400"
       >
         <X size={17} />
       </button>

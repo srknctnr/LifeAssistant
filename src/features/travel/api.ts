@@ -1,3 +1,4 @@
+import type { CalendarEvent } from '@/features/calendar/api'
 import type {
   Enums,
   Tables,
@@ -92,13 +93,15 @@ export async function updateTripEvent(params: {
   tripId: string
   title: string
   startsOn: string
-}): Promise<void> {
-  const { error } = await supabase
+}): Promise<CalendarEvent[]> {
+  const { data, error } = await supabase
     .from('events')
     .update({ title: params.title, starts_on: params.startsOn })
     .eq('trip_id', params.tripId)
     .eq('user_id', await currentUserId())
+    .select()
   if (error) throw error
+  return data
 }
 
 // The calendar side: one all-day anchor per person per trip. kind stays
@@ -108,15 +111,19 @@ export async function createTripEvent(params: {
   tripId: string
   title: string
   startsOn: string
-}): Promise<void> {
-  const { error } = await supabase.from('events').insert({
-    user_id: await currentUserId(),
-    kind: 'general',
-    title: params.title,
-    starts_on: params.startsOn,
-    trip_id: params.tripId,
-  })
+}): Promise<CalendarEvent[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .insert({
+      user_id: await currentUserId(),
+      kind: 'general',
+      title: params.title,
+      starts_on: params.startsOn,
+      trip_id: params.tripId,
+    })
+    .select()
   if (error) throw error
+  return data
 }
 
 // The trip's notebook. Visibility rides on the trip (can_use_trip), so this
