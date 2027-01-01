@@ -4,6 +4,9 @@ Sıra önemli: **önce veritabanı, sonra birleştirme.** Yeni ekranlar yeni
 tabloları okuyor; kod önce yayınlanırsa Bugün ve Hafta açılmaz. Veritabanı
 adımı eski sürümü bozmaz, aradaki sürede uygulama çalışmaya devam eder.
 
+**Durum (2027-01-01):** 1, 2 ve 4 canlı projede yapıldı. Kalan: telefona
+kurmak (3) ve isteğe bağlı Google Takvim (5). Aşağısı sıfırdan kurulum içindir.
+
 1 ve 2 zorunlu. 3, 4 ve 5 isteğe bağlı ve birbirinden bağımsız; yapılmazsa o
 özellik kapalı durur, geri kalanı çalışır.
 
@@ -17,6 +20,7 @@ Supabase → SQL Editor'da bu dosyaları **bu sırayla**, her birini bir kez
 3. `20270101030000_add_family_and_me_time.sql`: aile zamanı, sana ait zaman
 4. `20270101040000_add_price_tracking.sql`: ürün linki, fiyat geçmişi
 5. `20270101050000_add_google_calendar.sql`: Google bağlantısı
+6. `20270101060000_add_cron_secret_check.sql`: günlük fiyat kontrolünün anahtarı
 
 "already exists" hatası dosyanın zaten uygulandığını gösterir; atla.
 
@@ -63,16 +67,17 @@ Supabase adresindeki proje kodudur.
 
 ```
 npx supabase login
-npx supabase secrets set CRON_SECRET=<uzun rastgele bir metin> --project-ref <ref>
 npx supabase functions deploy check-prices --project-ref <ref> --use-api
 ```
 
 Bu kadarıyla "Fiyatına bak" ve "Şimdi bak" çalışır. Her gün kendiliğinden
 bakması için Supabase → Database → Extensions'dan `pg_cron` ve `pg_net`'i aç,
-sonra SQL Editor'da (aynı metinle):
+sonra SQL Editor'da çalıştır. Anahtarı veritabanı üretir, kimsenin görmesi
+gerekmez:
 
 ```sql
-select vault.create_secret('<aynı metin>', 'cron_secret');
+select vault.create_secret(
+  encode(extensions.gen_random_bytes(32), 'hex'), 'cron_secret');
 
 select cron.schedule('check-prices', '17 4 * * *', $$
   select net.http_post(

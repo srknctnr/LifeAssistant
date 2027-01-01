@@ -172,24 +172,15 @@ async function check(db: SupabaseClient, item: Item): Promise<Result> {
   return result
 }
 
-/** compares without telling, by how long it took, how much was right */
-async function sameSecret(a: string, b: string): Promise<boolean> {
-  const digest = async (s: string) =>
-    new Uint8Array(
-      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)),
-    )
-  const [x, y] = await Promise.all([digest(a), digest(b)])
-  return x.every((byte, i) => byte === y[i])
-}
-
 serve(async (req) => {
   const db = admin()
   const cron = req.headers.get('x-cron-secret')
   if (cron !== null) {
-    const secret = Deno.env.get('CRON_SECRET')
-    if (!secret || !(await sameSecret(cron, secret))) {
-      throw new UserError('Yetkisiz.', 401)
-    }
+    const { data: known, error: secretError } = await db.rpc('is_cron_secret', {
+      p_secret: cron,
+    })
+    if (secretError) throw secretError
+    if (known !== true) throw new UserError('Yetkisiz.', 401)
     const started = Date.now()
     const stale = new Date(started - 20 * 3_600_000).toISOString()
     const { data, error } = await db
