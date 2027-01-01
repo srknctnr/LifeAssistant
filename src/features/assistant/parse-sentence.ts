@@ -1,4 +1,8 @@
-import { parseEntry, type EntryAction } from '@/features/assistant/parse-entry'
+import {
+  parseEntry,
+  saysPast,
+  type EntryAction,
+} from '@/features/assistant/parse-entry'
 import { aisleOf } from '@/features/market/aisles'
 import { foldTr } from '@/lib/turkish'
 
@@ -22,6 +26,14 @@ const WEAK_TRIGGER = /\b(lazim|gerek|eksik)\b/
 const SHOP_NOISE =
   /\b(bitti|bitmis|bitiyor|kalmadi|kalmamis|azaldi|alinacak|alalim|alayim|almaliyim|almaliyiz|almam|almamiz|al|listeye|listesine|market|markete|marketten|ekle|lazim|gerek|eksik|evde|da|de|bir de|bugun|yarin)\b/g
 
+// Things you "al" that no shop shelf has, and things that end without running
+// out. An unknown word beside one of these is not a product.
+const NOT_GOODS =
+  /\b(?:(?:randevu|bilet|rezervasyon|izin|haber|karar|tatil|sezon|sinav|hafta|film|dizi|toplanti|ders|okul)\w*|ay|yil|is|isim|isler|para|param|mac|maci)\b/
+
+const MONEY =
+  /₺\s*\d(?:[\d.,]|\s(?=\d))*|\d(?:[\d.,]|\s(?=\d))*\s*(?:tl|try|lira|₺)\w*/g
+
 const FAMILY =
   /\b(ailece|aile|cocuk\w*|esim\w*|annem\w*|babam\w*|kizim\w*|oglum\w*|hep birlikte)\b/
 const MINE = /\b(me time|kendime|kendi kendime|tek basima)\b/
@@ -31,7 +43,11 @@ function hasMoney(text: string): boolean {
 }
 
 /** the words of a clause that name things to buy, or null if it is not one */
-function shopNames(clause: string, listMode: boolean): string[] | null {
+function shopNames(
+  clause: string,
+  listMode: boolean,
+  today: Date,
+): string[] | null {
   const text = foldTr(clause)
   if (hasMoney(text)) return null
   const known = (part: string) => aisleOf(part) !== 'Diğer'
@@ -57,20 +73,49 @@ function shopNames(clause: string, listMode: boolean): string[] | null {
     .filter(Boolean)
   // "işim bitti" has the trigger and nothing to buy; an unknown word needs to
   // be short to be believed as a product
+  // and to come without an appointment: "yarın 15:00 Ayşe'yi al" is a plan
   const ok = names.filter(
-    (n) => known(n) || (strong && n.split(' ').length <= 2),
+    (n) => known(n) || (strong && n.split(' ').length <= 2 && !/['’]/.test(n)),
   )
-  if (
-    !ok.length ||
-    (!ok.some(known) &&
-      /\b(isim|is|film|dizi|toplanti|ders|okul|para|mac)\w*\b/.test(text))
-  ) {
-    return null
+  if (!ok.length) return null
+  if (!ok.some(known)) {
+    const when = parseEntry(clause, today)
+    if (NOT_GOODS.test(text) || when?.dateISO || when?.time) return null
   }
   return ok.map((n) => n.charAt(0).toLocaleUpperCase('tr') + n.slice(1))
 }
 
-function clausesOf(source: string): string[] {
+/**
+ * "öğle yemeği 250 lira taksi 180 lira" is two spends. Where the cut goes
+ * follows from how the clause ends: on an amount, the words came before their
+ * amounts; on words, after them.
+ */
+function splitByMoney(clause: string): string[] {
+  const text = foldTr(clause)
+  const amounts = [...text.matchAll(MONEY)]
+  if (amounts.length < 2 || text.length !== clause.length) return [clause]
+  const last = amounts[amounts.length - 1]
+  const tail = text
+    .slice(last.index + last[0].length)
+    .replace(/\b(verdim|harcadim|odedim|tuttu|da|de)\b|[\s.!?]/g, '')
+  const cuts = tail
+    ? amounts.slice(1).map((m) => m.index)
+    : amounts.slice(0, -1).map((m) => m.index + m[0].length)
+  const out: string[] = []
+  let from = 0
+  for (const cut of [...cuts, clause.length]) {
+    out.push(
+      clause
+        .slice(from, cut)
+        .replace(/^\s*ve\s+|\s+ve\s*$/gi, '')
+        .trim(),
+    )
+    from = cut
+  }
+  return out.filter(Boolean)
+}
+
+function clausesOf(source: string, today: Date): string[] {
   const rough = source
     .split(/[;\n]|,(?!\d)|[.!?](?=\s|$)/)
     .map((c) => c.trim())
@@ -80,12 +125,12 @@ function clausesOf(source: string): string[] {
     // "ve" joins two jobs only when one of them is shopping and the other is
     // not. "Ayşe ve Ali ile yemek" and "süt ve ekmek bitti" stay whole.
     const parts = clause.split(/\s+ve\s+/i)
-    const at = parts.findIndex((p) => shopNames(p, false) !== null)
+    const at = parts.findIndex((p) => shopNames(p, false, today) !== null)
     const head = parts.slice(0, at).join(' ve ')
     if (at > 0 && parseEntry(head)) {
-      out.push(head, parts.slice(at).join(' ve '))
+      out.push(...splitByMoney(head), parts.slice(at).join(' ve '))
     } else {
-      out.push(clause)
+      out.push(...splitByMoney(clause))
     }
   }
   return out
@@ -104,15 +149,15 @@ export function parseSentence(
   source: string,
   today = new Date(),
 ): SentenceDraft[] {
-  const clauses = clausesOf(source)
-  const listMode = clauses.some((c) => shopNames(c, false) !== null)
+  const clauses = clausesOf(source, today)
+  const listMode = clauses.some((c) => shopNames(c, false, today) !== null)
 
   const drafts: SentenceDraft[] = []
   const shopping: string[] = []
   const entries: string[] = []
   let current = ''
   for (const clause of clauses) {
-    const names = shopNames(clause, listMode)
+    const names = shopNames(clause, listMode, today)
     if (names) {
       shopping.push(...names)
       continue
@@ -126,7 +171,13 @@ export function parseSentence(
         (before?.time && own?.time)
       if (clashes) {
         entries.push(current)
-        current = clause
+        // "Yarın 500 lira elektrik, 300 lira su": the day was said once and
+        // means both, unless the second part says it is already done
+        const day = before?.matched.find((m) => m.field === 'date')?.text
+        current =
+          day && !own?.dateISO && !saysPast(clause)
+            ? `${day} ${clause}`
+            : clause
         continue
       }
     }

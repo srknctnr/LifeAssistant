@@ -7,6 +7,7 @@ const week = new Date(2027, 0, 4) // Monday
 const base = {
   week,
   today: '2027-01-03',
+  now: '09:00',
   events: [],
   hobbies: [],
   entries: [],
@@ -45,6 +46,30 @@ describe('suggestSlots', () => {
     })
     expect(slots.every((s) => s.date >= '2027-01-08')).toBe(true)
     expect(new Set(slots.map((s) => s.date)).size).toBe(slots.length)
+  })
+
+  // the database allows one evening per film, so this would fail the save
+  it('never offers a film that already had its evening', () => {
+    const slots = suggestSlots({
+      ...base,
+      events: [
+        event('2027-01-01', '21:00:00', { kind: 'movie', movie_id: 'f' }),
+      ],
+      movies: [
+        { id: 'f', title: 'Dune' },
+        { id: 'g', title: 'Past Lives' },
+      ],
+    })
+    expect(slots.find((s) => s.kind === 'movie')?.movieId).toBe('g')
+  })
+
+  it('does not offer an hour of today that has gone', () => {
+    const sunday = { ...base, today: '2027-01-10' }
+    const family = (now: string) =>
+      suggestSlots({ ...sunday, now }).find((s) => s.kind === 'family')?.time
+    expect(family('09:00')).toBe('11:00')
+    expect(family('12:00')).toBe('15:00')
+    expect(family('18:00')).toBeUndefined()
   })
 
   it('goes quiet once the week already has it', () => {

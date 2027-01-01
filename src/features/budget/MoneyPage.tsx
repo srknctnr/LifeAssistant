@@ -125,6 +125,9 @@ export function MoneyPage() {
   // A past month is a record. Editing from there would change today's row
   // while showing last year's number.
   const editable = status !== 'past'
+  // A one-off lives in this month and nowhere else, so this is the only
+  // place its amount can be put right.
+  const isOneOff = (date: string | null) => date?.startsWith(month) ?? false
 
   return (
     <PageTransition>
@@ -242,7 +245,7 @@ export function MoneyPage() {
                     }
                     amount={formatMoney(then.amount, row.currency)}
                     onClick={
-                      editable
+                      editable || isOneOff(row.income_date)
                         ? () => setOpen({ kind: 'income', row })
                         : undefined
                     }
@@ -282,7 +285,7 @@ export function MoneyPage() {
                     dim={!then.is_active}
                     to={goal ? '/lists?tab=buyuk' : undefined}
                     onClick={
-                      editable && !goal
+                      (editable || isOneOff(row.expense_date)) && !goal
                         ? () => setOpen({ kind: 'expense', row })
                         : undefined
                     }
@@ -293,8 +296,9 @@ export function MoneyPage() {
           </div>
           {!editable && (
             <p className="mt-3 px-1 text-sm text-ink-500">
-              Geçmiş ay, o günkü tutarlarla duruyor. Bir tutar baştan beri
-              yanlışsa içinde bulunduğun aydan düzeltebilirsin.
+              Geçmiş ay, o günkü tutarlarla duruyor. Her ay tekrar eden bir
+              tutar baştan beri yanlışsa içinde bulunduğun aydan
+              düzeltebilirsin.
             </p>
           )}
 

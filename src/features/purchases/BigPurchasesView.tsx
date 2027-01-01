@@ -115,6 +115,12 @@ export function BigPurchasesView() {
   const openGoals = (goals.data ?? []).filter(
     (g) => g.status === 'active' || g.status === 'paused',
   )
+  const bought = (goals.data ?? [])
+    .filter((g) => g.status === 'completed')
+    .flatMap((g) => {
+      const wish = wishes.data?.find((w) => w.id === g.wishlist_item_id)
+      return wish ? [{ wish, goal: g }] : []
+    })
   const purchases: Purchase[] = (wishes.data ?? [])
     .filter((w) => w.status === 'active' || w.status === 'converted')
     .flatMap((wish): Purchase[] => {
@@ -313,6 +319,29 @@ export function BigPurchasesView() {
             </Button>
           </div>
         </motion.div>
+      )}
+
+      {bought.length > 0 && (
+        <details className="mt-6">
+          <summary className="flex min-h-11 cursor-pointer items-center px-2 font-semibold text-ink-500">
+            Alınanlar, {bought.length}
+          </summary>
+          <ul className="divide-y divide-ink-100 rounded-3xl bg-white px-5 dark:divide-ink-800 dark:bg-ink-900">
+            {bought.map(({ wish, goal }) => (
+              <li key={goal.id}>
+                <Link
+                  to={`/lists/urun/${wish.id}`}
+                  className="flex min-h-14 items-center justify-between gap-3"
+                >
+                  <span className="truncate font-medium">{wish.name}</span>
+                  <span className="text-ink-500 tabular-nums">
+                    {formatMoney(goal.target_amount, goal.currency)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Ürün ekle">

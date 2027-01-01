@@ -26,12 +26,15 @@ interface EventLike {
   time_kind: string | null
   category_id: string | null
   kind: string
+  movie_id?: string | null
 }
 
 interface WeekInput {
   /** any day of the week being planned */
   week: Date
   today: string
+  /** HH:MM now; hours of today that have gone are not free time */
+  now: string
   events: EventLike[]
   hobbies: {
     id: string
@@ -73,7 +76,7 @@ export function suggestSlots(input: WeekInput): SlotSuggestion[] {
   const used = new Set<string>()
 
   const isFree = (date: string, time: string) =>
-    date >= input.today &&
+    (date > input.today || (date === input.today && time > input.now)) &&
     !used.has(date) &&
     !inWeek.some(
       (e) =>
@@ -118,7 +121,11 @@ export function suggestSlots(input: WeekInput): SlotSuggestion[] {
     )
   }
 
-  const film = input.movies[0]
+  // A film has one evening at most (the database says so), past ones included:
+  // offering it again would stop the whole week from being saved.
+  const film = input.movies.find(
+    (m) => !input.events.some((e) => e.movie_id === m.id),
+  )
   if (film && !inWeek.some((e) => e.kind === 'movie')) {
     offer(
       firstFree([
@@ -200,6 +207,8 @@ export function suggestSlots(input: WeekInput): SlotSuggestion[] {
 export function suggestMeals(input: {
   week: Date
   today: string
+  /** HH:MM; late in the evening today's dinner is no longer a plan */
+  now?: string
   planned: { planned_on: string; title: string }[]
   dishes: Dish[]
   shift?: Record<string, number>
@@ -220,6 +229,7 @@ export function suggestMeals(input: {
   for (let i = 0; i < 7; i++) {
     const date = toISODate(addDays(monday, i))
     if (date < input.today) continue
+    if (date === input.today && (input.now ?? '') >= '21:00') continue
     if (input.planned.some((m) => m.planned_on === date)) continue
 
     const limit = WEEKEND.includes(i) ? 120 : 50

@@ -1,3 +1,4 @@
+import { clockNow } from '@/lib/dates'
 import { findDate, findTime } from '@/features/assistant/tr-date'
 import { foldTrIndexed, parseTrAmountToMinor, trWord } from '@/lib/turkish'
 import { fromMinor } from '@/features/expenses/split-math'
@@ -147,6 +148,12 @@ const FILLER = [
 
 const CURRENCY = '(?:tl|try|lira|₺)'
 
+/** says the money has already left, whatever else the clause talks about */
+export function saysPast(text: string): boolean {
+  const { text: folded } = foldTrIndexed(text)
+  return PAST_WORDS.some((w) => trWord(w).test(folded))
+}
+
 interface Span {
   from: number
   to: number
@@ -260,7 +267,13 @@ export function parseEntry(
   // cannot be filed on a day that has not happened. With no date at all, the
   // sentence is about now.
   const saidFuture = INTENT_WORDS.some((w) => trWord(w).test(text))
-  const past = date ? date.iso <= isoOf(today) : !saidFuture
+  // Today can still be ahead: "Cumartesi tiyatroya gidiyoruz" said on a
+  // Saturday, or an hour that has not come, is a plan and not a receipt.
+  const todayIso = isoOf(today)
+  const stillAhead =
+    !saidPast &&
+    (saidFuture || (!!date && !!time && time.time > clockNow(today)))
+  const past = date && date.iso !== todayIso ? date.iso < todayIso : !stillAhead
 
   if (!date && !time && !amount && !category && !isMovie) return null
 

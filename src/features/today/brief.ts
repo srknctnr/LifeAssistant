@@ -30,7 +30,8 @@ export function buildTimeline(entries: TimelineEntry[]): TimelineEntry[] {
 export function todayHeadline(input: {
   timeline: TimelineEntry[]
   now: string
-  missing: number
+  /** null when the shopping list could not be read */
+  missing: number | null
   weekEmpty: boolean
   isWeekend: boolean
 }): string {
@@ -44,6 +45,7 @@ export function todayHeadline(input: {
     dinner.title.charAt(0).toLocaleLowerCase('tr') + dinner.title.slice(1)
   if (next) return `Sırada ${next.time}, ${next.title}.`
   if (dinner && now < '20:00') {
+    if (missing === null) return `Akşama ${dish} var.`
     return missing
       ? `Akşama ${dish} var, ${missing} malzeme eksik.`
       : `Akşama ${dish} var, malzemeler tamam.`

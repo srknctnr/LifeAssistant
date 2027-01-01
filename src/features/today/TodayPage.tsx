@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
+import { GoogleProblem } from '@/features/google/GoogleProblem'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import {
@@ -40,7 +41,7 @@ import {
   useGoals,
   useWishlistItems,
 } from '@/features/wishlist/hooks'
-import { toISODate, todayISO } from '@/lib/dates'
+import { clockNow, toISODate, todayISO } from '@/lib/dates'
 
 const dayLabel = new Intl.DateTimeFormat('tr-TR', {
   weekday: 'long',
@@ -81,6 +82,8 @@ export function TodayPage() {
   const missing = (shopping.data ?? []).filter(
     (i) => i.meal_id === dinner?.id && !i.done_at,
   ).length
+  // an unread list is not an empty one
+  const missingKnown = shopping.isSuccess
 
   // At the weekend the week worth planning is the next one; before that, it is
   // whatever is left of this one.
@@ -105,8 +108,8 @@ export function TodayPage() {
             ? 'Planın yüklenemedi.'
             : todayHeadline({
                 timeline,
-                now: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-                missing,
+                now: clockNow(now),
+                missing: missingKnown ? missing : null,
                 weekEmpty,
                 isWeekend,
               })}
@@ -129,6 +132,7 @@ export function TodayPage() {
         )}
       </div>
 
+      <GoogleProblem error={agenda.googleError} />
       <MoneyToday onOther={() => setSpendOpen(true)} />
 
       <section className="mt-6" aria-label="Bugünün planı">
@@ -330,6 +334,13 @@ function SuggestionCard({
             h.weekly_target! -
             entries.data.filter(
               (e) => e.category_id === h.id && week.includes(e.done_on),
+            ).length -
+            // booked and still ahead counts as room already made
+            events.filter(
+              (e) =>
+                e.category_id === h.id &&
+                week.includes(e.starts_on) &&
+                e.starts_on >= todayISO(),
             ).length,
         }))
         .filter((h) => h.missing > 0)

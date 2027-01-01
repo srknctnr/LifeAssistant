@@ -25,6 +25,7 @@ import { ConvertForm } from '@/features/wishlist/ConvertForm'
 import { GoalManageActions } from '@/features/wishlist/GoalManageActions'
 import { GoalPaceLine } from '@/features/wishlist/GoalPaceLine'
 import {
+  useContributions,
   useDeleteWishlistItem,
   useGoals,
   useUpdateGoalPlan,
@@ -48,6 +49,7 @@ export function ProductPage() {
   const navigate = useNavigate()
   const wishes = useWishlistItems()
   const goals = useGoals()
+  const contributions = useContributions()
   const wish = wishes.data?.find((w) => w.id === id)
   const goal = goals.data?.find((g) => g.wishlist_item_id === id) ?? null
 
@@ -59,16 +61,18 @@ export function ProductPage() {
       >
         <ArrowLeft size={17} /> Büyük alımlar
       </button>
-      {wishes.isError || goals.isError ? (
+      {/* the plan is worked out from what is saved: no figures without it */}
+      {wishes.isError || goals.isError || contributions.isError ? (
         <LoadFailure
           what="Ürün"
-          error={wishes.error ?? goals.error}
+          error={wishes.error ?? goals.error ?? contributions.error}
           onRetry={() => {
             void wishes.refetch()
             void goals.refetch()
+            void contributions.refetch()
           }}
         />
-      ) : wishes.isPending || goals.isPending ? (
+      ) : wishes.isPending || goals.isPending || contributions.isPending ? (
         <SkeletonRows count={3} />
       ) : wish ? (
         <Product wish={wish} goal={goal} />
@@ -91,6 +95,7 @@ function Product({
   const navigate = useNavigate()
   const prices = usePricePoints()
   const check = useCheckPrice()
+  const addPrice = useAddPrice()
   const replan = useUpdateGoalPlan()
   const remove = useDeleteWishlistItem()
   const { contributions, savedFor } = useSaved()
@@ -192,13 +197,15 @@ function Product({
             Son bakış: {formatDate(wish.price_checked_at)}
           </p>
         )}
-        {(failure || check.isError || prices.isError) && (
+        {(failure || check.isError || prices.isError || addPrice.isError) && (
           <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
             {check.isError
               ? check.error.message
               : prices.isError
                 ? 'Fiyat geçmişi yüklenemedi.'
-                : priceFailureText(failure)}
+                : addPrice.isError
+                  ? saveErrorMessage(addPrice.error)
+                  : priceFailureText(failure)}
           </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -369,7 +376,21 @@ function Product({
         {live ? (
           <NameAndLinkForm wish={wish} onDone={close} />
         ) : (
-          <WishForm item={wish} onDone={close} />
+          <WishForm
+            item={wish}
+            onDone={(edited) => {
+              // this page shows the last price seen, so a corrected one has
+              // to be among them
+              if (edited && edited.estimated_amount !== price) {
+                addPrice.mutate({
+                  itemId: wish.id,
+                  price: edited.estimated_amount,
+                  currency: wish.currency,
+                })
+              }
+              close()
+            }}
+          />
         )}
       </Sheet>
     </>

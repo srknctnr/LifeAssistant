@@ -53,6 +53,58 @@ describe('parseSentence', () => {
     ).toHaveLength(1)
   })
 
+  it.each([
+    ['öğle yemeği 250 lira ve taksi 180 lira', [250, 180]],
+    ['öğle yemeği 250 lira taksi 180 lira verdim', [250, 180]],
+    ['250 lira yemek 180 lira taksi', [250, 180]],
+  ])('loses no amount in "%s"', (sentence, amounts) => {
+    const drafts = parseSentence(sentence, now)
+    expect(drafts.map((d) => d.amount)).toEqual(amounts)
+    expect(drafts.every((d) => d.kind === 'spend')).toBe(true)
+    expect(drafts[1].title.toLocaleLowerCase('tr')).toContain('taksi')
+  })
+
+  // on a Saturday "cumartesi" is today, and the play has not been seen yet
+  it('plans the example on the day itself, too', () => {
+    const saturday = new Date(2027, 0, 9, 12)
+    expect(
+      parseSentence(EXAMPLE_SENTENCE, saturday).map((d) => d.kind),
+    ).toEqual(['event', 'plan-expense', 'shop'])
+    expect(
+      parseSentence('bugün 20:00 sinema 300 lira', saturday).map((d) => d.kind),
+    ).toEqual(['movie-night', 'plan-expense'])
+    expect(
+      parseSentence('bugün sinemaya 300 lira verdim', saturday)[0].kind,
+    ).toBe('spend')
+  })
+
+  it('carries the day to the second amount', () => {
+    expect(
+      parseSentence(
+        'Yarın 500 lira elektrik faturası, 300 lira su faturası',
+        now,
+      ),
+    ).toMatchObject([
+      { kind: 'plan-expense', amount: 500, date: '2027-01-05' },
+      { kind: 'plan-expense', amount: 300, date: '2027-01-05' },
+    ])
+  })
+
+  it.each([
+    'Yarın doktordan randevu al',
+    "Yarın 15:00 Ayşe'yi al",
+    'Yarın sinemaya bilet al',
+  ])('keeps "%s" on its day', (sentence) => {
+    const drafts = parseSentence(sentence, now)
+    expect(drafts.map((d) => d.kind)).not.toContain('shop')
+    expect(drafts[0].date).toBe('2027-01-05')
+  })
+
+  it('still buys known goods tomorrow, and not a holiday that ended', () => {
+    expect(read('yarın süt al')).toEqual(['shop:Süt'])
+    expect(read('tatil bitti')).not.toContain('shop:Tatil')
+  })
+
   it('hears whose time it is', () => {
     expect(parseSentence('pazar 11:00 çocuklarla park', now)[0].timeKind).toBe(
       'family',

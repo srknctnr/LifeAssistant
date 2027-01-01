@@ -28,6 +28,7 @@ export function useAgenda(from: string, to: string) {
     isPending: events.isPending || meals.isPending,
     error: events.error ?? meals.error,
     googleError: google.error,
+    googlePending: google.isLoading,
     retry: () => {
       void events.refetch()
       void meals.refetch()

@@ -48,9 +48,13 @@ export function useHousehold() {
     .filter((m) => m.user_id === session?.user.id && m.families)
     .map((m) => ({ id: m.family_id, name: m.families!.name }))
   const current = groups.find((g) => g.id === stored) ?? null
+  // Until the groups are known the stored choice stands. Falling back to
+  // private here put items on a list the family never sees; if you have left
+  // the group meanwhile, the database refuses the write and says so.
+  const familyId = memberships.isSuccess ? (current?.id ?? null) : stored
   return {
-    familyId: current?.id ?? null,
-    name: current?.name ?? null,
+    familyId,
+    name: current?.name ?? (familyId ? 'Grubun' : null),
     groups,
   }
 }

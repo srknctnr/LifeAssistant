@@ -71,7 +71,12 @@ function FilmNight() {
     (e) => e.kind === 'movie' && e.starts_on >= todayISO() && e.movie_id,
   )
   const choices = filterAndSortMovies(
-    (movies.data ?? []).filter((m) => m.status === 'to_watch'),
+    (movies.data ?? []).filter(
+      (m) =>
+        m.status === 'to_watch' &&
+        // one evening per film; a second one is refused on save
+        !events.data?.some((e) => e.movie_id === m.id),
+    ),
     '',
     'external',
   ).slice(0, 3)
@@ -117,7 +122,8 @@ function FilmNight() {
       ) : choices.length === 0 ? (
         <div className={cardClass}>
           <p className="text-sm text-ink-500">
-            İzleme listen boş. Birkaç film ekle, cuma için üç öneriyle geleyim.
+            Önerecek film kalmadı. Birkaç film ekle, cuma için üç öneriyle
+            geleyim.
           </p>
           <Link to="/movies" className={`${pillPrimary} mt-4`}>
             <Clapperboard size={16} /> Film bul

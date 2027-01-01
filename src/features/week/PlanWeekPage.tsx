@@ -18,6 +18,7 @@ import { addDays, startOfWeek } from '@/features/calendar/week-math'
 import { useMyShareMode } from '@/features/family/hooks'
 import { HouseholdPicker } from '@/features/family/HouseholdPicker'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
+import { GoogleProblem } from '@/features/google/GoogleProblem'
 import { useActivities } from '@/features/keyif/hooks'
 import { DISHES, recentDishes } from '@/features/market/dishes'
 import { usePlanMeal } from '@/features/market/hooks'
@@ -25,7 +26,7 @@ import { useMovies } from '@/features/movies/hooks'
 import { filterAndSortMovies } from '@/features/movies/movie-sort'
 import { useAgenda } from '@/features/today/useAgenda'
 import { suggestMeals, suggestSlots } from '@/features/week/ritual'
-import { toISODate, todayISO } from '@/lib/dates'
+import { clockNow, toISODate, todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 import { foldTr } from '@/lib/turkish'
 
@@ -68,13 +69,17 @@ export function PlanWeekPage() {
   const [error, setError] = useState<string | null>(null)
 
   const queries = [hobbies, entries, activities, movies]
-  const isPending = agenda.isPending || queries.some((q) => q.isPending)
+  // Google is waited for: an hour it has taken must not be offered as free
+  const isPending =
+    agenda.isPending || agenda.googlePending || queries.some((q) => q.isPending)
   const failed = agenda.error ?? queries.find((q) => q.isError)?.error
 
   const today = todayISO()
+  const now = clockNow()
   const slots = suggestSlots({
     week,
     today,
+    now,
     events: [
       ...(agenda.events.data ?? []),
       // what Google knows blocks a slot just as well as what we know
@@ -100,6 +105,7 @@ export function PlanWeekPage() {
   const meals = suggestMeals({
     week,
     today,
+    now,
     planned: agenda.sources.meals,
     dishes: [...own, ...DISHES.filter((d) => !ownNames.has(foldTr(d.title)))],
     shift,
@@ -169,6 +175,8 @@ export function PlanWeekPage() {
       >
         Haftayı kuralım
       </PageTitle>
+
+      <GoogleProblem error={agenda.googleError} />
 
       {isPending ? (
         <div className="mt-6">

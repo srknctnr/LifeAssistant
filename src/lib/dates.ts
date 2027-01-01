@@ -24,3 +24,8 @@ export function todayISO(): string {
 export function formatClock(time: string): string {
   return time.slice(0, 5)
 }
+
+/** HH:MM on the user's own clock */
+export function clockNow(now = new Date()): string {
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+}
