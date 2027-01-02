@@ -801,6 +801,7 @@ export interface Database {
           amount: number
           contributed_on: string
           note: string | null
+          added_by: string | null
           created_at: string
         }
         Insert: {
@@ -812,6 +813,7 @@ export interface Database {
           amount: number
           contributed_on?: string
           note?: string | null
+          added_by?: string | null
           created_at?: string
         }
         Update: {
@@ -822,6 +824,7 @@ export interface Database {
           amount?: number
           contributed_on?: string
           note?: string | null
+          added_by?: string | null
           created_at?: string
         }
         Relationships: [
@@ -1217,6 +1220,20 @@ export interface Database {
     }
     Views: Record<string, never>
     Functions: {
+      save_for_family: {
+        Args: {
+          p_wish: string
+          p_amount: number
+          p_contributed_on: string
+          p_note?: string | null
+          p_monthly?: number | null
+        }
+        Returns: string
+      }
+      take_back_family_saving: {
+        Args: { p_id: string; p_monthly?: number | null }
+        Returns: undefined
+      }
       plan_meal: {
         Args: {
           p_planned_on: string

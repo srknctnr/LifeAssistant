@@ -4,8 +4,9 @@ import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import { newMonthly, paidNow, useReplan } from '@/features/purchases/useReplan'
+import { useSaveForFamily } from '@/features/purchases/hooks'
 import { useSaved } from '@/features/purchases/useSaved'
-import type { GoalWithWish } from '@/features/wishlist/api'
+import type { GoalWithWish, SavingsContribution } from '@/features/wishlist/api'
 import { useAddContribution } from '@/features/wishlist/hooks'
 import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
@@ -18,34 +19,42 @@ const round = (n: number) => Math.round(n * 100) / 100
  *
  * With a plan nobody is asked which kind of money it is. It pays this month's
  * share first; anything above that is extra, and lowers what the months ahead
- * have to bring.
+ * have to bring. For somebody else's product the same holds for their plan.
  */
 export function SavingForm({
   item,
   goal,
+  theirs,
   onDone,
 }: {
   item: { id: string; price: number; currency: string }
   /** the plan it counts towards, when there is a running one */
   goal?: GoalWithWish | null
+  /** set when the product is somebody else's, with what it has so far */
+  theirs?: { who: string; rows: SavingsContribution[] }
   onDone: () => void
 }) {
   const { session } = useAuth()
   const { contributions, savedFor } = useSaved()
   const add = useAddContribution()
+  const give = useSaveForFamily()
   const replan = useReplan()
 
   // as it was when the sheet opened: once the money is written these would
   // count it a second time
-  const [saved] = useState(() => savedFor(item.id))
+  const [saved] = useState(() =>
+    theirs
+      ? round(theirs.rows.reduce((sum, c) => sum + c.amount, 0))
+      : savedFor(item.id),
+  )
   const [paid] = useState(() =>
-    goal ? paidNow(contributions.data ?? [], goal) : 0,
+    goal ? paidNow(theirs?.rows ?? contributions.data ?? [], goal) : 0,
   )
   const left = round(item.price - saved)
   const share = goal
     ? Math.max(0, Math.min(left, round(goal.monthly_amount - paid)))
     : 0
-  const [amount, setAmount] = useState(share ? String(share) : '')
+  const [amount, setAmount] = useState(share && !theirs ? String(share) : '')
   const [note, setNote] = useState('')
   const [written, setWritten] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -83,6 +92,17 @@ export function SavingForm({
         setSaving(true)
         setError(null)
         try {
+          if (theirs) {
+            await give.mutateAsync({
+              wishId: item.id,
+              amount: value,
+              contributedOn: todayISO(),
+              note: note.trim() || null,
+              monthly: goal ? monthly : null,
+            })
+            onDone()
+            return
+          }
           // a second try after a half-way failure must not save it twice
           if (!written) {
             await add.mutateAsync({
@@ -140,11 +160,16 @@ export function SavingForm({
                   : `Bu ayın payı tamam. Geriye ${money(after)} kalır.`}
         </p>
       )}
-      {!goal && (
+      {theirs ? (
+        <p className="text-sm text-pretty text-ink-500">
+          Ürün {theirs.who} adına kayıtlı, eklediğini görür. Senin bütçende
+          gider olarak görünmez.
+        </p>
+      ) : !goal ? (
         <p className="text-sm text-pretty text-ink-500">
           Bütçende gider olarak görünmez, bugün harcayabileceğinden düşmez.
         </p>
-      )}
+      ) : null}
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {written && 'Para eklendi ama plan güncellenemedi. '}

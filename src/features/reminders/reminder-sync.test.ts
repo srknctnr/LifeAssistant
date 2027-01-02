@@ -45,6 +45,7 @@ function makeContribution(
     wishlist_item_id: 'wish-1',
     amount: 9000,
     contributed_on: '2026-07-05',
+    added_by: null,
     note: null,
     created_at: '2026-07-05T00:00:00Z',
     ...overrides,

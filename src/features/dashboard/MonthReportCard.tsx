@@ -59,7 +59,8 @@ export function MonthReportCard() {
     incomes: incomes.data,
     expenses: expenses.data,
     transactions: transactions.data,
-    contributions: contributions.data,
+    // what the family put into my products is not something I saved
+    contributions: contributions.data.filter((c) => !c.added_by),
     movies: movies.data ?? [],
     trips: trips.data ?? [],
   })

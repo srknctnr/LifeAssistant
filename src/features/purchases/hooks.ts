@@ -6,7 +6,9 @@ import {
   listPricePoints,
   listWishOrders,
   previewProduct,
+  saveForFamily,
   saveWishOrder,
+  takeBackFamilySaving,
 } from '@/features/purchases/api'
 import { mergeOrder, orderOf, type WishOrder } from '@/features/purchases/order'
 
@@ -69,3 +71,21 @@ export function useWishOrder(familyId: string | null) {
       save.mutate({ familyId, ids: mergeOrder(order, visible) }),
   }
 }
+
+function useFamilySavingMutation<T>(mutationFn: (input: T) => Promise<void>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    // also after a refusal: it usually means their plan moved meanwhile
+    onSettled: () =>
+      Promise.all(
+        ['member-contributions', 'member-goals', 'member-expenses'].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
+  })
+}
+
+export const useSaveForFamily = () => useFamilySavingMutation(saveForFamily)
+export const useTakeBackFamilySaving = () =>
+  useFamilySavingMutation(takeBackFamilySaving)

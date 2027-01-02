@@ -53,11 +53,20 @@ export function useDeleteWishlistItem() {
 }
 
 export function useGoals() {
-  return useQuery({ queryKey: goalsKey, queryFn: listGoals })
+  return useQuery({
+    queryKey: goalsKey,
+    queryFn: listGoals,
+    // the family can save for my products, which lowers what a plan asks for
+    refetchOnWindowFocus: true,
+  })
 }
 
 export function useContributions() {
-  return useQuery({ queryKey: contributionsKey, queryFn: listContributions })
+  return useQuery({
+    queryKey: contributionsKey,
+    queryFn: listContributions,
+    refetchOnWindowFocus: true,
+  })
 }
 
 export function useAddContribution() {

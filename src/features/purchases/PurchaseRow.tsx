@@ -3,7 +3,12 @@ import { AnimatePresence, motion, Reorder, useDragControls } from 'motion/react'
 import { Link } from 'react-router-dom'
 
 import { pillAccent, pillPrimary } from '@/components/styles'
-import type { GoalWithWish, WishlistItem } from '@/features/wishlist/api'
+import { SavingsHistory } from '@/features/purchases/SavingsHistory'
+import type {
+  GoalWithWish,
+  SavingsContribution,
+  WishlistItem,
+} from '@/features/wishlist/api'
 import { formatMoney } from '@/lib/money'
 
 const monthName = new Intl.DateTimeFormat('tr-TR', { month: 'long' })
@@ -29,8 +34,10 @@ export interface Purchase {
   monthly: number
   /** counted in this month's "ayırman gereken" */
   counts: boolean
-  /** set when it is somebody else's: sortable, not editable */
+  /** set when it is somebody else's: can be sorted and saved for, not edited */
   who?: string
+  /** their savings, which useSaved() does not hold */
+  rows?: SavingsContribution[]
 }
 
 function statusOf(p: Purchase, changed: boolean): string {
@@ -128,17 +135,13 @@ export function PurchaseRow({
         >
           {place}
         </span>
-        {who ? (
-          <div className="min-w-0 flex-1 py-3.5">{body}</div>
-        ) : (
-          <button
-            onClick={onToggle}
-            aria-expanded={open}
-            className="min-w-0 flex-1 py-3.5 text-left"
-          >
-            {body}
-          </button>
-        )}
+        <button
+          onClick={onToggle}
+          aria-expanded={open}
+          className="min-w-0 flex-1 py-3.5 text-left"
+        >
+          {body}
+        </button>
         {sortable ? (
           <button
             // the page must not scroll away under the finger that is sorting
@@ -153,8 +156,6 @@ export function PurchaseRow({
           >
             <GripVertical size={18} />
           </button>
-        ) : who ? (
-          <span className="w-4" />
         ) : (
           <ChevronDown
             size={18}
@@ -164,7 +165,7 @@ export function PurchaseRow({
       </div>
 
       <AnimatePresence initial={false}>
-        {open && !who && (
+        {open && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
@@ -173,7 +174,7 @@ export function PurchaseRow({
             className="overflow-hidden"
           >
             <div className="px-4 pb-4">
-              {!ready && !paused && month && (
+              {!who && !ready && !paused && month && (
                 <div className="mb-3 flex items-center gap-1">
                   <button
                     onClick={() => onShift(-1)}
@@ -207,17 +208,19 @@ export function PurchaseRow({
                     Birikim ekle
                   </button>
                 )}
-                {!ready && !goal && !counts && (
+                {!who && !ready && !goal && !counts && (
                   <button onClick={() => onShift(0)} className={pillAccent}>
                     Plana al
                   </button>
                 )}
-                <Link
-                  to={`/lists/urun/${wish.id}`}
-                  className={ready ? pillPrimary : pillAccent}
-                >
-                  {ready ? 'Aldıysan tamamla' : 'Ayrıntı'}
-                </Link>
+                {!who && (
+                  <Link
+                    to={`/lists/urun/${wish.id}`}
+                    className={ready ? pillPrimary : pillAccent}
+                  >
+                    {ready ? 'Aldıysan tamamla' : 'Ayrıntı'}
+                  </Link>
+                )}
                 {sortable && place > 1 && (
                   <button
                     onClick={() => onMove(0)}
@@ -227,6 +230,16 @@ export function PurchaseRow({
                   </button>
                 )}
               </div>
+              {who && purchase.rows && (
+                <div className="mt-3">
+                  <SavingsHistory
+                    wishId={wish.id}
+                    currency={wish.currency}
+                    goal={goal}
+                    theirs={purchase.rows}
+                  />
+                </div>
+              )}
             </div>
           </motion.div>
         )}

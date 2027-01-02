@@ -89,3 +89,36 @@ export async function saveWishOrder(params: {
     )
   if (error) throw error
 }
+
+/**
+ * Money for somebody else's product. Their plan and its budget line move in
+ * the same transaction, because from here neither can be written directly.
+ */
+export async function saveForFamily(input: {
+  wishId: string
+  amount: number
+  contributedOn: string
+  note: string | null
+  /** what their plan asks for afterwards; null leaves it, 0 ends it */
+  monthly: number | null
+}): Promise<void> {
+  const { error } = await supabase.rpc('save_for_family', {
+    p_wish: input.wishId,
+    p_amount: input.amount,
+    p_contributed_on: input.contributedOn,
+    p_note: input.note,
+    p_monthly: input.monthly,
+  })
+  if (error) throw error
+}
+
+export async function takeBackFamilySaving(input: {
+  id: string
+  monthly: number | null
+}): Promise<void> {
+  const { error } = await supabase.rpc('take_back_family_saving', {
+    p_id: input.id,
+    p_monthly: input.monthly,
+  })
+  if (error) throw error
+}

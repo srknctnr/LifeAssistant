@@ -157,7 +157,8 @@ export function BigPurchasesView() {
       ]
     })
 
-  // Somebody else's product: sorted with ours, edited by its owner. Without
+  // Somebody else's product: sorted and saved for with ours, edited by its
+  // owner. Without
   // its goal it would say "not planned" about something they are paying into.
   const theirError = theirQueries.find((q) => q.error)?.error
   const theirs: Purchase[] = theirError
@@ -171,18 +172,20 @@ export function BigPurchasesView() {
               (g.status === 'active' || g.status === 'paused'),
           )
           if (wish.status === 'converted' && !found) return []
+          const rows = theirContributions.rows.filter(
+            (c) => c.wishlist_item_id === wish.id,
+          )
           return [
             {
               wish,
               goal: found ?? null,
               price: found?.target_amount ?? wish.estimated_amount,
-              saved: theirContributions.rows
-                .filter((c) => c.wishlist_item_id === wish.id)
-                .reduce((sum, c) => sum + c.amount, 0),
+              saved: rows.reduce((sum, c) => sum + c.amount, 0),
               month: wish.target_date?.slice(0, 7) ?? null,
               monthly: found?.monthly_amount ?? 0,
               counts: found?.status === 'active',
               who: wish.who,
+              rows,
             },
           ]
         })
@@ -256,7 +259,7 @@ export function BigPurchasesView() {
   const last = purchases
     .filter((p) => p.counts && p.saved < p.price)
     .sort((a, b) => ids.indexOf(b.wish.id) - ids.indexOf(a.wish.id))[0]
-  const saveTo = purchases.find((p) => p.wish.id === savingFor)
+  const saveTo = list.find((p) => p.wish.id === savingFor)
 
   function move(id: string, to: number) {
     arrange(moved(ids, id, to))
@@ -472,6 +475,11 @@ export function BigPurchasesView() {
               currency: saveTo.wish.currency,
             }}
             goal={saveTo.goal}
+            theirs={
+              saveTo.who
+                ? { who: saveTo.who, rows: saveTo.rows ?? [] }
+                : undefined
+            }
             onDone={() => {
               // a month being tried out was worked out from the old savings
               setDrafts(({ [saveTo.wish.id]: _old, ...rest }) => rest)
