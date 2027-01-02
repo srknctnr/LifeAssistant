@@ -1,11 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-import {
-  useExpenseItems,
-  useIncomes,
-  useTransactions,
-} from '@/features/budget/hooks'
 import { addDays } from '@/features/calendar/week-math'
+import { useScopedMoney } from '@/features/family/scope'
 import { useShoppingItems } from '@/features/market/hooks'
 import { useSaved } from '@/features/purchases/useSaved'
 import { useAgenda } from '@/features/today/useAgenda'
@@ -17,9 +13,8 @@ import { tellApp } from '@/lib/native-app'
 /** keeps the phone's widgets in step with what the app knows; draws nothing */
 export function WidgetSync() {
   const agenda = useAgenda(todayISO(), toISODate(addDays(new Date(), 7)))
-  const incomes = useIncomes()
-  const expenses = useExpenseItems()
-  const transactions = useTransactions()
+  // the phone shows the same view the app was left in
+  const money = useScopedMoney()
   const shopping = useShoppingItems()
   const goals = useGoals()
   const { contributions, savedFor } = useSaved()
@@ -30,18 +25,20 @@ export function WidgetSync() {
   const ready =
     agenda.events.isSuccess &&
     agenda.meals.isSuccess &&
-    [incomes, expenses, transactions, shopping, goals, contributions].every(
-      (q) => q.isSuccess,
-    )
+    !agenda.theirs.isPending &&
+    !agenda.theirs.error &&
+    !money.isPending &&
+    !money.error &&
+    [shopping, goals, contributions].every((q) => q.isSuccess)
   const snapshot = ready
     ? JSON.stringify(
         buildSnapshot({
           now: new Date(),
           agenda: agenda.sources,
           money: {
-            incomes: incomes.data ?? [],
-            expenses: expenses.data ?? [],
-            transactions: transactions.data ?? [],
+            incomes: money.incomes,
+            expenses: money.expenses,
+            transactions: money.transactions,
           },
           shopping: shopping.data ?? [],
           purchases: (goals.data ?? [])

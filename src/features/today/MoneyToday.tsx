@@ -7,9 +7,6 @@ import { useAuth } from '@/features/auth/useAuth'
 import {
   useCreateTransaction,
   useDeleteTransaction,
-  useExpenseItems,
-  useIncomes,
-  useTransactions,
 } from '@/features/budget/hooks'
 import {
   incomeStillToCome,
@@ -18,15 +15,23 @@ import {
   paceReport,
 } from '@/features/budget/money'
 import { usualAmounts } from '@/features/budget/usual-amounts'
+import { useMyShareMode } from '@/features/family/hooks'
+import type { useScopedMoney } from '@/features/family/scope'
+import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 
-export function MoneyToday({ onOther }: { onOther: () => void }) {
+export function MoneyToday({
+  money,
+  onOther,
+}: {
+  money: ReturnType<typeof useScopedMoney>
+  onOther: () => void
+}) {
   const { session } = useAuth()
-  const incomes = useIncomes()
-  const expenses = useExpenseItems()
-  const transactions = useTransactions()
+  const { group, incomes, expenses, transactions } = money
+  const shareMode = useMyShareMode('budget')
   const create = useCreateTransaction()
   const remove = useDeleteTransaction()
   const [last, setLast] = useState<{ id: string; amount: number } | null>(null)
@@ -34,16 +39,14 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
   const shell =
     'bg-ink-900 dark:bg-ink-800 mt-5 rounded-[1.75rem] p-5 text-white'
 
-  if (incomes.isError || expenses.isError || transactions.isError) {
+  if (money.error) {
     return (
       <div className={shell}>
-        <p className="font-semibold">Bütçen yüklenemedi</p>
+        <p className="font-semibold">
+          {group ? 'Aile bütçesi yüklenemedi' : 'Bütçen yüklenemedi'}
+        </p>
         <button
-          onClick={() => {
-            void incomes.refetch()
-            void expenses.refetch()
-            void transactions.refetch()
-          }}
+          onClick={money.retry}
           className="mt-3 min-h-11 rounded-full bg-white/15 px-4 text-sm font-semibold"
         >
           Tekrar dene
@@ -51,24 +54,41 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
       </div>
     )
   }
-  if (incomes.isPending || expenses.isPending || transactions.isPending) {
+  if (money.isPending) {
     return <div className={`${shell} h-44 animate-pulse`} />
   }
 
   const report = paceReport({
-    monthlyIncome: monthlyIncomeTotal(incomes.data),
-    plannedExpense: monthlyExpenseTotal(expenses.data),
-    transactions: transactions.data,
+    monthlyIncome: monthlyIncomeTotal(incomes),
+    plannedExpense: monthlyExpenseTotal(expenses),
+    transactions,
   })
 
-  if (!incomes.data.length) {
+  if (group && !money.members.length) {
     return (
       <Link to="/money" className={`${shell} block`}>
         <p className="font-display text-xl font-bold">
-          Bugün ne harcayabileceğini söyleyeyim
+          Aile bütçesi henüz açık değil
         </p>
         <p className="mt-1 text-sm text-ink-200">
-          Gelirini ve her ay çıkan giderlerini bir kez gir, yeter.
+          Para’dan kendininkini açarsan birlikte ne harcayabileceğinizi burada
+          söylerim.
+        </p>
+      </Link>
+    )
+  }
+  if (!incomes.length) {
+    return (
+      <Link to="/money" className={`${shell} block`}>
+        <p className="font-display text-xl font-bold">
+          {group
+            ? 'Bugün birlikte ne harcayabileceğinizi söyleyeyim'
+            : 'Bugün ne harcayabileceğini söyleyeyim'}
+        </p>
+        <p className="mt-1 text-sm text-ink-200">
+          {group
+            ? 'Geliri ve her ay çıkan giderleri bir kez girin, yeter.'
+            : 'Gelirini ve her ay çıkan giderlerini bir kez gir, yeter.'}
         </p>
       </Link>
     )
@@ -81,6 +101,8 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
         user_id: session.user.id,
         amount,
         spent_on: todayISO(),
+        // written from the family's number, so the number has to see it
+        is_family_visible: resolveFamilyVisibility(shareMode, group !== null),
       })
       setLast({ id: row.id, amount })
     } catch {
@@ -89,13 +111,19 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
   }
 
   const over = report.todayLeft < 0
-  const coming = incomeStillToCome(incomes.data)
+  const coming = incomeStillToCome(incomes)
   const failure = create.error ?? remove.error
   return (
     <section aria-label="Bugünün parası" className={shell}>
       <Link to="/money" className="block">
         <p className="text-sm text-ink-200">
-          {over ? 'Bugünün payını aştın' : 'Bugün rahatça harcayabilirsin'}
+          {group
+            ? over
+              ? 'Bugünün payını birlikte aştınız'
+              : 'Bugün birlikte harcayabilirsiniz'
+            : over
+              ? 'Bugünün payını aştın'
+              : 'Bugün rahatça harcayabilirsin'}
         </p>
         <AnimatedNumber
           className={`mt-0.5 block font-display text-[2.75rem] leading-none font-bold tracking-tight tabular-nums ${over ? 'text-amber-300' : ''}`}
@@ -104,7 +132,9 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
         />
         <p className="mt-2 text-sm text-ink-200">
           {report.tomorrowRate === null
-            ? 'Ayın son günü, kalan senin.'
+            ? group
+              ? 'Ayın son günü, kalan sizin.'
+              : 'Ayın son günü, kalan senin.'
             : `Yarından sonra günde ${formatMoney(Math.floor(report.tomorrowRate))}`}
         </p>
         {coming && (
@@ -138,7 +168,10 @@ export function MoneyToday({ onOther }: { onOther: () => void }) {
           </>
         ) : (
           <>
-            {usualAmounts(transactions.data).map((amount) => (
+            {usualAmounts(
+              // my habits, whoever's budget is showing
+              transactions.filter((t) => t.ownerIsSelf ?? true),
+            ).map((amount) => (
               <button
                 key={amount}
                 disabled={create.isPending}

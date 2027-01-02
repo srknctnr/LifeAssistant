@@ -30,6 +30,7 @@ import {
 } from '@/features/budget/hooks'
 import { fillPlan } from '@/features/budget/installments'
 import { useCreateEvent } from '@/features/calendar/hooks'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import { useAddShopping } from '@/features/market/hooks'
@@ -67,6 +68,7 @@ export function SayPage() {
   const addShopping = useAddShopping()
   const calendarShare = useMyShareMode('calendar')
   const budgetShare = useMyShareMode('budget')
+  const inFamily = useHousehold().familyId !== null
 
   const [text, setText] = useState(params.get('text') ?? '')
   const [cards, setCards] = useState<SayCard[]>(() =>
@@ -143,7 +145,7 @@ export function SayPage() {
         expense_date: date,
         installments: fillPlan(card.amount!, card.installments!, []).amounts,
         category: card.category,
-        is_family_visible: resolveFamilyVisibility(budgetShare, false),
+        is_family_visible: resolveFamilyVisibility(budgetShare, inFamily),
       })
     }
     switch (card.kind) {
@@ -158,7 +160,7 @@ export function SayPage() {
           starts_at: card.time,
           is_family_visible: resolveFamilyVisibility(
             calendarShare,
-            card.timeKind === 'family',
+            card.timeKind === 'family' || (inFamily && card.timeKind !== 'me'),
           ),
         })
       case 'spend':
@@ -168,7 +170,7 @@ export function SayPage() {
           category: card.category,
           note: title || null,
           spent_on: date,
-          is_family_visible: resolveFamilyVisibility(budgetShare, false),
+          is_family_visible: resolveFamilyVisibility(budgetShare, inFamily),
         })
       case 'plan-expense':
         return createExpense.mutateAsync({
@@ -178,7 +180,7 @@ export function SayPage() {
           period: 'once',
           expense_date: date,
           category: card.category,
-          is_family_visible: resolveFamilyVisibility(budgetShare, false),
+          is_family_visible: resolveFamilyVisibility(budgetShare, inFamily),
         })
       case 'shop':
         return addShopping.mutateAsync(

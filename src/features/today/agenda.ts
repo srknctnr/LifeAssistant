@@ -10,6 +10,7 @@ interface EventRow {
   starts_on: string
   starts_at: string | null
   note?: string | null
+  who?: string
 }
 
 export interface AgendaSources {
@@ -33,7 +34,10 @@ export interface AgendaSources {
 export function toneOf(event: {
   kind: string
   time_kind?: string | null
+  who?: string
 }): Tone {
+  // amber says "yours"; somebody else's own time is not
+  if (event.who && event.time_kind === 'me') return 'plain'
   if (event.time_kind === 'family' || event.time_kind === 'me') {
     return event.time_kind
   }
@@ -72,6 +76,7 @@ export function agendaFor(
         title: e.title,
         tone: toneOf(e),
         detail: e.note ?? undefined,
+        who: e.who,
       })),
     ...google
       .filter((g) => g.date === date && !own.has(g.id))

@@ -47,4 +47,24 @@ describe('agendaFor', () => {
       'Dune',
     ])
   })
+
+  it('names the owner of a plan that is not mine, and never calls it mine', () => {
+    const [entry] = agendaFor('2027-01-08', {
+      events: [
+        {
+          id: 'e',
+          title: 'Pilates',
+          kind: 'general',
+          time_kind: 'me',
+          starts_on: '2027-01-08',
+          starts_at: '18:00:00',
+          who: 'Gözde',
+        },
+      ],
+      google: [],
+      meals: [],
+      trips: [],
+    })
+    expect([entry.who, entry.tone]).toEqual(['Gözde', 'plain'])
+  })
 })

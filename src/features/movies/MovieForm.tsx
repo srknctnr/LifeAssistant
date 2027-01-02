@@ -5,6 +5,7 @@ import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import { useEvents } from '@/features/calendar/hooks'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import type { Movie } from '@/features/movies/api'
@@ -26,8 +27,9 @@ export function MovieForm({ movie, onDone }: MovieFormProps) {
     movie?.external_rating != null ? String(movie.external_rating) : '',
   )
   const shareMode = useMyShareMode('movies')
+  const { familyId } = useHousehold()
   const [familyVisible, setFamilyVisible] = useState(
-    movie?.is_family_visible ?? false,
+    movie?.is_family_visible ?? familyId !== null,
   )
   const [error, setError] = useState<string | null>(null)
 

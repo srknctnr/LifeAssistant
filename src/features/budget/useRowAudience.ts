@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useAuth } from '@/features/auth/useAuth'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import {
   resolveFamilyVisibility,
@@ -40,6 +41,7 @@ export function useRowAudience(
   const { session } = useAuth()
   const me = session?.user.id
   const mode: ShareMode = useMyShareMode('budget')
+  const { familyId } = useHousehold()
   const [picked, setOwnerId] = useState<string | null>(null)
   const ownerId =
     row?.user_id ??
@@ -48,7 +50,7 @@ export function useRowAudience(
     me
   const isMine = ownerId === me
   const [visible, setVisible] = useState(
-    row?.is_family_visible ?? owners !== undefined,
+    row?.is_family_visible ?? (owners !== undefined || familyId !== null),
   )
 
   return {

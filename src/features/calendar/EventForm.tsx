@@ -14,6 +14,7 @@ import {
   useUpdateEvent,
 } from '@/features/calendar/hooks'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import { useMovies } from '@/features/movies/hooks'
@@ -83,8 +84,10 @@ export function EventForm({
   )
   const [movieId, setMovieId] = useState(event?.movie_id ?? '')
   const [note, setNote] = useState(event?.note ?? '')
+  const { familyId } = useHousehold()
   const [familyVisible, setFamilyVisible] = useState(
-    event?.is_family_visible ?? false,
+    event?.is_family_visible ??
+      (familyId !== null && defaults?.timeKind !== 'me'),
   )
   const [error, setError] = useState<string | null>(null)
 

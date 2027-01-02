@@ -7,9 +7,15 @@ export interface TimelineEntry {
   title: string
   tone: 'family' | 'me' | 'plain' | 'google' | 'film'
   detail?: string
+  /** somebody else's plan, seen in the family view */
+  who?: string
   kind: 'event' | 'meal' | 'google' | 'trip'
   id: string
 }
+
+/** the title, and whose it is when it is not mine */
+export const named = (e: TimelineEntry) =>
+  e.who ? `${e.title} (${e.who})` : e.title
 
 const DINNER = '19:00'
 
@@ -43,7 +49,7 @@ export function todayHeadline(input: {
   const dish =
     dinner &&
     dinner.title.charAt(0).toLocaleLowerCase('tr') + dinner.title.slice(1)
-  if (next) return `Sırada ${next.time}, ${next.title}.`
+  if (next) return `Sırada ${next.time}, ${named(next)}.`
   if (dinner && now < '20:00') {
     if (missing === null) return `Akşama ${dish} var.`
     return missing
@@ -51,7 +57,7 @@ export function todayHeadline(input: {
       : `Akşama ${dish} var, malzemeler tamam.`
   }
   const allDay = timeline.find((e) => e.kind !== 'meal' && !e.time)
-  if (allDay) return `Bugün ${allDay.title}.`
+  if (allDay) return `Bugün ${named(allDay)}.`
   if (isWeekend && weekEmpty) return 'Yeni hafta boş. Birlikte kuralım mı?'
   return 'Bugün planın yok, akşam senin.'
 }

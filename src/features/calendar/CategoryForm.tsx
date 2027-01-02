@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/useAuth'
 import type { LifeCategory } from '@/features/calendar/api'
 import { useCreateCategory, useUpdateCategory } from '@/features/calendar/hooks'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 
@@ -24,8 +25,9 @@ export function CategoryForm({ category, onDone }: CategoryFormProps) {
     category?.weekly_target ? String(category.weekly_target) : '',
   )
   const shareMode = useMyShareMode('calendar')
+  const { familyId } = useHousehold()
   const [familyVisible, setFamilyVisible] = useState(
-    category?.is_family_visible ?? false,
+    category?.is_family_visible ?? familyId !== null,
   )
   const [error, setError] = useState<string | null>(null)
 

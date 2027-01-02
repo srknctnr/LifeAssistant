@@ -4,6 +4,7 @@ import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
+import { useHousehold } from '@/features/family/household'
 import type { Family } from '@/features/family/api'
 import { useMemberships } from '@/features/family/hooks'
 import type { Trip } from '@/features/travel/api'
@@ -38,7 +39,10 @@ export function TripForm({ trip, onDone }: TripFormProps) {
   const [emoji, setEmoji] = useState(trip?.cover_emoji ?? '✈️')
   const [startsOn, setStartsOn] = useState(trip?.starts_on ?? todayISO())
   const [endsOn, setEndsOn] = useState(trip?.ends_on ?? todayISO())
-  const [familyId, setFamilyId] = useState(trip?.family_id ?? '')
+  const household = useHousehold()
+  const [familyId, setFamilyId] = useState(
+    trip ? (trip.family_id ?? '') : (household.familyId ?? ''),
+  )
   const [note, setNote] = useState(trip?.note ?? '')
   const [error, setError] = useState<string | null>(null)
 

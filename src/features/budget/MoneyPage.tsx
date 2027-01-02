@@ -10,20 +10,13 @@ import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
 import { Section } from '@/components/Section'
 import { Sheet } from '@/components/Sheet'
-import { Segmented } from '@/components/Segmented'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent } from '@/components/styles'
 import { PageTitle } from '@/components/ui'
 import type { ExpenseItem, Income, Transaction } from '@/features/budget/api'
 import { CategoryBreakdown } from '@/features/budget/CategoryBreakdown'
 import { ExpenseForm } from '@/features/budget/ExpenseForm'
-import {
-  useDeleteTransaction,
-  useEndBudgetLine,
-  useExpenseItems,
-  useIncomes,
-  useTransactions,
-} from '@/features/budget/hooks'
+import { useDeleteTransaction, useEndBudgetLine } from '@/features/budget/hooks'
 import { installmentIn, installmentsOf } from '@/features/budget/installments'
 import { IncomeForm } from '@/features/budget/IncomeForm'
 import {
@@ -42,13 +35,11 @@ import { MonthlyTrend } from '@/features/budget/MonthlyTrend'
 import { PaceCard } from '@/features/budget/PaceCard'
 import { SplitBar } from '@/features/budget/SplitBar'
 import { TransactionForm } from '@/features/budget/TransactionForm'
-import type { BudgetOwner } from '@/features/budget/useRowAudience'
 import { MonthReportCard } from '@/features/dashboard/MonthReportCard'
-import { moduleMembers, type Owned } from '@/features/family/family-money'
 import { JointBudgetCard } from '@/features/family/JointBudgetCard'
-import { useMoneyView } from '@/features/family/money-view'
+import { useScopedMoney, type Line } from '@/features/family/scope'
+import { useHousehold } from '@/features/family/household'
 import { jointStatus } from '@/features/family/share-utils'
-import { useFamilyMoney } from '@/features/family/space-data'
 import { shiftMonth } from '@/features/purchases/plan'
 import { formatDate, todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
@@ -72,36 +63,12 @@ type Open =
   | { kind: 'spend'; row?: Transaction }
   | null
 
-// A row without an owner is mine: my own budget has no reason to say so.
-type Line<T> = T & Partial<Owned>
-
 export function MoneyPage() {
-  const myIncomes = useIncomes()
-  const myExpenses = useExpenseItems()
-  const myTransactions = useTransactions()
-  const view = useMoneyView()
-  const { group } = view
-  const members = group
-    ? moduleMembers(group.members, group.shares, 'budget', view.userId)
-    : []
-  const family = useFamilyMoney(members)
-
   // One page, two sources. Everything below reads these three lists and never
   // asks which budget it is in, so the group's totals follow the same rules.
-  const incomes: Line<Income>[] = group
-    ? family.incomes
-    : (myIncomes.data ?? [])
-  const expenses: Line<ExpenseItem>[] = group
-    ? family.expenses
-    : (myExpenses.data ?? [])
-  const transactions: Line<Transaction>[] = group
-    ? family.transactions
-    : (myTransactions.data ?? [])
-  // Mine counts only if the group sees my rows; a line I add to a budget I
-  // have not opened would not appear on the page I added it from.
-  const owners: BudgetOwner[] | undefined = group
-    ? members.filter((m) => m.canEdit && m.level !== 'summary')
-    : undefined
+  const money = useScopedMoney()
+  const household = useHousehold()
+  const { group, members, owners, incomes, expenses, transactions } = money
   const canAdd = !owners || owners.length > 0
   const who = (row: Line<unknown>) =>
     group ? (row.ownerIsSelf ? 'Sen' : row.ownerName) : null
@@ -123,17 +90,7 @@ export function MoneyPage() {
   )
   const close = () => setOpen(null)
 
-  const mine = [myIncomes, myExpenses, myTransactions]
-  const failure =
-    view.failed ??
-    (group ? family.error : (mine.find((q) => q.isError)?.error ?? null))
-  const isLoading =
-    view.settling || (group ? family.isPending : mine.some((q) => q.isPending))
-  function retry() {
-    if (view.failed) view.retry()
-    else if (group) family.retry()
-    else mine.forEach((q) => void q.refetch())
-  }
+  const { error: failure, isPending: isLoading, retry } = money
 
   const income = monthlyIncomeTotal(incomes, anchor)
   const planned = monthlyExpenseTotal(expenses, anchor)
@@ -178,7 +135,7 @@ export function MoneyPage() {
   // while showing last year's number.
   const editable = status !== 'past'
   const myBudgetOpen =
-    jointStatus(group?.shares.find((s) => s.user_id === view.userId)) ===
+    jointStatus(group?.shares.find((s) => s.user_id === money.userId)) ===
     'joint'
   // A one-off lives in this month and nowhere else, so this is the only
   // place its amount can be put right.
@@ -215,22 +172,6 @@ export function MoneyPage() {
         Para
       </PageTitle>
 
-      {view.groups.length > 0 && (
-        <div className="mt-4">
-          <Segmented
-            options={[
-              { value: 'me', label: 'Benim' },
-              ...view.groups.map((g) => ({
-                value: g.family.id,
-                label: g.family.name,
-              })),
-            ]}
-            value={group?.family.id ?? 'me'}
-            onChange={(next) => view.choose(next === 'me' ? null : next)}
-          />
-        </div>
-      )}
-
       {failure ? (
         <div className="mt-5">
           <LoadFailure what="Bütçe" error={failure} onRetry={retry} />
@@ -240,7 +181,7 @@ export function MoneyPage() {
           <SkeletonRows count={4} />
         </div>
       ) : group && members.length === 0 ? (
-        <JointBudgetCard group={group} userId={view.userId!} />
+        <JointBudgetCard group={group} userId={money.userId!} />
       ) : (
         <>
           <section className={`${cardClass} mt-5`}>
@@ -291,7 +232,7 @@ export function MoneyPage() {
           </section>
 
           {group && !myBudgetOpen && (
-            <JointBudgetCard group={group} userId={view.userId!} />
+            <JointBudgetCard group={group} userId={money.userId!} />
           )}
           {status === 'current' && !group && <MonthReportCard />}
           {status === 'current' && (
@@ -507,9 +448,9 @@ export function MoneyPage() {
             onChange={setMonth}
           />
           {group && myBudgetOpen && (
-            <JointBudgetCard group={group} userId={view.userId!} />
+            <JointBudgetCard group={group} userId={money.userId!} />
           )}
-          {!group && view.groups.length === 0 && (
+          {!group && household.groups.length === 0 && (
             <Link
               to="/family"
               className="mt-6 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brand-700 dark:text-brand-300"

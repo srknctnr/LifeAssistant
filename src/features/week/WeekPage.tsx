@@ -18,10 +18,12 @@ import { Chip, PageTitle } from '@/components/ui'
 import type { CalendarEvent } from '@/features/calendar/api'
 import { EventForm } from '@/features/calendar/EventForm'
 import { addDays, startOfWeek, weekDays } from '@/features/calendar/week-math'
-import { HouseholdPicker } from '@/features/family/HouseholdPicker'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { GoogleProblem } from '@/features/google/GoogleProblem'
 import { MealSheet } from '@/features/market/MealSheet'
 import { agendaFor } from '@/features/today/agenda'
+import { named } from '@/features/today/brief'
 import { useAgenda } from '@/features/today/useAgenda'
 import { toISODate, todayISO } from '@/lib/dates'
 
@@ -90,13 +92,13 @@ export function WeekPage() {
             <Sparkles size={16} /> Haftayı kur
           </Link>
         )}
-        <HouseholdPicker />
         <Link to="/calendar" className={pillAccent}>
           <CalendarDays size={16} /> Ay
         </Link>
       </div>
 
       <GoogleProblem error={agenda.googleError} />
+      <TheirsProblem error={agenda.theirs.error} retry={agenda.theirs.retry} />
 
       <div className="mt-5">
         {agenda.isPending ? (
@@ -147,7 +149,7 @@ export function WeekPage() {
                         {plans.map((entry) => (
                           <button
                             key={entry.key}
-                            disabled={entry.kind === 'google'}
+                            disabled={entry.kind === 'google' || !!entry.who}
                             onClick={() =>
                               entry.kind === 'trip'
                                 ? navigate('/trips')
@@ -165,7 +167,7 @@ export function WeekPage() {
                                   {entry.time}
                                 </span>
                               )}
-                              <span className="truncate">{entry.title}</span>
+                              <span className="truncate">{named(entry)}</span>
                             </Chip>
                           </button>
                         ))}
@@ -192,6 +194,8 @@ export function WeekPage() {
         <Chip tone="film">Film</Chip>
         {agenda.sources.google.length > 0 && <Chip tone="google">Google</Chip>}
       </div>
+
+      <SharingNote module="calendar" />
 
       <Sheet
         open={addOn !== null}

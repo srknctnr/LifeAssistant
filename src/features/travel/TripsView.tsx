@@ -6,7 +6,9 @@ import { EmptyState } from '@/components/EmptyState'
 import { Section } from '@/components/Section'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
+import { useAuth } from '@/features/auth/useAuth'
 import type { Family } from '@/features/family/api'
+import { useHousehold } from '@/features/family/household'
 import { useMemberships } from '@/features/family/hooks'
 import type { Trip } from '@/features/travel/api'
 import { useTrips } from '@/features/travel/hooks'
@@ -24,6 +26,8 @@ import { formatDate } from '@/lib/dates'
 export function TripsView() {
   const trips = useTrips()
   const memberships = useMemberships()
+  const household = useHousehold()
+  const { session } = useAuth()
   const [addOpen, setAddOpen] = useState(false)
   const [openTrip, setOpenTrip] = useState<Trip | null>(null)
 
@@ -33,7 +37,18 @@ export function TripsView() {
   const groupName = (id: string | null) =>
     id ? (groups.find((g) => g.id === id)?.name ?? 'Grup') : null
 
-  const ordered = sortTrips(trips.data ?? [])
+  // My view keeps a group trip I planned, and one whose group the switch does
+  // not offer: hidden from both views, it would be nowhere.
+  const ordered = sortTrips(
+    (trips.data ?? []).filter(
+      (t) =>
+        !t.family_id ||
+        t.family_id === household.familyId ||
+        (!household.familyId &&
+          (t.user_id === session?.user.id ||
+            !household.groups.some((g) => g.id === t.family_id))),
+    ),
+  )
 
   return (
     <>

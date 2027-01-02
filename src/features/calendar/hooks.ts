@@ -16,7 +16,7 @@ import {
   type CategoryEntry,
 } from '@/features/calendar/api'
 import { mirrorEvent, unmirrorEvent } from '@/features/google/mirror'
-import { updateMovie } from '@/features/movies/api'
+import { setPlannedFor } from '@/features/movies/api'
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 
 const categoriesKey = ['life_categories'] as const
@@ -101,10 +101,7 @@ export function useCreateEvent() {
       const event = await createEvent(input)
       mirrorEvent(queryClient, event)
       if (event.kind === 'movie' && event.movie_id) {
-        await updateMovie({
-          id: event.movie_id,
-          patch: { planned_for: event.starts_on },
-        })
+        await setPlannedFor(event.movie_id, event.starts_on)
       }
       return event
     },
@@ -132,16 +129,10 @@ export function useUpdateEvent() {
       const event = await updateEvent({ id, patch })
       mirrorEvent(queryClient, event)
       if (previousMovieId && previousMovieId !== event.movie_id) {
-        await updateMovie({
-          id: previousMovieId,
-          patch: { planned_for: null },
-        })
+        await setPlannedFor(previousMovieId, null)
       }
       if (event.kind === 'movie' && event.movie_id) {
-        await updateMovie({
-          id: event.movie_id,
-          patch: { planned_for: event.starts_on },
-        })
+        await setPlannedFor(event.movie_id, event.starts_on)
       }
       return event
     },
@@ -164,10 +155,7 @@ export function useDeleteEvent() {
       await deleteEvent(event.id)
       unmirrorEvent(queryClient, event.id)
       if (event.kind === 'movie' && event.movie_id) {
-        await updateMovie({
-          id: event.movie_id,
-          patch: { planned_for: null },
-        })
+        await setPlannedFor(event.movie_id, null)
       }
     },
     // onSettled, not onSuccess: the event write may land while the mirroring

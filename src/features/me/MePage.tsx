@@ -18,7 +18,6 @@ import { Switch } from '@/components/Switch'
 import { PageTitle } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
 import { useEvents } from '@/features/calendar/hooks'
-import { HouseholdPicker } from '@/features/family/HouseholdPicker'
 import { GoogleProblem } from '@/features/google/GoogleProblem'
 import {
   isGoogleConfigured,
@@ -87,15 +86,6 @@ export function MePage() {
           </li>
         ))}
       </ul>
-
-      <section className={`${cardClass} mt-3`}>
-        <h2 className="font-semibold">Market ve yemekler kiminle?</h2>
-        <p className="mt-1 mb-3 text-sm text-ink-500">
-          Bir grup seçersen listeyi ve yemek planını oradakiler de görür ve
-          işaretler.
-        </p>
-        <HouseholdPicker />
-      </section>
 
       <GoogleCard />
 

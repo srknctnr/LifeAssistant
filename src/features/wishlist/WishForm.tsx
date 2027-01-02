@@ -5,6 +5,7 @@ import { Segmented } from '@/components/Segmented'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import type { WishlistItem } from '@/features/wishlist/api'
@@ -42,8 +43,9 @@ export function WishForm({ item, defaults, onDone }: WishFormProps) {
   )
   const [targetDate, setTargetDate] = useState(item?.target_date ?? '')
   const shareMode = useMyShareMode('wishlist')
+  const { familyId } = useHousehold()
   const [familyVisible, setFamilyVisible] = useState(
-    item?.is_family_visible ?? false,
+    item?.is_family_visible ?? familyId !== null,
   )
   const [error, setError] = useState<string | null>(null)
 

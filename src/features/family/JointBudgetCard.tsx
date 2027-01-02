@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { cardClass, pillPrimary, pillSoft } from '@/components/styles'
 import type { ModuleShare } from '@/features/family/api'
 import { useSetShare } from '@/features/family/hooks'
-import type { MoneyGroup } from '@/features/family/money-view'
+import type { ScopeGroup } from '@/features/family/scope'
 import { jointStatus } from '@/features/family/share-utils'
 import { saveErrorMessage } from '@/lib/errors'
 
@@ -20,13 +20,13 @@ export function JointBudgetCard({
   group,
   userId,
 }: {
-  group: MoneyGroup
+  group: ScopeGroup
   userId: string
 }) {
   const setShare = useSetShare()
   const shareOf = (id: string): ModuleShare | undefined =>
     group.shares.find((s) => s.user_id === id)
-  const nameOf = (m: MoneyGroup['members'][number]) =>
+  const nameOf = (m: ScopeGroup['members'][number]) =>
     m.profiles?.display_name ?? 'Üye'
 
   const mine = shareOf(userId)
@@ -101,7 +101,7 @@ export function JointBudgetCard({
       {waiting.length > 0 && (
         <p className="mt-3 text-sm text-pretty text-ink-500">
           {list.format(waiting.map(nameOf))} kendi bütçesini ancak kendisi
-          açabilir: kendi telefonunda Para, sonra {group.family.name}.
+          açabilir: kendi telefonunda en üstte {group.family.name}, sonra Para.
         </p>
       )}
       <Link

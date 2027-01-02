@@ -6,7 +6,6 @@ import { askDelete } from '@/components/confirm'
 import { LoadFailure } from '@/components/LoadFailure'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent } from '@/components/styles'
-import { HouseholdPicker } from '@/features/family/HouseholdPicker'
 import {
   useAddShopping,
   useDeleteShopping,
@@ -49,17 +48,14 @@ export function MarketView() {
 
   return (
     <div className="mt-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-500">
-          {items.isSuccess &&
-            (list.open
-              ? `${list.open} ürün alınacak`
-              : list.done
-                ? 'Hepsi alındı'
-                : 'Liste boş')}
-        </p>
-        <HouseholdPicker />
-      </div>
+      <p className="text-sm text-ink-500">
+        {items.isSuccess &&
+          (list.open
+            ? `${list.open} ürün alınacak`
+            : list.done
+              ? 'Hepsi alındı'
+              : 'Liste boş')}
+      </p>
 
       <form onSubmit={submit} className="mt-3 flex gap-2">
         <input

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useAuth } from '@/features/auth/useAuth'
+import { useHousehold } from '@/features/family/household'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import { useCreateMovie } from '@/features/movies/hooks'
@@ -20,7 +21,8 @@ export function useAddFromSearch() {
   const { session } = useAuth()
   const createMovie = useCreateMovie()
   const shareMode = useMyShareMode('movies')
-  const [familyVisible, setFamilyVisible] = useState(false)
+  const { familyId } = useHousehold()
+  const [familyVisible, setFamilyVisible] = useState(familyId !== null)
   const [addingKey, setAddingKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 

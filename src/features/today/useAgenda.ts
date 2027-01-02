@@ -1,4 +1,5 @@
 import { useEvents } from '@/features/calendar/hooks'
+import { useTheirEvents } from '@/features/family/scope'
 import { useGoogleEvents } from '@/features/google/hooks'
 import { useMeals } from '@/features/market/hooks'
 import type { AgendaSources } from '@/features/today/agenda'
@@ -11,21 +12,24 @@ import { useTrips } from '@/features/travel/hooks'
  */
 export function useAgenda(from: string, to: string) {
   const events = useEvents()
+  const theirs = useTheirEvents()
   const meals = useMeals()
   const trips = useTrips()
   const google = useGoogleEvents(from, to)
 
   const sources: AgendaSources = {
-    events: events.data ?? [],
+    events: [...(events.data ?? []), ...theirs.rows],
     meals: meals.data ?? [],
     trips: trips.data ?? [],
     google: google.data ?? [],
   }
   return {
     sources,
+    /** mine only: what a tap may open for editing */
     events,
+    theirs,
     meals,
-    isPending: events.isPending || meals.isPending,
+    isPending: events.isPending || meals.isPending || theirs.isPending,
     error: events.error ?? meals.error,
     googleError: google.error,
     googlePending: google.isLoading,

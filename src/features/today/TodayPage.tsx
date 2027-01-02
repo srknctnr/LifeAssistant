@@ -22,6 +22,9 @@ import {
   useLifeCategories,
 } from '@/features/calendar/hooks'
 import { addDays, startOfWeek, weekDays } from '@/features/calendar/week-math'
+import { useScopedMoney } from '@/features/family/scope'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { useShoppingItems } from '@/features/market/hooks'
 import { MealSheet } from '@/features/market/MealSheet'
 import { buildShoppingList } from '@/features/market/shopping'
@@ -30,7 +33,7 @@ import { usePricePoints } from '@/features/purchases/hooks'
 import { priceTrend } from '@/features/purchases/plan'
 import { RemindersSection } from '@/features/reminders/RemindersSection'
 import { agendaFor } from '@/features/today/agenda'
-import { pickSuggestion, todayHeadline } from '@/features/today/brief'
+import { named, pickSuggestion, todayHeadline } from '@/features/today/brief'
 import { MoneyToday } from '@/features/today/MoneyToday'
 import { useAgenda } from '@/features/today/useAgenda'
 import { useDismissed } from '@/features/today/useDismissed'
@@ -57,6 +60,7 @@ export function TodayPage() {
   const weekEnd = toISODate(addDays(startOfWeek(now), 13))
   const agenda = useAgenda(today, weekEnd)
   const shopping = useShoppingItems()
+  const money = useScopedMoney()
   const [params, setParams] = useSearchParams()
   // ?add=harcama is the home screen shortcut and the widget's "+" button
   const [spendTapped, setSpendOpen] = useState(false)
@@ -133,7 +137,8 @@ export function TodayPage() {
       </div>
 
       <GoogleProblem error={agenda.googleError} />
-      <MoneyToday onOther={() => setSpendOpen(true)} />
+      <TheirsProblem error={agenda.theirs.error} retry={agenda.theirs.retry} />
+      <MoneyToday money={money} onOther={() => setSpendOpen(true)} />
 
       <section className="mt-6" aria-label="Bugünün planı">
         {agenda.isPending ? (
@@ -151,7 +156,7 @@ export function TodayPage() {
             {timeline.map((entry) => (
               <li key={entry.key}>
                 <button
-                  disabled={entry.kind === 'google'}
+                  disabled={entry.kind === 'google' || !!entry.who}
                   onClick={() => {
                     if (entry.kind === 'meal') setMealDay(today)
                     else if (entry.kind === 'trip') navigate('/trips')
@@ -184,8 +189,10 @@ export function TodayPage() {
                       </span>
                     )}
                   </span>
-                  {toneLabel[entry.tone] && (
-                    <Chip tone={entry.tone}>{toneLabel[entry.tone]}</Chip>
+                  {(entry.who || toneLabel[entry.tone]) && (
+                    <Chip tone={entry.tone}>
+                      {entry.who ?? toneLabel[entry.tone]}
+                    </Chip>
                   )}
                 </button>
               </li>
@@ -214,7 +221,7 @@ export function TodayPage() {
               Yarın:
             </span>{' '}
             {ahead
-              .map((e) => (e.time ? `${e.time} ${e.title}` : e.title))
+              .map((e) => (e.time ? `${e.time} ${named(e)}` : named(e)))
               .join(', ')}
           </Link>
         )}
@@ -225,9 +232,13 @@ export function TodayPage() {
         events={agenda.events.data ?? []}
       />
       <RemindersSection />
+      <SharingNote onlyMine />
 
       <Sheet open={spendOpen} onClose={closeSpend} title="Harcama gir">
-        <TransactionForm onDone={closeSpend} />
+        <TransactionForm
+          owners={money.owners?.length ? money.owners : undefined}
+          onDone={closeSpend}
+        />
       </Sheet>
       <Sheet
         open={editEvent !== null}

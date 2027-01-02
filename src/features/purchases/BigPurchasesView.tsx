@@ -10,16 +10,19 @@ import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent, pillPrimary } from '@/components/styles'
 import {
-  useExpenseItems,
-  useIncomes,
-  useTransactions,
-} from '@/features/budget/hooks'
-import {
   monthlyExpenseTotal,
   monthlyIncomeTotal,
   monthSpendTotal,
 } from '@/features/budget/money'
 import { SplitBar } from '@/features/budget/SplitBar'
+import {
+  useScopedMoney,
+  useTheirContributions,
+  useTheirGoals,
+  useTheirWishes,
+} from '@/features/family/scope'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { AddByLink } from '@/features/purchases/AddByLink'
 import {
   monthKeyOf,
@@ -68,9 +71,10 @@ interface Purchase {
 export function BigPurchasesView() {
   const wishes = useWishlistItems()
   const goals = useGoals()
-  const incomes = useIncomes()
-  const expenses = useExpenseItems()
-  const transactions = useTransactions()
+  const money = useScopedMoney()
+  const theirWishes = useTheirWishes()
+  const theirGoals = useTheirGoals()
+  const theirContributions = useTheirContributions()
   const { contributions, savedFor } = useSaved()
   const convert = useConvertWishlistItem()
   const replan = useUpdateGoalPlan()
@@ -82,27 +86,27 @@ export function BigPurchasesView() {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const queries = [
-    wishes,
-    goals,
-    incomes,
-    expenses,
-    transactions,
-    contributions,
-  ]
-  const failed = queries.find((q) => q.isError)
-  if (failed) {
+  const queries = [wishes, goals, contributions]
+  const theirQueries = [theirWishes, theirGoals, theirContributions]
+  const failure = queries.find((q) => q.isError)?.error ?? money.error
+  if (failure) {
     return (
       <div className="mt-5">
         <LoadFailure
           what="Büyük alımlar"
-          error={failed.error}
-          onRetry={() => queries.forEach((q) => void q.refetch())}
+          error={failure}
+          onRetry={() => {
+            money.retry()
+            queries.forEach((q) => void q.refetch())
+          }}
         />
       </div>
     )
   }
-  if (queries.some((q) => q.isPending)) {
+  if (
+    money.isPending ||
+    [...queries, ...theirQueries].some((q) => q.isPending)
+  ) {
     return (
       <div className="mt-5">
         <SkeletonRows count={4} />
@@ -152,18 +156,55 @@ export function BigPurchasesView() {
       ]
     })
 
-  const recurring = (expenses.data ?? []).filter(
-    (e) => e.source !== 'savings_goal',
+  // Somebody else's plan, read only. Without its goals it would say "not
+  // started" about something they are paying into.
+  const theirError = theirQueries.find((q) => q.error)?.error
+  const theirs = theirError
+    ? []
+    : theirWishes.rows
+        .filter((w) => w.status === 'active' || w.status === 'converted')
+        .map((wish) => {
+          const goal = theirGoals.rows.find(
+            (g) =>
+              g.wishlist_item_id === wish.id &&
+              (g.status === 'active' || g.status === 'paused'),
+          )
+          return {
+            wish,
+            goal,
+            price: goal?.target_amount ?? wish.estimated_amount,
+            saved: theirContributions.rows
+              .filter((c) => c.savings_goal_id === goal?.id)
+              .reduce((sum, c) => sum + c.amount, 0),
+          }
+        })
+        .filter((t) => t.wish.status === 'active' || t.goal)
+  const theirAside = theirs.filter(
+    (t) =>
+      t.goal?.status === 'active' &&
+      t.goal.currency === 'TRY' &&
+      t.saved < t.price,
   )
+  // Setting their saving against an income we were not shown would call a
+  // sound plan impossible.
+  const unknownIncome =
+    money.group &&
+    [...new Set([money.userId, ...theirAside.map((t) => t.wish.user_id)])].some(
+      (id) => money.members.find((m) => m.userId === id)?.level !== 'full',
+    )
+
+  const recurring = money.expenses.filter((e) => e.source !== 'savings_goal')
   const balance = purchaseBalance({
-    income: monthlyIncomeTotal(incomes.data ?? [], now),
+    income: monthlyIncomeTotal(money.incomes, now),
     regular: monthlyExpenseTotal(recurring, now),
-    aside: purchases
-      .filter((p) => p.counts && p.wish.currency === 'TRY')
-      .reduce((sum, p) => sum + (p.saved >= p.price ? 0 : p.monthly), 0),
+    aside:
+      purchases
+        .filter((p) => p.counts && p.wish.currency === 'TRY')
+        .reduce((sum, p) => sum + (p.saved >= p.price ? 0 : p.monthly), 0) +
+      theirAside.reduce((sum, t) => sum + t.goal!.monthly_amount, 0),
     pastSpends: [1, 2, 3].map((back) =>
       monthSpendTotal(
-        transactions.data ?? [],
+        money.transactions,
         new Date(now.getFullYear(), now.getMonth() - back, 1),
       ),
     ),
@@ -207,13 +248,17 @@ export function BigPurchasesView() {
   return (
     <div className="mt-5">
       <section className={cardClass}>
-        <p className="text-sm text-ink-500">Bu ay ayırman gereken</p>
+        <p className="text-sm text-ink-500">
+          {money.group
+            ? 'Bu ay birlikte ayırmanız gereken'
+            : 'Bu ay ayırman gereken'}
+        </p>
         <AnimatedNumber
           className="mt-1 block font-display text-4xl font-bold tracking-tight tabular-nums"
           value={balance.aside}
           format={(v) => formatMoney(Math.round(v))}
         />
-        {balance.verdict !== 'no-income' && (
+        {balance.verdict !== 'no-income' && !unknownIncome && (
           <SplitBar
             parts={[
               ['Düzenli gider', balance.regular, 'bg-ink-800 dark:bg-ink-200'],
@@ -228,12 +273,15 @@ export function BigPurchasesView() {
         )}
         <p
           className={`mt-4 text-sm text-pretty ${
-            balance.verdict === 'over' || balance.verdict === 'tight'
+            !unknownIncome &&
+            (balance.verdict === 'over' || balance.verdict === 'tight')
               ? 'font-medium text-amber-800 dark:text-amber-300'
               : 'text-ink-500'
           }`}
         >
-          {balance.verdict === 'no-income' ? (
+          {unknownIncome ? (
+            'Herkesin bütçesi açık olmadığı için bunun size uyup uymadığını söyleyemem.'
+          ) : balance.verdict === 'no-income' ? (
             <>
               Gelirini girersen bunun sana uyup uymadığını söyleyebilirim.{' '}
               <Link
@@ -244,11 +292,11 @@ export function BigPurchasesView() {
               </Link>
             </>
           ) : balance.verdict === 'over' ? (
-            `Bu plan gelirini ayda ${formatMoney(Math.round(-balance.free))} aşıyor. ${biggest ? `${biggest.wish.name} ürününü ileri bir aya al.` : ''}`
+            `Bu plan ${money.group ? 'gelirinizi' : 'gelirini'} ayda ${formatMoney(Math.round(-balance.free))} aşıyor. ${biggest ? `${biggest.wish.name} ürününü ileri bir aya al.` : ''}`
           ) : balance.verdict === 'tight' ? (
-            `Günlük hayata ${formatMoney(Math.round(balance.free))} kalıyor; son aylarda ortalama ${formatMoney(balance.usual!)} harcadın. Dar gelebilir.`
+            `Günlük hayata ${formatMoney(Math.round(balance.free))} kalıyor; son aylarda ortalama ${formatMoney(balance.usual!)} ${money.group ? 'harcadınız' : 'harcadın'}. Dar gelebilir.`
           ) : (
-            `Günlük hayata ${formatMoney(Math.round(balance.free))} kalıyor${balance.usual ? `, ortalama harcaman ${formatMoney(balance.usual)}` : ''}.`
+            `Günlük hayata ${formatMoney(Math.round(balance.free))} kalıyor${balance.usual ? `, ortalama ${money.group ? 'harcamanız' : 'harcaman'} ${formatMoney(balance.usual)}` : ''}.`
           )}
         </p>
       </section>
@@ -262,7 +310,12 @@ export function BigPurchasesView() {
         </Link>
       </div>
 
-      {purchases.length === 0 ? (
+      <TheirsProblem
+        error={theirError}
+        retry={() => theirQueries.forEach((q) => q.retry())}
+      />
+
+      {purchases.length + theirs.length === 0 ? (
         <p className="px-2 py-10 text-center text-sm text-ink-500">
           Almak istediğin büyük bir şeyi ekle. Hangi ay alacağını seç, ayda ne
           ayırman gerektiğini söyleyeyim.
@@ -280,6 +333,43 @@ export function BigPurchasesView() {
               }}
               canGoEarlier={monthsTo(p.month, now) > 1}
             />
+          ))}
+          {theirs.map(({ wish, goal, price, saved }) => (
+            <li key={wish.id} className={cardClass}>
+              <p className="flex items-baseline justify-between gap-3">
+                <span className="truncate font-display text-lg font-semibold">
+                  {wish.name}
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {formatMoney(price, wish.currency)}
+                </span>
+              </p>
+              {goal && (
+                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
+                  <div
+                    className="h-full rounded-full bg-sky-500"
+                    style={{
+                      width: `${Math.min(100, (saved / price) * 100)}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <p className="mt-2 text-sm text-ink-500 tabular-nums">
+                {[
+                  wish.who,
+                  !goal
+                    ? 'henüz planda değil'
+                    : saved >= price
+                      ? 'parası hazır'
+                      : goal.status === 'paused'
+                        ? 'duraklatıldı'
+                        : `ayda ${formatMoney(goal.monthly_amount, goal.currency)}`,
+                  wish.target_date && labelOf(wish.target_date.slice(0, 7)),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </li>
           ))}
         </ul>
       )}
@@ -347,6 +437,8 @@ export function BigPurchasesView() {
           </ul>
         </details>
       )}
+
+      <SharingNote module="wishlist" />
 
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Ürün ekle">
         <AddByLink onDone={() => setAddOpen(false)} />

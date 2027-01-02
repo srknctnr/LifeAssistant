@@ -39,6 +39,23 @@ export async function updateMovie(params: {
   return data
 }
 
+/**
+ * The film's day, copied from the event that owns it. A family film night can
+ * be for a film on somebody else's list; that row is theirs, so nothing is
+ * written and that is not an error.
+ */
+export async function setPlannedFor(
+  id: string,
+  date: string | null,
+): Promise<void> {
+  const { error } = await supabase
+    .from('movies')
+    .update({ planned_for: date })
+    .eq('id', id)
+    .eq('user_id', await currentUserId())
+  if (error) throw error
+}
+
 export async function deleteMovie(id: string): Promise<void> {
   const { error } = await supabase.from('movies').delete().eq('id', id)
   if (error) throw error

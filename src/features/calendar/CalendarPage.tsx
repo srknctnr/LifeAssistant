@@ -55,6 +55,9 @@ import {
   tripDayNumber,
   tripLength,
 } from '@/features/travel/trip-dates'
+import { useTheirEvents } from '@/features/family/scope'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import type { Reminder } from '@/features/reminders/api'
 import {
   useReminders,
@@ -84,6 +87,7 @@ export function CalendarPage() {
   const categories = useLifeCategories()
   const entries = useCategoryEntries()
   const events = useEvents()
+  const theirs = useTheirEvents()
   const trips = useTrips()
   useReminderSync()
 
@@ -98,7 +102,7 @@ export function CalendarPage() {
   const weeks = view === 'week' ? [weekDays(selected)] : monthGrid(selected)
   const selectedISO = toISODate(selected)
   const categoryDays = weekDays(selected)
-  const busy = busyDates(events.data ?? [])
+  const busy = busyDates([...(events.data ?? []), ...theirs.rows])
   const tripDays = tripDayMap(trips.data ?? [])
   const selectedTrip = tripDays.get(selectedISO)
   const selectedTripRow = (trips.data ?? []).find(
@@ -121,6 +125,8 @@ export function CalendarPage() {
         </div>
         <IcsExportButton />
       </div>
+
+      <TheirsProblem error={theirs.error} retry={theirs.retry} />
 
       <div className="mt-4">
         <Segmented<CalendarView>
@@ -246,6 +252,7 @@ export function CalendarPage() {
       </Section>
 
       <AgendaSection selectedISO={selectedISO} />
+      <SharingNote module="calendar" />
 
       <Sheet
         open={addEventOpen}
@@ -303,10 +310,14 @@ function DayPlans({
   onEditEvent: (event: CalendarEvent) => void
 }) {
   const events = useEvents()
+  const theirs = useTheirEvents()
   const reminders = useReminders()
   const setStatus = useSetReminderStatus()
 
-  const dayEvents = eventsOnDay(events.data ?? [], selectedISO)
+  const dayEvents = eventsOnDay<CalendarEvent & { who?: string }>(
+    [...(events.data ?? []), ...theirs.rows],
+    selectedISO,
+  )
   // An event is already listed as itself; so is the film night of a movie an
   // event owns (its movie reminder is on its way out of the sync)
   const ownedMovieIds = new Set(
@@ -366,14 +377,16 @@ function DayPlans({
               )}
             </span>
             <button
+              disabled={!!event.who}
               onClick={() => onEditEvent(event)}
-              aria-label={`${event.title}, düzenle`}
+              aria-label={event.who ? undefined : `${event.title}, düzenle`}
               className="min-w-0 flex-1 text-left"
             >
               <p className="truncate text-sm font-medium">{event.title}</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-400">
                 {event.starts_at ? formatClock(event.starts_at) : 'Gün boyu'}
-                {event.kind === 'movie' && !event.movie_id && (
+                {event.who && <span>{event.who}</span>}
+                {event.kind === 'movie' && !event.movie_id && !event.who && (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
                     film seçilmedi
                   </span>

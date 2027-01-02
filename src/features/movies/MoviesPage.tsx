@@ -18,6 +18,10 @@ import { Segmented } from '@/components/Segmented'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { StarRating } from '@/components/StarRating'
+import { useTheirMovies } from '@/features/family/scope'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
+import { mergeFilms, type FamilyFilm } from '@/features/movies/family-films'
 import type { Movie } from '@/features/movies/api'
 import {
   useDeleteMovie,
@@ -46,6 +50,7 @@ const sortOptions = (Object.keys(SORT_LABELS) as MovieSort[]).map((value) => ({
 
 export function MoviesPage() {
   const movies = useMovies()
+  const theirs = useTheirMovies()
   const [view, setView] = useState<'list' | 'discover'>('list')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<MovieSort>('added')
@@ -54,7 +59,8 @@ export function MoviesPage() {
   const [editMovie, setEditMovie] = useState<Movie | null>(null)
   const [watchMovie, setWatchMovie] = useState<Movie | null>(null)
 
-  const all = movies.data ?? []
+  const own = movies.data ?? []
+  const all = mergeFilms(own, theirs.rows)
   const toWatch = filterAndSortMovies(
     all.filter((m) => m.status === 'to_watch'),
     search,
@@ -74,8 +80,8 @@ export function MoviesPage() {
   // The same call Keşfet makes, so this line cannot point at a tab that is
   // not there: it used to appear after a single rating, while the tab needs
   // three, a TMDB key, and genres TMDB has an id for.
-  const taste = tasteFeed(all)
-  const favoriteGenres = likedGenres(genreTasteProfile(all))
+  const taste = tasteFeed(own)
+  const favoriteGenres = likedGenres(genreTasteProfile(own))
 
   return (
     <PageTransition>
@@ -100,6 +106,7 @@ export function MoviesPage() {
       ) : (
         <>
           <MovieNightBanner />
+          <TheirsProblem error={theirs.error} retry={theirs.retry} />
 
           <div className="relative mt-4">
             <Search
@@ -159,7 +166,7 @@ export function MoviesPage() {
                 error={movies.error}
                 onRetry={() => void movies.refetch()}
               />
-            ) : movies.isPending ? (
+            ) : movies.isPending || theirs.isPending ? (
               <SkeletonRows />
             ) : toWatch.length === 0 ? (
               <EmptyState
@@ -205,6 +212,8 @@ export function MoviesPage() {
               )}
             </Section>
           )}
+
+          <SharingNote module="movies" />
 
           <Sheet
             open={addOpen}
@@ -320,7 +329,7 @@ function WatchlistRow({
   onEdit,
   onWatched,
 }: {
-  movie: Movie
+  movie: FamilyFilm<Movie>
   onEdit: () => void
   onWatched: () => void
 }) {
@@ -335,7 +344,11 @@ function WatchlistRow({
       className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm shadow-ink-200/60 dark:bg-ink-900 dark:shadow-none"
     >
       <MoviePoster posterPath={movie.poster_path} tone="indigo" />
-      <button onClick={onEdit} className="min-w-0 flex-1 text-left">
+      <button
+        onClick={onEdit}
+        disabled={!!movie.who}
+        className="min-w-0 flex-1 text-left"
+      >
         <p className="truncate font-medium">{movie.title}</p>
         <p className="mt-0.5 text-xs text-ink-400">
           {movie.planned_for
@@ -345,37 +358,50 @@ function WatchlistRow({
               : 'İzlenecek'}
           {movie.genres.length > 0 &&
             ` · ${movie.genres.slice(0, 2).join(', ')}`}
+          {movie.who && ` · ${movie.who}`}
+          {movie.alsoWanted.length > 0 &&
+            ` · ${movie.alsoWanted.join(', ')} de istiyor`}
         </p>
       </button>
       <ExternalBadge
         rating={movie.external_rating}
         source={movie.external_source}
       />
-      <button
-        aria-label={`${movie.title} filmini izledim`}
-        onClick={onWatched}
-        className="rounded-full p-2 text-ink-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-ink-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
-      >
-        <Check size={17} strokeWidth={2.4} />
-      </button>
-      <button
-        aria-label={`${movie.title} filmini sil`}
-        onClick={() =>
-          void askDelete({
-            title: `${movie.title} silinsin mi?`,
-            detail: 'İzlenecekler listenden çıkar.',
-            run: () => deleteMovie.mutateAsync(movie.id),
-          })
-        }
-        className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-      >
-        <Trash2 size={15} />
-      </button>
+      {!movie.who && (
+        <>
+          <button
+            aria-label={`${movie.title} filmini izledim`}
+            onClick={onWatched}
+            className="rounded-full p-2 text-ink-300 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:text-ink-600 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400"
+          >
+            <Check size={17} strokeWidth={2.4} />
+          </button>
+          <button
+            aria-label={`${movie.title} filmini sil`}
+            onClick={() =>
+              void askDelete({
+                title: `${movie.title} silinsin mi?`,
+                detail: 'İzlenecekler listenden çıkar.',
+                run: () => deleteMovie.mutateAsync(movie.id),
+              })
+            }
+            className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          >
+            <Trash2 size={15} />
+          </button>
+        </>
+      )}
     </motion.li>
   )
 }
 
-function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
+function WatchedRow({
+  movie,
+  onRate,
+}: {
+  movie: FamilyFilm<Movie>
+  onRate: () => void
+}) {
   const deleteMovie = useDeleteMovie()
   const updateMovie = useUpdateMovie()
 
@@ -391,12 +417,16 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
       <div className="min-w-0 flex-1">
         <button
           onClick={onRate}
+          disabled={!!movie.who}
           className="block w-full truncate text-left font-medium"
         >
           {movie.title}
         </button>
         <div className="mt-1 flex items-center gap-2">
           <StarRating value={movie.rating ?? 0} size={13} />
+          {movie.who && (
+            <span className="text-xs text-ink-500">{movie.who}</span>
+          )}
           {movie.watched_on && (
             <span className="text-xs text-ink-400">
               {formatDate(movie.watched_on)}
@@ -408,31 +438,35 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
         rating={movie.external_rating}
         source={movie.external_source}
       />
-      <button
-        aria-label={`${movie.title} filmini listeye geri al`}
-        onClick={() =>
-          updateMovie.mutate({
-            id: movie.id,
-            patch: { status: 'to_watch', watched_on: null },
-          })
-        }
-        className="rounded-full p-2 text-ink-300 transition-colors hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400"
-      >
-        <RotateCcw size={15} />
-      </button>
-      <button
-        aria-label={`${movie.title} filmini sil`}
-        onClick={() =>
-          void askDelete({
-            title: `${movie.title} silinsin mi?`,
-            detail: 'Puanın ve izleme kaydın da silinir.',
-            run: () => deleteMovie.mutateAsync(movie.id),
-          })
-        }
-        className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-      >
-        <Trash2 size={15} />
-      </button>
+      {!movie.who && (
+        <>
+          <button
+            aria-label={`${movie.title} filmini listeye geri al`}
+            onClick={() =>
+              updateMovie.mutate({
+                id: movie.id,
+                patch: { status: 'to_watch', watched_on: null },
+              })
+            }
+            className="rounded-full p-2 text-ink-300 transition-colors hover:bg-ink-100 hover:text-ink-500 dark:text-ink-600 dark:hover:bg-ink-800 dark:hover:text-ink-400"
+          >
+            <RotateCcw size={15} />
+          </button>
+          <button
+            aria-label={`${movie.title} filmini sil`}
+            onClick={() =>
+              void askDelete({
+                title: `${movie.title} silinsin mi?`,
+                detail: 'Puanın ve izleme kaydın da silinir.',
+                run: () => deleteMovie.mutateAsync(movie.id),
+              })
+            }
+            className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+          >
+            <Trash2 size={15} />
+          </button>
+        </>
+      )}
     </motion.li>
   )
 }

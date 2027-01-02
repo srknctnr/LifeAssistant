@@ -19,6 +19,7 @@ import {
 } from 'react-router-dom'
 
 import { WidgetSync } from '@/app/lazy-pages'
+import { ViewSwitch } from '@/features/family/ViewSwitch'
 import { useReminders, useReminderSync } from '@/features/reminders/hooks'
 import { dueReminderCount } from '@/features/reminders/reminder-sync'
 import { todayISO } from '@/lib/dates'
@@ -42,6 +43,8 @@ const after: NavItem[] = [
 
 /** pages reached from Hesabın, outside the tabs: an installed app has no back button */
 const SIDE_PAGES = ['/me', '/family', '/movies', '/calendar']
+/** nothing on these changes with whose view it is */
+const NO_VIEW = ['/me', '/family']
 
 export function AppLayout() {
   const navigate = useNavigate()
@@ -121,6 +124,12 @@ export function AppLayout() {
               <ArrowLeft size={17} /> {pathname === '/me' ? 'Bugün' : 'Hesabın'}
             </button>
           )}
+          {!NO_VIEW.includes(pathname) &&
+            !pathname.startsWith('/lists/urun/') && (
+              <ViewSwitch
+                className={pathname === '/' ? 'mr-14 md:mr-auto' : ''}
+              />
+            )}
           <Suspense
             fallback={
               <div className="mt-2 space-y-4">

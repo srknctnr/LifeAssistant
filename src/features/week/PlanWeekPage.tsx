@@ -16,13 +16,16 @@ import {
 } from '@/features/calendar/hooks'
 import { addDays, startOfWeek } from '@/features/calendar/week-math'
 import { useMyShareMode } from '@/features/family/hooks'
-import { HouseholdPicker } from '@/features/family/HouseholdPicker'
+import { useHousehold } from '@/features/family/household'
+import { useTheirMovies } from '@/features/family/scope'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
 import { GoogleProblem } from '@/features/google/GoogleProblem'
 import { useActivities } from '@/features/keyif/hooks'
 import { DISHES, recentDishes } from '@/features/market/dishes'
 import { usePlanMeal } from '@/features/market/hooks'
 import { useMovies } from '@/features/movies/hooks'
+import { mergeFilms } from '@/features/movies/family-films'
 import { filterAndSortMovies } from '@/features/movies/movie-sort'
 import { useAgenda } from '@/features/today/useAgenda'
 import { suggestMeals, suggestSlots } from '@/features/week/ritual'
@@ -59,6 +62,8 @@ export function PlanWeekPage() {
   const entries = useCategoryEntries()
   const activities = useActivities()
   const movies = useMovies()
+  const theirMovies = useTheirMovies()
+  const { familyId } = useHousehold()
   const createEvent = useCreateEvent()
   const planMeal = usePlanMeal()
   const shareMode = useMyShareMode('calendar')
@@ -71,7 +76,10 @@ export function PlanWeekPage() {
   const queries = [hobbies, entries, activities, movies]
   // Google is waited for: an hour it has taken must not be offered as free
   const isPending =
-    agenda.isPending || agenda.googlePending || queries.some((q) => q.isPending)
+    agenda.isPending ||
+    agenda.googlePending ||
+    theirMovies.isPending ||
+    queries.some((q) => q.isPending)
   const failed = agenda.error ?? queries.find((q) => q.isError)?.error
 
   const today = todayISO()
@@ -82,6 +90,13 @@ export function PlanWeekPage() {
     now,
     events: [
       ...(agenda.events.data ?? []),
+      // An hour somebody at home has filled is not free for all of us. Their
+      // own time does not count as mine.
+      ...agenda.theirs.rows.map((e) => ({
+        ...e,
+        time_kind: e.time_kind === 'me' ? null : e.time_kind,
+        category_id: null,
+      })),
       // what Google knows blocks a slot just as well as what we know
       ...agenda.sources.google.map((g) => ({
         starts_on: g.date,
@@ -95,7 +110,9 @@ export function PlanWeekPage() {
     entries: entries.data ?? [],
     activities: activities.data ?? [],
     movies: filterAndSortMovies(
-      (movies.data ?? []).filter((m) => m.status === 'to_watch'),
+      mergeFilms(movies.data ?? [], theirMovies.rows).filter(
+        (m) => m.status === 'to_watch',
+      ),
       '',
       'external',
     ),
@@ -142,7 +159,7 @@ export function PlanWeekPage() {
           category_id: slot.categoryId ?? null,
           is_family_visible: resolveFamilyVisibility(
             shareMode,
-            slot.kind === 'family',
+            slot.kind === 'family' || (familyId !== null && slot.kind !== 'me'),
           ),
         })
       }
@@ -171,12 +188,18 @@ export function PlanWeekPage() {
       </button>
       <PageTitle
         sub={`${range.format(week)} – ${range.format(addDays(week, 6))}`}
-        action={<HouseholdPicker />}
       >
         Haftayı kuralım
       </PageTitle>
 
       <GoogleProblem error={agenda.googleError} />
+      <TheirsProblem
+        error={agenda.theirs.error ?? theirMovies.error}
+        retry={() => {
+          agenda.theirs.retry()
+          theirMovies.retry()
+        }}
+      />
 
       {isPending ? (
         <div className="mt-6">

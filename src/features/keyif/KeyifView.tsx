@@ -10,7 +10,7 @@ import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent, pillPrimary } from '@/components/styles'
 import { Chip } from '@/components/ui'
 import { useAuth } from '@/features/auth/useAuth'
-import type { LifeCategory } from '@/features/calendar/api'
+import type { CalendarEvent, LifeCategory } from '@/features/calendar/api'
 import { CategoryForm } from '@/features/calendar/CategoryForm'
 import { EventForm } from '@/features/calendar/EventForm'
 import {
@@ -23,6 +23,15 @@ import {
 import { addDays, weekDays } from '@/features/calendar/week-math'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
+import { useHousehold } from '@/features/family/household'
+import {
+  useTheirEntries,
+  useTheirEvents,
+  useTheirHobbies,
+  useTheirMovies,
+} from '@/features/family/scope'
+import { SharingNote } from '@/features/family/SharingNote'
+import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { useGoogleStatus } from '@/features/google/hooks'
 import {
   useActivities,
@@ -30,6 +39,7 @@ import {
   useDeleteActivity,
   useSetActivityDone,
 } from '@/features/keyif/hooks'
+import { mergeFilms } from '@/features/movies/family-films'
 import { useMovies } from '@/features/movies/hooks'
 import { filterAndSortMovies } from '@/features/movies/movie-sort'
 import { tmdbPosterUrl } from '@/features/movies/tmdb'
@@ -44,11 +54,15 @@ const dayLabel = new Intl.DateTimeFormat('tr-TR', {
 })
 
 export function FilmAndHobbyView() {
+  const { familyId } = useHousehold()
   return (
     <div className="mt-5 space-y-8">
       <FilmNight />
       <Hobbies />
-      <Ideas />
+      <Ideas key={familyId} />
+      <div className="empty:hidden">
+        <SharingNote module="movies" />
+      </div>
     </div>
   )
 }
@@ -57,6 +71,9 @@ function FilmNight() {
   const { session } = useAuth()
   const movies = useMovies()
   const events = useEvents()
+  const theirMovies = useTheirMovies()
+  const theirEvents = useTheirEvents()
+  const { familyId } = useHousehold()
   const google = useGoogleStatus()
   const create = useCreateEvent()
   const shareMode = useMyShareMode('calendar')
@@ -68,19 +85,26 @@ function FilmNight() {
   const friday = toISODate(
     addDays(now, untilFriday === 0 && now.getHours() >= 21 ? 7 : untilFriday),
   )
-  const planned = events.data?.find(
+  const nights: (CalendarEvent & { who?: string })[] = [
+    ...(events.data ?? []),
+    ...theirEvents.rows,
+  ]
+  const planned = nights.find(
     (e) => e.kind === 'movie' && e.starts_on >= todayISO() && e.movie_id,
   )
   const choices = filterAndSortMovies(
-    (movies.data ?? []).filter(
+    mergeFilms(movies.data ?? [], theirMovies.rows).filter(
       (m) =>
         m.status === 'to_watch' &&
         // one evening per film; a second one is refused on save
-        !events.data?.some((e) => e.movie_id === m.id),
+        !nights.some((e) => e.movie_id === m.id),
     ),
     '',
     'external',
-  ).slice(0, 3)
+  )
+    // what both of us want to see comes before what scores higher
+    .sort((a, b) => b.alsoWanted.length - a.alsoWanted.length)
+    .slice(0, 3)
   const choice = choices.find((m) => m.id === picked) ?? choices[0]
 
   return (
@@ -105,19 +129,27 @@ function FilmNight() {
             void events.refetch()
           }}
         />
-      ) : movies.isPending || events.isPending ? (
+      ) : movies.isPending ||
+        events.isPending ||
+        theirMovies.isPending ||
+        theirEvents.isPending ? (
         <SkeletonRows />
       ) : planned ? (
         <div className={cardClass}>
           <p className="font-semibold">{planned.title}</p>
+          {planned.who && (
+            <p className="text-sm text-ink-500">{planned.who} planladı</p>
+          )}
           <p className="text-sm text-ink-500">
             {dayLabel.format(new Date(`${planned.starts_on}T12:00:00`))}
             {planned.starts_at && `, ${planned.starts_at.slice(0, 5)}`}
           </p>
           <p className="mt-2 text-sm text-ink-500">
-            {google.data?.connected
+            {google.data?.connected && !planned.who
               ? 'Google Takvim’inde de görünür.'
-              : 'Takviminde duruyor.'}
+              : planned.who
+                ? 'Aile takviminde duruyor.'
+                : 'Takviminde duruyor.'}
           </p>
         </div>
       ) : choices.length === 0 ? (
@@ -164,6 +196,12 @@ function FilmNight() {
                     <span className="mt-1.5 block truncate text-sm font-medium">
                       {movie.title}
                     </span>
+                    {(movie.who || movie.alsoWanted.length > 0) && (
+                      <span className="block truncate text-[13px] text-ink-500">
+                        {movie.who ??
+                          `${movie.alsoWanted.join(', ')} de istiyor`}
+                      </span>
+                    )}
                   </button>
                 </li>
               )
@@ -181,7 +219,10 @@ function FilmNight() {
                 movie_id: choice.id,
                 starts_on: friday,
                 starts_at: FILM_TIME,
-                is_family_visible: resolveFamilyVisibility(shareMode, false),
+                is_family_visible: resolveFamilyVisibility(
+                  shareMode,
+                  familyId !== null,
+                ),
               })
             }
             className={`${pillPrimary} mt-4 min-h-12 w-full`}
@@ -209,6 +250,8 @@ function Hobbies() {
   const { session } = useAuth()
   const hobbies = useLifeCategories()
   const entries = useCategoryEntries()
+  const theirHobbies = useTheirHobbies()
+  const theirEntries = useTheirEntries()
   const toggle = useToggleEntry()
   const [form, setForm] = useState<{ row?: LifeCategory } | null>(null)
   const [plan, setPlan] = useState<LifeCategory | null>(null)
@@ -218,7 +261,9 @@ function Hobbies() {
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Sana ait zaman</h2>
+        <h2 className="text-lg font-semibold">
+          {theirHobbies.rows.length ? 'Kendinize ait zaman' : 'Sana ait zaman'}
+        </h2>
         <button
           onClick={() => setForm({})}
           aria-label="Hobi ekle"
@@ -316,6 +361,39 @@ function Hobbies() {
             })}
           </ul>
         )}
+        <TheirsProblem
+          error={theirHobbies.error ?? theirEntries.error}
+          retry={() => {
+            theirHobbies.retry()
+            theirEntries.retry()
+          }}
+        />
+        {theirHobbies.rows.length > 0 && theirEntries.isPending === false && (
+          <ul
+            className={`${cardClass} mt-2 divide-y divide-ink-100 py-1.5 dark:divide-ink-800`}
+          >
+            {theirHobbies.rows.map((hobby) => {
+              const done = theirEntries.rows.filter(
+                (e) => e.category_id === hobby.id && week.includes(e.done_on),
+              ).length
+              return (
+                <li
+                  key={hobby.id}
+                  className="flex min-h-14 items-center justify-between gap-3"
+                >
+                  <span className="min-w-0 truncate">
+                    {hobby.emoji} {hobby.name}
+                    <span className="text-ink-500"> · {hobby.who}</span>
+                  </span>
+                  <span className="shrink-0 text-sm text-ink-500 tabular-nums">
+                    Bu hafta {done}
+                    {hobby.weekly_target ? ` / ${hobby.weekly_target}` : ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
       <Sheet
         open={form !== null}
@@ -353,7 +431,9 @@ function Ideas() {
   const setDone = useSetActivityDone()
   const remove = useDeleteActivity()
   const [title, setTitle] = useState('')
-  const [kind, setKind] = useState<'family' | 'me'>('family')
+  const [kind, setKind] = useState<'family' | 'me'>(
+    useHousehold().familyId ? 'family' : 'me',
+  )
   const [plan, setPlan] = useState<{
     title: string
     timeKind: 'family' | 'me'

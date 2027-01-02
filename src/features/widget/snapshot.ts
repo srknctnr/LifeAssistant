@@ -6,6 +6,7 @@ import {
 import { addDays } from '@/features/calendar/week-math'
 import { buildShoppingList } from '@/features/market/shopping'
 import { agendaFor, type AgendaSources } from '@/features/today/agenda'
+import { named } from '@/features/today/brief'
 import { toISODate } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
 
@@ -82,7 +83,7 @@ export function buildSnapshot(input: {
       over: income > 0 && left < 0,
       items: agendaFor(date, agenda).map((e) => ({
         time: e.time ?? (e.kind === 'meal' ? 'Akşam' : 'Gün'),
-        title: e.title,
+        title: named(e),
       })),
     }
   })
