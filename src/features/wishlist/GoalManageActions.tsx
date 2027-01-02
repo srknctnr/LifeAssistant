@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import type { GoalWithWish, SavingsContribution } from '@/features/wishlist/api'
 import { GoalPlanForm } from '@/features/wishlist/GoalPlanForm'
@@ -81,7 +82,14 @@ export function GoalManageActions({
                   <button
                     aria-label="Katkıyı sil"
                     disabled={deleteContribution.isPending}
-                    onClick={() => deleteContribution.mutate(contribution.id)}
+                    onClick={() =>
+                      void askDelete({
+                        title: `${formatMoney(contribution.amount, goal.currency)} katkı silinsin mi?`,
+                        detail: 'Biriken tutardan düşer.',
+                        run: () =>
+                          deleteContribution.mutateAsync(contribution.id),
+                      })
+                    }
                     className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                   >
                     <Trash2 size={14} />
@@ -134,7 +142,14 @@ export function GoalManageActions({
 
       <button
         disabled={busy}
-        onClick={() => run(() => remove.mutateAsync(goal))}
+        onClick={async () => {
+          const gone = await askDelete({
+            title: `${goal.wishlist_items?.name ?? 'Hedef'} hedefi silinsin mi?`,
+            detail: `Birikim kaydın (${formatMoney(saved, goal.currency)}) silinir ve geri gelmez. Ürün listende kalır.`,
+            run: () => remove.mutateAsync(goal),
+          })
+          if (gone) onDone()
+        }}
         className="w-full rounded-xl py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
       >
         Hedefi sil — istek listesine geri döner

@@ -2,6 +2,7 @@ import { ArrowRight, HandCoins, Receipt, Trash2, Wallet } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Fragment, useState } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { EmptyState } from '@/components/EmptyState'
 import { Section } from '@/components/Section'
@@ -27,7 +28,7 @@ import { SharedExpenseForm } from '@/features/expenses/SharedExpenseForm'
 import { useShareMirror } from '@/features/expenses/useShareMirror'
 import { useTrips } from '@/features/travel/hooks'
 import { formatDate } from '@/lib/dates'
-import { describeError, saveErrorMessage } from '@/lib/errors'
+import { describeError } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 
 interface GroupLedgerProps {
@@ -55,7 +56,6 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
     currency: string
   } | null>(null)
   const [settleOpen, setSettleOpen] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
   // a label, never part of the balance: this filters the list only
   const [tripFilter, setTripFilter] = useState<string | null>(null)
 
@@ -322,11 +322,6 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
           setSettleOpen(true)
         }}
       >
-        {deleteError && (
-          <p className="mb-2 text-sm text-red-600 dark:text-red-400">
-            {deleteError}
-          </p>
-        )}
         {(settlements.data ?? []).length === 0 ? (
           <p className="text-sm text-ink-400">
             Kayıtlı ödeşme yok. Borcunu ödeyince buraya yaz, bakiye kapansın.
@@ -360,14 +355,13 @@ export function GroupLedger({ familyId, currency, members }: GroupLedgerProps) {
                 </p>
                 <button
                   aria-label="Ödeşmeyi sil"
-                  onClick={async () => {
-                    setDeleteError(null)
-                    try {
-                      await deleteSettlement.mutateAsync(settlement.id)
-                    } catch (error) {
-                      setDeleteError(saveErrorMessage(error))
-                    }
-                  }}
+                  onClick={() =>
+                    void askDelete({
+                      title: `${formatMoney(settlement.amount, settlement.currency)} ödeşme silinsin mi?`,
+                      detail: 'Borç yeniden açık görünür.',
+                      run: () => deleteSettlement.mutateAsync(settlement.id),
+                    })
+                  }
                   className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                 >
                   <Trash2 size={15} />

@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { PageTransition } from '@/components/PageTransition'
 import { cardClass, pillAccent, pillPrimary } from '@/components/styles'
 import { Switch } from '@/components/Switch'
@@ -127,7 +128,7 @@ function GoogleCard() {
   }, [])
 
   const connected = status.data?.connected
-  const failure = connect.error ?? disconnect.error ?? status.error
+  const failure = connect.error ?? status.error
   return (
     <section className={`${cardClass} mt-3`}>
       <h2 className="font-semibold">Google Takvim</h2>
@@ -147,7 +148,13 @@ function GoogleCard() {
           }
           onClick={() =>
             connected
-              ? disconnect.mutate()
+              ? void askDelete({
+                  title: 'Google Takvim bağlantısı kesilsin mi?',
+                  detail:
+                    'Yeni planların artık oraya düşmez. İstediğinde yeniden bağlayabilirsin.',
+                  action: 'Kes',
+                  run: () => disconnect.mutateAsync(),
+                })
               : connect.mutate(undefined, {
                   // plans made before the connection belong there too
                   onSuccess: () => {

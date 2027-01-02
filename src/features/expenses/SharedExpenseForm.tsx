@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { TextField } from '@/components/TextField'
@@ -77,7 +78,6 @@ export function SharedExpenseForm({
     ),
   )
   const [error, setError] = useState<string | null>(null)
-  const [armed, setArmed] = useState(false)
 
   // only this group's trips can label its expenses (trip_in_family)
   const groupTrips = (trips.data ?? []).filter((t) => t.family_id === familyId)
@@ -171,17 +171,12 @@ export function SharedExpenseForm({
 
   async function handleDelete() {
     if (!expense) return
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    try {
-      await remove.mutateAsync(expense.id)
-      onDone()
-    } catch (deleteError) {
-      setError(saveErrorMessage(deleteError))
-    }
+    const gone = await askDelete({
+      title: `${expense.title} silinsin mi?`,
+      detail: 'Herkesin payı da silinir, bakiyeler yeniden hesaplanır.',
+      run: () => remove.mutateAsync(expense.id),
+    })
+    if (gone) onDone()
   }
 
   return (
@@ -407,7 +402,7 @@ export function SharedExpenseForm({
           disabled={isPending}
           className="w-full rounded-xl py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
         >
-          {armed ? 'Emin misin? Tekrar dokun' : 'Harcamayı sil'}
+          Harcamayı sil
         </button>
       )}
     </form>

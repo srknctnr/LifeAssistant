@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { Sheet } from '@/components/Sheet'
 import { TextField } from '@/components/TextField'
@@ -72,7 +73,7 @@ function MealForm({
   const exact = all.some((d) => foldTr(d.title) === query)
   const options =
     query && !exact ? all.filter((d) => foldTr(d.title).includes(query)) : all
-  const failure = plan.error ?? remove.error
+  const failure = plan.error
 
   function choose(dish: Dish) {
     setTitle(dish.title)
@@ -149,7 +150,15 @@ function MealForm({
         <button
           type="button"
           disabled={remove.isPending}
-          onClick={() => remove.mutate(current.id, { onSuccess: onDone })}
+          onClick={async () => {
+            const gone = await askDelete({
+              title: `${current.title} plandan silinsin mi?`,
+              detail:
+                'Yalnız bu yemek için eklenen malzemeler de listeden çıkar.',
+              run: () => remove.mutateAsync(current.id),
+            })
+            if (gone) onDone()
+          }}
           className="min-h-11 w-full text-sm font-semibold text-red-600 dark:text-red-400"
         >
           Bu akşamı boşalt

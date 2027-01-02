@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
@@ -467,7 +468,13 @@ function CategoryCard({
         </span>
         <button
           aria-label={`${category.name} kategorisini sil`}
-          onClick={() => deleteCategory.mutate(category.id)}
+          onClick={() =>
+            void askDelete({
+              title: `${category.name} silinsin mi?`,
+              detail: 'Bugüne kadarki bütün işaretleri de silinir.',
+              run: () => deleteCategory.mutateAsync(category.id),
+            })
+          }
           className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Trash2 size={15} />

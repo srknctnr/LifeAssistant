@@ -11,7 +11,7 @@ const RETRY_KEY = 'la-chunk-reload'
 /** nothing half-written on screen that a reload would throw away */
 export function isSafeToReload(doc: Document, path: string): boolean {
   if (/\/(week\/plan|say)\/?$/.test(path)) return false
-  if (doc.querySelector('[role="dialog"]')) return false
+  if (doc.querySelector('[role="dialog"], [role="alertdialog"]')) return false
   return ![
     ...doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input, textarea',

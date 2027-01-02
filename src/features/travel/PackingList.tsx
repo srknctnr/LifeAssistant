@@ -2,6 +2,7 @@ import { Check, Plus, Sparkles, Trash2, Users } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { useAuth } from '@/features/auth/useAuth'
 import { useMemberships } from '@/features/family/hooks'
@@ -188,18 +189,15 @@ function PackingRowView({
 }) {
   const update = useUpdatePackingItem()
   const remove = useDeletePackingItem()
-  const [armed, setArmed] = useState(false)
 
   const { item, done, mineChecked } = row
   const checkedLabel = packingCheckedLabel(row, isGroupTrip, userId, nameOf)
 
   function handleDelete() {
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    remove.mutate(item.id)
+    void askDelete({
+      title: `${item.title} listeden silinsin mi?`,
+      run: () => remove.mutateAsync(item.id),
+    })
   }
 
   return (
@@ -271,12 +269,8 @@ function PackingRowView({
       <button
         onClick={handleDelete}
         disabled={remove.isPending}
-        aria-label={armed ? 'Silmek için tekrar dokun' : `${item.title}, sil`}
-        className={`shrink-0 rounded-full p-1.5 transition-colors ${
-          armed
-            ? 'bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400'
-            : 'text-ink-300 hover:text-red-500 dark:text-ink-600'
-        }`}
+        aria-label={`${item.title}, sil`}
+        className="shrink-0 rounded-full p-1.5 text-ink-300 transition-colors hover:text-red-500 dark:text-ink-600"
       >
         <Trash2 size={14} />
       </button>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { useEndBudgetLine } from '@/features/budget/hooks'
 import { todayISO, toISODate } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
@@ -13,13 +14,12 @@ export function EndLineActions({
   onDone,
 }: {
   table: 'incomes' | 'expense_items'
-  row: { id: string; created_at: string }
+  row: { id: string; name: string; created_at: string }
   recurring: boolean
   onDelete: () => Promise<unknown>
   onDone: () => void
 }) {
   const end = useEndBudgetLine()
-  const [armed, setArmed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const hasPast =
     recurring &&
@@ -50,14 +50,19 @@ export function EndLineActions({
       )}
       <button
         type="button"
-        onClick={() => (armed ? run(onDelete) : setArmed(true))}
+        onClick={async () => {
+          const gone = await askDelete({
+            title: `${row.name} silinsin mi?`,
+            detail: hasPast
+              ? 'Geçmiş aylardan da silinir. Yalnız bundan sonrası için “Bitti” seçeneğini kullan.'
+              : undefined,
+            run: onDelete,
+          })
+          if (gone) onDone()
+        }}
         className="min-h-11 w-full rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
       >
-        {armed
-          ? 'Emin misin? Tekrar dokun'
-          : hasPast
-            ? 'Hiç olmamış gibi sil (geçmişten de)'
-            : 'Sil'}
+        {hasPast ? 'Hiç olmamış gibi sil (geçmişten de)' : 'Sil'}
       </button>
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>

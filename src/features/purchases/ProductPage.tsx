@@ -2,6 +2,7 @@ import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
@@ -100,7 +101,6 @@ function Product({
   const remove = useDeleteWishlistItem()
   const { contributions, savedFor } = useSaved()
   const [panel, setPanel] = useState<Panel>(null)
-  const [armed, setArmed] = useState(false)
   const close = () => setPanel(null)
 
   const points = (prices.data ?? []).filter(
@@ -318,26 +318,19 @@ function Product({
               </button>
               <button
                 disabled={remove.isPending}
-                onClick={() =>
-                  armed
-                    ? remove.mutate(wish.id, {
-                        onSuccess: () => navigate('/lists?tab=buyuk'),
-                      })
-                    : setArmed(true)
-                }
+                onClick={async () => {
+                  const gone = await askDelete({
+                    title: `${wish.name} silinsin mi?`,
+                    detail: 'Fiyat geçmişi de silinir.',
+                    run: () => remove.mutateAsync(wish.id),
+                  })
+                  if (gone) navigate('/lists?tab=buyuk')
+                }}
                 className="min-h-11 rounded-full px-4 text-sm font-semibold text-red-600 dark:text-red-400"
               >
-                {armed ? 'Emin misin?' : 'Sil'}
+                Sil
               </button>
             </div>
-            {remove.isError && (
-              <p
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {saveErrorMessage(remove.error)}
-              </p>
-            )}
           </>
         )}
       </section>

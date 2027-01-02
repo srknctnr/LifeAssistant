@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 
 import { router } from '@/app/router'
+import { ConfirmHost } from '@/components/ConfirmHost'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { keepUpToDate } from '@/lib/app-update'
 import { acceptAppLinks } from '@/lib/native-app'
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
+        <ConfirmHost />
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

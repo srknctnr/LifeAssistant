@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadFailure } from '@/components/LoadFailure'
@@ -520,7 +521,7 @@ export function MoneyPage() {
               }
               onDone={close}
             />
-            {open.row && <DeleteSpend id={open.row.id} onDone={close} />}
+            {open.row && <DeleteSpend spend={open.row} onDone={close} />}
           </>
         )}
       </Sheet>
@@ -528,15 +529,28 @@ export function MoneyPage() {
   )
 }
 
-function DeleteSpend({ id, onDone }: { id: string; onDone: () => void }) {
+function DeleteSpend({
+  spend,
+  onDone,
+}: {
+  spend: Transaction
+  onDone: () => void
+}) {
   const remove = useDeleteTransaction()
   return (
     <button
       disabled={remove.isPending}
-      onClick={() => remove.mutate(id, { onSuccess: onDone })}
+      onClick={async () => {
+        const name = spend.note || spend.category || 'harcama'
+        const gone = await askDelete({
+          title: `${formatMoney(spend.amount, spend.currency)}, ${name} silinsin mi?`,
+          run: () => remove.mutateAsync(spend.id),
+        })
+        if (gone) onDone()
+      }}
       className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-red-600 dark:text-red-400"
     >
-      {remove.isError ? 'Silinemedi, tekrar dene' : 'Harcamayı sil'}
+      Harcamayı sil
     </button>
   )
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { Switch } from '@/components/Switch'
@@ -40,7 +41,6 @@ export function TripItemForm({ trip, item, onDone }: TripItemFormProps) {
   const [link, setLink] = useState(item?.link ?? '')
   const [note, setNote] = useState(item?.note ?? '')
   const [error, setError] = useState<string | null>(null)
-  const [armed, setArmed] = useState(false)
 
   const isPending = create.isPending || update.isPending || remove.isPending
 
@@ -84,17 +84,11 @@ export function TripItemForm({ trip, item, onDone }: TripItemFormProps) {
 
   async function handleDelete() {
     if (!item) return
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    try {
-      await remove.mutateAsync(item.id)
-      onDone()
-    } catch (deleteError) {
-      setError(saveErrorMessage(deleteError))
-    }
+    const gone = await askDelete({
+      title: `${item.title} silinsin mi?`,
+      run: () => remove.mutateAsync(item.id),
+    })
+    if (gone) onDone()
   }
 
   return (
@@ -196,7 +190,7 @@ export function TripItemForm({ trip, item, onDone }: TripItemFormProps) {
           disabled={isPending}
           className="w-full rounded-xl py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
         >
-          {armed ? 'Emin misin? Tekrar dokun' : 'Kaydı sil'}
+          Kaydı sil
         </button>
       )}
     </form>

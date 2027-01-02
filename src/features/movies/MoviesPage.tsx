@@ -9,6 +9,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
@@ -359,7 +360,13 @@ function WatchlistRow({
       </button>
       <button
         aria-label={`${movie.title} filmini sil`}
-        onClick={() => deleteMovie.mutate(movie.id)}
+        onClick={() =>
+          void askDelete({
+            title: `${movie.title} silinsin mi?`,
+            detail: 'İzlenecekler listenden çıkar.',
+            run: () => deleteMovie.mutateAsync(movie.id),
+          })
+        }
         className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />
@@ -415,7 +422,13 @@ function WatchedRow({ movie, onRate }: { movie: Movie; onRate: () => void }) {
       </button>
       <button
         aria-label={`${movie.title} filmini sil`}
-        onClick={() => deleteMovie.mutate(movie.id)}
+        onClick={() =>
+          void askDelete({
+            title: `${movie.title} silinsin mi?`,
+            detail: 'Puanın ve izleme kaydın da silinir.',
+            run: () => deleteMovie.mutateAsync(movie.id),
+          })
+        }
         className="-ml-1 rounded-full p-2 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />

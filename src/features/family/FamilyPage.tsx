@@ -13,6 +13,7 @@ import {
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadFailure } from '@/components/LoadFailure'
@@ -345,16 +346,14 @@ export function FamilyPage() {
                     {isOwner ? (
                       <DangerButton
                         label="Grubu sil"
-                        note="Üyelikler, davetler, ortak kasa ve paylaşım ayarları silinir; kişisel veriler etkilenmez."
-                        onConfirm={() => {}}
+                        note="Üyelikler, davetler, ortak kasa, grubun market listesi ve yemek planı silinir. Kişisel kayıtların durur."
                         familyId={selected.id}
                         mode="delete"
                       />
                     ) : (
                       <DangerButton
                         label="Gruptan ayrıl"
-                        note="Paylaşımların kapanır; kişisel verilerin etkilenmez."
-                        onConfirm={() => {}}
+                        note="Gruptakiler kayıtlarını göremez olur. Kişisel kayıtların durur."
                         memberRowId={
                           myRows.find((m) => m.family_id === selected.id)?.id
                         }
@@ -720,7 +719,14 @@ function InviteRow({
       <CopyButton text={invite.code} compact />
       <button
         aria-label="Daveti iptal et"
-        onClick={() => cancel.mutate(invite.id)}
+        onClick={() =>
+          void askDelete({
+            title: `${invite.invited_email} daveti iptal edilsin mi?`,
+            detail: 'Kod bir daha çalışmaz, yeni davet göndermen gerekir.',
+            action: 'İptal et',
+            run: () => cancel.mutateAsync(invite.id),
+          })
+        }
         className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
       >
         <Trash2 size={15} />
@@ -842,7 +848,15 @@ function RemoveMemberButton({
   return (
     <button
       aria-label={`${name} üyesini çıkar`}
-      onClick={() => remove.mutate(memberRowId)}
+      onClick={() =>
+        void askDelete({
+          title: `${name} gruptan çıkarılsın mı?`,
+          detail:
+            'Ortak bütçeyi, planları ve listeleri göremez olur. Geri gelmesi için yeniden davet etmen gerekir.',
+          action: 'Çıkar',
+          run: () => remove.mutateAsync(memberRowId),
+        })
+      }
       disabled={remove.isPending}
       className="rounded-full p-1.5 text-ink-300 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-60 dark:text-ink-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
     >
@@ -860,24 +874,30 @@ function DangerButton({
 }: {
   label: string
   note: string
-  onConfirm: () => void
   familyId?: string
   memberRowId?: string
   mode: 'delete' | 'leave'
 }) {
   const deleteFamily = useDeleteFamily()
   const removeMember = useRemoveMember()
-  const [armed, setArmed] = useState(false)
   const isPending = deleteFamily.isPending || removeMember.isPending
 
   function handleClick() {
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 4000)
-      return
+    if (mode === 'delete' && familyId) {
+      void askDelete({
+        title: 'Grup silinsin mi?',
+        detail: note,
+        run: () => deleteFamily.mutateAsync(familyId),
+      })
     }
-    if (mode === 'delete' && familyId) deleteFamily.mutate(familyId)
-    if (mode === 'leave' && memberRowId) removeMember.mutate(memberRowId)
+    if (mode === 'leave' && memberRowId) {
+      void askDelete({
+        title: 'Gruptan ayrılıyor musun?',
+        detail: `${note} Geri dönmek için yeniden davet edilmen gerekir.`,
+        action: 'Ayrıl',
+        run: () => removeMember.mutateAsync(memberRowId),
+      })
+    }
   }
 
   return (
@@ -887,7 +907,7 @@ function DangerButton({
         disabled={isPending}
         className="w-full rounded-xl py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
       >
-        {armed ? `Emin misin? Tekrar dokun: ${label}` : label}
+        {label}
       </button>
       <p className="mt-1 text-center text-xs text-ink-400">{note}</p>
     </div>

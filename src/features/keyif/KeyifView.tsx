@@ -2,6 +2,7 @@ import { Check, Clapperboard, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
+import { askDelete } from '@/components/confirm'
 import { LoadFailure } from '@/components/LoadFailure'
 import { Segmented } from '@/components/Segmented'
 import { Sheet } from '@/components/Sheet'
@@ -360,7 +361,7 @@ function Ideas() {
 
   const open = (ideas.data ?? []).filter((i) => !i.done_on)
   const done = (ideas.data ?? []).filter((i) => i.done_on)
-  const failure = create.error ?? setDone.error ?? remove.error
+  const failure = create.error ?? setDone.error
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -449,7 +450,12 @@ function Ideas() {
                 </span>
                 {idea.done_on ? (
                   <button
-                    onClick={() => remove.mutate(idea.id)}
+                    onClick={() =>
+                      void askDelete({
+                        title: `${idea.title} silinsin mi?`,
+                        run: () => remove.mutateAsync(idea.id),
+                      })
+                    }
                     aria-label={`${idea.title} kaydını sil`}
                     className="flex h-11 w-11 items-center justify-center text-ink-400"
                   >

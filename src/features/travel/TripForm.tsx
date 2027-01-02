@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
@@ -40,7 +41,6 @@ export function TripForm({ trip, onDone }: TripFormProps) {
   const [familyId, setFamilyId] = useState(trip?.family_id ?? '')
   const [note, setNote] = useState(trip?.note ?? '')
   const [error, setError] = useState<string | null>(null)
-  const [armed, setArmed] = useState(false)
 
   const userId = session?.user.id
   const myGroups = (memberships.data ?? [])
@@ -98,17 +98,13 @@ export function TripForm({ trip, onDone }: TripFormProps) {
 
   async function handleDelete() {
     if (!trip) return
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    try {
-      await remove.mutateAsync(trip.id)
-      onDone()
-    } catch (deleteError) {
-      setError(saveErrorMessage(deleteError))
-    }
+    const gone = await askDelete({
+      title: `${trip.title} gezisi silinsin mi?`,
+      detail:
+        'Notların ve bavul listen de silinir. Birikimin, bütçe kalemin ve takvim kaydın durur.',
+      run: () => remove.mutateAsync(trip.id),
+    })
+    if (gone) onDone()
   }
 
   return (
@@ -221,7 +217,7 @@ export function TripForm({ trip, onDone }: TripFormProps) {
           disabled={isPending}
           className="w-full rounded-xl py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
         >
-          {armed ? 'Emin misin? Tekrar dokun' : 'Geziyi sil'}
+          Geziyi sil
         </button>
       )}
       {canDelete && (

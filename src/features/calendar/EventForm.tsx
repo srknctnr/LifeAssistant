@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
 import { Switch } from '@/components/Switch'
@@ -86,7 +87,6 @@ export function EventForm({
     event?.is_family_visible ?? false,
   )
   const [error, setError] = useState<string | null>(null)
-  const [armed, setArmed] = useState(false)
 
   const isPending =
     createEvent.isPending || updateEvent.isPending || deleteEvent.isPending
@@ -180,17 +180,11 @@ export function EventForm({
 
   async function handleDelete() {
     if (!event) return
-    if (!armed) {
-      setArmed(true)
-      setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    try {
-      await deleteEvent.mutateAsync(event)
-      onDone()
-    } catch (deleteError) {
-      setError(saveErrorMessage(deleteError))
-    }
+    const gone = await askDelete({
+      title: `${event.title} silinsin mi?`,
+      run: () => deleteEvent.mutateAsync(event),
+    })
+    if (gone) onDone()
   }
 
   return (
@@ -320,7 +314,7 @@ export function EventForm({
           disabled={isPending}
           className="w-full rounded-xl py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-500/10"
         >
-          {armed ? 'Emin misin? Tekrar dokun' : 'Etkinliği sil'}
+          Etkinliği sil
         </button>
       )}
     </form>

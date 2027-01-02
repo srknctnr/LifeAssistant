@@ -2,6 +2,7 @@ import { Check, Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
 
+import { askDelete } from '@/components/confirm'
 import { LoadFailure } from '@/components/LoadFailure'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent } from '@/components/styles'
@@ -29,7 +30,7 @@ export function MarketView() {
   const doneIds = list.groups.flatMap((g) =>
     g.lines.filter((l) => l.done).flatMap((l) => l.ids),
   )
-  const failure = add.error ?? setDone.error ?? remove.error
+  const failure = add.error ?? setDone.error
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -146,7 +147,12 @@ export function MarketView() {
                         </button>
                         <button
                           aria-label={`${line.name} ürününü listeden çıkar`}
-                          onClick={() => remove.mutate(line.ids)}
+                          onClick={() =>
+                            void askDelete({
+                              title: `${line.name} listeden silinsin mi?`,
+                              run: () => remove.mutateAsync(line.ids),
+                            })
+                          }
                           className="-mr-2 flex h-11 w-9 items-center justify-center text-ink-300 hover:text-red-500 dark:text-ink-600"
                         >
                           <X size={16} />
@@ -161,7 +167,13 @@ export function MarketView() {
         )}
         {doneIds.length > 0 && (
           <button
-            onClick={() => remove.mutate(doneIds)}
+            onClick={() =>
+              void askDelete({
+                title: `Alınan ${doneIds.length} ürün silinsin mi?`,
+                detail: 'Alınacaklar listede kalır.',
+                run: () => remove.mutateAsync(doneIds),
+              })
+            }
             className={`${pillAccent} mt-4 w-full`}
           >
             Alınanları temizle
