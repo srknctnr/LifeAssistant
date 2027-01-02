@@ -14,6 +14,7 @@ type Outgoing =
   | { type: 'theme'; dark: boolean }
   | { type: 'listen' }
   | { type: 'calendar'; name: string; text: string }
+  | { type: 'signIn'; url: string }
 
 const channel = (): NativeChannel | undefined =>
   (globalThis as unknown as { LifeApp?: NativeChannel }).LifeApp

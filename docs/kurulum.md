@@ -5,9 +5,10 @@ tabloları okuyor; kod önce yayınlanırsa Bugün ve Hafta açılmaz. Veritaban
 adımı eski sürümü bozmaz, aradaki sürede uygulama çalışmaya devam eder.
 
 **Durum (2027-01-01):** 1, 2 ve 4 canlı projede yapıldı. Kalan: telefona
-kurmak (3) ve isteğe bağlı Google Takvim (5). Aşağısı sıfırdan kurulum içindir.
+kurmak (3), **dönüş adresi (6a)** ve isteğe bağlı olarak Google ile giriş (6b)
+ile Google Takvim (5). Aşağısı sıfırdan kurulum içindir.
 
-1 ve 2 zorunlu. 3, 4 ve 5 isteğe bağlı ve birbirinden bağımsız; yapılmazsa o
+1, 2 ve 6a zorunlu. Ötekiler isteğe bağlı ve birbirinden bağımsız; yapılmazsa o
 özellik kapalı durur, geri kalanı çalışır.
 
 ## 1. Veritabanı (zorunlu)
@@ -122,3 +123,47 @@ npx supabase functions deploy google-calendar --project-ref <ref> --use-api
 
 Planların Google'a kopyalanır, oradaki işlerin haftanda görünür. Google
 tarafında kopyayı değiştirmek buradaki planı değiştirmez.
+
+## 6. Giriş
+
+### 6a. Dönüş adresi (zorunlu)
+
+Supabase hâlâ eski Netlify adresine dönüyor; bu yüzden "Şifremi unuttum" ve
+hesap doğrulama e-postaları da yanlış siteye gidiyor.
+
+[Authentication → URL Configuration](https://supabase.com/dashboard/project/bjxwfyyojcbvvkocwupt/auth/url-configuration):
+
+- Site URL: `https://srknctnr.github.io/LifeAssistant/`
+- Redirect URLs → Add URL, ikisi de:
+  - `https://srknctnr.github.io/LifeAssistant/**`
+  - `com.lifeassistant.app://auth`
+
+### 6b. Google ile giriş (ücretsiz)
+
+1. [Google Cloud](https://console.cloud.google.com/auth/overview): proje aç,
+   **Get started** ile uygulama adını ve e-postanı gir, **External** seç.
+2. [Audience](https://console.cloud.google.com/auth/audience) → **Publish
+   app**. "Testing" kalırsa yalnız eklediğin test hesapları girebilir.
+3. [Clients → Create](https://console.cloud.google.com/auth/clients/create) →
+   **Web application**.
+   - Authorized JavaScript origins: `https://srknctnr.github.io`
+   - Authorized redirect URIs:
+     `https://bjxwfyyojcbvvkocwupt.supabase.co/auth/v1/callback`
+4. Client ID ve secret'ı
+   [Supabase → Providers → Google](https://supabase.com/dashboard/project/bjxwfyyojcbvvkocwupt/auth/providers?provider=Google)
+   sayfasına yapıştır, **Enable** → Save. Secret'ı başka yere yazma.
+
+Düğme kendiliğinden çıkar, yeni yayın gerekmez. Aynı e-postayla girersen aynı
+hesap açılır, verilerin yerindedir. Aynı istemci Google Takvim (5) için de
+kullanılır.
+
+### 6c. Apple ile giriş (ücretli hesap ister)
+
+Apple Developer Program üyeliği (yılda 99 USD) gerekir. App ID, Services ID
+ve anahtar açılır; dönüş adresi 6b'dekiyle aynıdır. Bilgiler Supabase →
+Providers → Apple'a girilir. Apple gizli anahtarı **6 ayda bir** yenilemeni
+ister, yoksa giriş durur. "E-postamı gizle" seçilirse Apple başka bir adres
+verir ve **ayrı, boş bir hesap** açılır.
+
+Telefon uygulamasında ikisi de sistem tarayıcısında açılıp geri döner; bunun
+için bu bölümden sonra derlenmiş APK gerekir, eskisi "yeni sürümü kur" der.

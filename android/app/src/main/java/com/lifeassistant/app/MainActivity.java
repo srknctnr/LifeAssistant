@@ -21,6 +21,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
+import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -69,6 +70,20 @@ public class MainActivity extends Activity {
         return path != null && path.startsWith("/") && !path.startsWith("//") ? path : "/";
     }
 
+    /** the page an intent asks for; null when it only brings the app forward */
+    static String pathOf(Intent intent) {
+        Uri link = intent.getData();
+        if (link != null && BuildConfig.APPLICATION_ID.equals(link.getScheme())) {
+            // Anyone can open this address, so it leads to the sign-in page and
+            // nowhere else. The code in it is useless without the secret the
+            // page kept when it started.
+            String answer = link.getEncodedQuery() != null
+                    ? link.getEncodedQuery() : link.getEncodedFragment();
+            return answer == null ? "/auth" : "/auth?" + answer;
+        }
+        return intent.getStringExtra(EXTRA_PATH);
+    }
+
     static boolean isOwn(Uri url) {
         Uri app = Uri.parse(BuildConfig.APP_URL);
         String base = app.getPath() == null ? "" : app.getPath();
@@ -105,6 +120,9 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        // tells the page this shell can bring a sign-in back (social.ts)
+        settings.setUserAgentString(settings.getUserAgentString()
+                + " LifeAssistantApp/" + BuildConfig.VERSION_CODE);
         web.setWebViewClient(new Client());
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -121,7 +139,7 @@ public class MainActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         }
         if (state == null || web.restoreState(state) == null) {
-            load(getIntent().getStringExtra(EXTRA_PATH));
+            load(pathOf(getIntent()));
         }
     }
 
@@ -133,7 +151,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        String path = intent.getStringExtra(EXTRA_PATH);
+        String path = pathOf(intent);
         if (path == null) return;
         // the running page moves itself; if it is not there yet, load
         web.evaluateJavascript("!!(window.lifeOpen && window.lifeOpen("
@@ -195,10 +213,23 @@ public class MainActivity extends Activity {
                 case "calendar":
                     openCalendarFile(message.getString("text"));
                     break;
+                case "signIn":
+                    openSignIn(Uri.parse(message.getString("url")));
+                    break;
                 default:
                     break;
             }
         } catch (JSONException | IOException error) {
+            Toast.makeText(this, R.string.failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Google does not sign anyone in inside a WebView; a browser tab may */
+    private void openSignIn(Uri url) {
+        if (!"https".equals(url.getScheme())) return;
+        try {
+            new CustomTabsIntent.Builder().build().launchUrl(this, url);
+        } catch (ActivityNotFoundException error) {
             Toast.makeText(this, R.string.failed, Toast.LENGTH_SHORT).show();
         }
     }

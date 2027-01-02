@@ -1,14 +1,17 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
+import { SplashScreen } from '@/components/SplashScreen'
 import { TextField } from '@/components/TextField'
 import {
   isExistingEmailError,
   translateAuthError,
 } from '@/features/auth/auth-errors'
+import { finishAppSignIn, returnedProblem } from '@/features/auth/social'
+import { SocialSignIn } from '@/features/auth/SocialSignIn'
 import { useAuth } from '@/features/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 
@@ -21,7 +24,9 @@ const submitLabels: Record<AuthMode, string> = {
 }
 
 export function AuthPage() {
-  const { session } = useAuth()
+  const { session, isLoading } = useAuth()
+  const { search, hash } = useLocation()
+  const navigate = useNavigate()
   const [mode, setMode] = useState<AuthMode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -31,22 +36,39 @@ export function AuthPage() {
   const [existingEmail, setExistingEmail] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const code = new URLSearchParams(search).get('code')
+  useEffect(() => {
+    if (!code) return
+    finishAppSignIn(code).catch((failure: unknown) => {
+      setError(translateAuthError(failure))
+      void navigate('/auth', { replace: true })
+    })
+  }, [code, navigate])
+
   if (session) return <Navigate to="/" replace />
+  // coming back from Google or Apple, the form would flash before the app does
+  if (isLoading || code) return <SplashScreen />
 
   const passwordValid = password.length >= 6
 
-  function switchMode(next: AuthMode) {
-    setMode(next)
+  const problem = error ?? returnedProblem(search, hash)
+
+  function clearMessages() {
     setError(null)
     setInfo(null)
     setExistingEmail(false)
+    // the address may still carry the last attempt's error
+    if (search || hash) void navigate('/auth', { replace: true })
+  }
+
+  function switchMode(next: AuthMode) {
+    setMode(next)
+    clearMessages()
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setError(null)
-    setInfo(null)
-    setExistingEmail(false)
+    clearMessages()
 
     if (mode === 'signUp' && password !== confirmPassword) {
       setError('Şifreler eşleşmiyor.')
@@ -160,6 +182,13 @@ export function AuthPage() {
           )}
         </motion.div>
 
+        {mode !== 'forgot' && (
+          <SocialSignIn
+            onStart={clearMessages}
+            onError={(failure) => setError(translateAuthError(failure))}
+          />
+        )}
+
         <motion.form
           variants={{
             hidden: { opacity: 0, y: 16 },
@@ -244,7 +273,7 @@ export function AuthPage() {
                 </button>
               </motion.div>
             )}
-            {error && (
+            {problem && (
               <motion.p
                 key="error"
                 initial={{ opacity: 0, y: -4 }}
@@ -252,7 +281,7 @@ export function AuthPage() {
                 exit={{ opacity: 0 }}
                 className="text-sm text-red-600 dark:text-red-400"
               >
-                {error}
+                {problem}
               </motion.p>
             )}
             {info && (

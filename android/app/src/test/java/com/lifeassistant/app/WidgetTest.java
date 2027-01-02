@@ -117,6 +117,29 @@ public class WidgetTest {
         assertEquals("/say", MainActivity.safePath("/say"));
     }
 
+    @Test
+    public void signInComesBackToTheSignInPageOnly() {
+        Intent back = new Intent(Intent.ACTION_VIEW,
+                Uri.parse("com.lifeassistant.app://auth?code=a%2Bb"));
+        assertEquals("/auth?code=a%2Bb", MainActivity.pathOf(back));
+        back.setData(Uri.parse("com.lifeassistant.app://auth#error=access_denied"));
+        assertEquals("/auth?error=access_denied", MainActivity.pathOf(back));
+        back.setData(Uri.parse("com.lifeassistant.app://auth/../week"));
+        assertEquals("/auth", MainActivity.pathOf(back));
+        assertEquals("/say", MainActivity.pathOf(MainActivity.open(context, "/say")));
+        assertNull(MainActivity.pathOf(new Intent(Intent.ACTION_MAIN)));
+    }
+
+    @Test
+    public void theReturnAddressIsOurs() {
+        Intent back = new Intent(Intent.ACTION_VIEW,
+                Uri.parse("com.lifeassistant.app://auth?code=x"))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .addCategory(Intent.CATEGORY_DEFAULT);
+        assertEquals(MainActivity.class.getName(),
+                back.resolveActivity(context.getPackageManager()).getClassName());
+    }
+
     /** pictures of every widget in app/build/widgets, to look at */
     @Test
     public void pictures() throws Exception {
