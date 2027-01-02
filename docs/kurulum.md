@@ -128,8 +128,10 @@ tarafında kopyayı değiştirmek buradaki planı değiştirmez.
 
 ### 6a. Dönüş adresi (zorunlu)
 
-Supabase hâlâ eski Netlify adresine dönüyor; bu yüzden "Şifremi unuttum" ve
-hesap doğrulama e-postaları da yanlış siteye gidiyor.
+Yanlışsa "Şifremi unuttum" ve hesap doğrulama e-postaları başka siteye gider.
+Bağlantı, e-posta istendiği andaki adresi taşır: ayarı değiştirdikten sonra
+yeni e-posta iste. Site URL 2027-01-02'de düzeltildi; eski `netlify.app`
+adresi listede duruyorsa sil.
 
 [Authentication → URL Configuration](https://supabase.com/dashboard/project/bjxwfyyojcbvvkocwupt/auth/url-configuration):
 
