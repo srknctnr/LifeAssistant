@@ -7,6 +7,24 @@ export type ExpenseItem = Tables<'expense_items'>
 export type Transaction = Tables<'transactions'>
 export type BudgetCategory = Tables<'budget_categories'>
 
+// A row that RLS hides is not an error to PostgREST: the write answers "done"
+// over zero rows. In a budget two people manage, that is an ordinary moment —
+// the other one deleted the line, or closed their budget, a minute ago.
+const GONE = 'Bu kayıt artık yok ya da değiştirme yetkin kalmadı.'
+
+async function deleteRow(
+  table: 'incomes' | 'expense_items' | 'transactions',
+  id: string,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from(table)
+    .delete()
+    .eq('id', id)
+    .select('id')
+  if (error) throw error
+  if (!data?.length) throw new Error(GONE)
+}
+
 export async function listIncomes(): Promise<Income[]> {
   const { data, error } = await supabase
     .from('incomes')
@@ -38,14 +56,14 @@ export async function updateIncome(params: {
     .update(params.patch)
     .eq('id', params.id)
     .select()
-    .single()
+    .maybeSingle()
   if (error) throw error
+  if (!data) throw new Error(GONE)
   return data
 }
 
-export async function deleteIncome(id: string): Promise<void> {
-  const { error } = await supabase.from('incomes').delete().eq('id', id)
-  if (error) throw error
+export function deleteIncome(id: string): Promise<void> {
+  return deleteRow('incomes', id)
 }
 
 export async function listExpenseItems(): Promise<ExpenseItem[]> {
@@ -79,14 +97,14 @@ export async function updateExpenseItem(params: {
     .update(params.patch)
     .eq('id', params.id)
     .select()
-    .single()
+    .maybeSingle()
   if (error) throw error
+  if (!data) throw new Error(GONE)
   return data
 }
 
-export async function deleteExpenseItem(id: string): Promise<void> {
-  const { error } = await supabase.from('expense_items').delete().eq('id', id)
-  if (error) throw error
+export function deleteExpenseItem(id: string): Promise<void> {
+  return deleteRow('expense_items', id)
 }
 
 /**
@@ -108,7 +126,7 @@ export async function endBudgetLine(params: {
     .eq('id', params.id)
     .select('id')
   if (error) throw error
-  if (!data?.length) throw new Error('Bu kaydı değiştirme yetkin yok.')
+  if (!data?.length) throw new Error(GONE)
 }
 
 export async function listTransactions(): Promise<Transaction[]> {
@@ -142,14 +160,14 @@ export async function updateTransaction(params: {
     .update(params.patch)
     .eq('id', params.id)
     .select()
-    .single()
+    .maybeSingle()
   if (error) throw error
+  if (!data) throw new Error(GONE)
   return data
 }
 
-export async function deleteTransaction(id: string): Promise<void> {
-  const { error } = await supabase.from('transactions').delete().eq('id', id)
-  if (error) throw error
+export function deleteTransaction(id: string): Promise<void> {
+  return deleteRow('transactions', id)
 }
 
 export async function listBudgetCategories(): Promise<BudgetCategory[]> {

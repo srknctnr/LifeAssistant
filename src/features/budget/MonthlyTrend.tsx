@@ -200,7 +200,7 @@ function Figure({
     <div>
       <p className="text-xs text-ink-400">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${className}`}>
-        {formatMoney(value)}
+        {formatMoney(Math.round(value))}
       </p>
     </div>
   )

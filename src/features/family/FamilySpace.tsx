@@ -19,11 +19,13 @@ import type {
 } from '@/features/family/api'
 import {
   moduleMembers,
+  type ModuleMember,
+} from '@/features/family/family-money'
+import {
   useFamilyBudget,
   useFamilyCalendar,
   useFamilyMovies,
   useFamilyWishlist,
-  type ModuleMember,
 } from '@/features/family/space-data'
 import { tmdbPosterUrl } from '@/features/movies/tmdb'
 import { formatClock, formatDate } from '@/lib/dates'

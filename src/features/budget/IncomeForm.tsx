@@ -13,19 +13,23 @@ import {
 import { needsScope, type ChangeScope } from '@/features/budget/change-scope'
 import { ChangeScopeField } from '@/features/budget/ChangeScopeField'
 import { EndLineActions } from '@/features/budget/EndLineActions'
-import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
-import { useMyShareMode } from '@/features/family/hooks'
-import { resolveFamilyVisibility } from '@/features/family/share-utils'
+import { RowAudienceFields } from '@/features/budget/RowAudienceFields'
+import {
+  useRowAudience,
+  type BudgetOwner,
+} from '@/features/budget/useRowAudience'
 import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 import { parseAmountInput } from '@/lib/money'
 
 interface IncomeFormProps {
   income?: Income
+  /** set by the group's budget: whose line a new one can be */
+  owners?: BudgetOwner[]
   onDone: () => void
 }
 
-export function IncomeForm({ income, onDone }: IncomeFormProps) {
+export function IncomeForm({ income, owners, onDone }: IncomeFormProps) {
   const { session } = useAuth()
   const createIncome = useCreateIncome()
   const updateIncome = useUpdateIncome()
@@ -40,10 +44,7 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
     income?.salary_day ? String(income.salary_day) : '1',
   )
   const [autoRenew, setAutoRenew] = useState(income?.auto_renew ?? true)
-  const shareMode = useMyShareMode('budget')
-  const [familyVisible, setFamilyVisible] = useState(
-    income?.is_family_visible ?? false,
-  )
+  const audience = useRowAudience(income, owners)
   const [scope, setScope] = useState<ChangeScope>('from-now')
   const [error, setError] = useState<string | null>(null)
 
@@ -85,11 +86,7 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
       salary_day: isOnce ? null : day,
       income_date: isOnce ? incomeDate : null,
       auto_renew: isOnce ? false : autoRenew,
-      is_family_visible: resolveFamilyVisibility(
-        shareMode,
-        familyVisible,
-        income?.is_family_visible,
-      ),
+      ...audience.visibility(),
     }
 
     try {
@@ -104,7 +101,10 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
           },
         })
       } else {
-        await createIncome.mutateAsync({ user_id: session.user.id, ...values })
+        await createIncome.mutateAsync({
+          user_id: audience.ownerId ?? session.user.id,
+          ...values,
+        })
       }
       onDone()
     } catch (saveError) {
@@ -161,12 +161,7 @@ export function IncomeForm({ income, onDone }: IncomeFormProps) {
         </>
       )}
       {asksScope && <ChangeScopeField value={scope} onChange={setScope} />}
-      {shareMode === 'ask' && (
-        <FamilyVisibilityField
-          value={familyVisible}
-          onChange={setFamilyVisible}
-        />
-      )}
+      <RowAudienceFields audience={audience} ownerLabel="Kimin geliri?" />
 
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>

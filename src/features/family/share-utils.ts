@@ -32,3 +32,15 @@ export function resolveFamilyVisibility(
   if (mode === 'ask') return choice
   return existing
 }
+
+export type JointStatus = 'closed' | 'summary' | 'ask' | 'view' | 'joint'
+
+// How far one member has opened their budget to a group. The same rule as
+// budget_managed_with_me: the edit right counts only on a fully open budget.
+export function jointStatus(
+  share: Pick<ModuleShare, 'level' | 'can_edit'> | undefined,
+): JointStatus {
+  if (!share) return 'closed'
+  if (share.level !== 'full') return share.level
+  return share.can_edit ? 'joint' : 'view'
+}

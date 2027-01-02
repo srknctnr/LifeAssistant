@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query'
 
 import { useAuth } from '@/features/auth/useAuth'
-import type { ExpenseItem, Income, Transaction } from '@/features/budget/api'
 import {
   monthlyExpenseTotal,
   monthlyIncomeTotal,
@@ -14,13 +13,14 @@ import type {
   LifeCategory,
 } from '@/features/calendar/api'
 import { weekDays } from '@/features/calendar/week-math'
-import type {
-  Family,
-  FamilyMembership,
-  FamilyModule,
-  ModuleShare,
-  ShareLevel,
-} from '@/features/family/api'
+import {
+  combineFamilyMoney,
+  visibleRows,
+  type FamilyMoney,
+  type ModuleMember,
+  type Owned,
+} from '@/features/family/family-money'
+import type { Family } from '@/features/family/api'
 import {
   fetchMemberBudgetSummary,
   listMemberCategories,
@@ -37,48 +37,8 @@ import {
 import { useMemberships, useShares } from '@/features/family/hooks'
 import type { Movie } from '@/features/movies/api'
 import type { GoalWithWish, WishlistItem } from '@/features/wishlist/api'
+import type { Transaction } from '@/features/budget/api'
 import { toISODate, todayISO } from '@/lib/dates'
-
-export interface ModuleMember {
-  userId: string
-  name: string
-  isSelf: boolean
-  level: ShareLevel
-}
-
-// The members of a family who opened a module, with their share level
-export function moduleMembers(
-  members: FamilyMembership[],
-  shares: ModuleShare[],
-  module: FamilyModule,
-  myUserId: string | undefined,
-): ModuleMember[] {
-  return members.flatMap((member) => {
-    const share = shares.find(
-      (s) => s.user_id === member.user_id && s.module === module,
-    )
-    if (!share) return []
-    return [
-      {
-        userId: member.user_id,
-        name: member.profiles?.display_name ?? 'Üye',
-        isSelf: member.user_id === myUserId,
-        level: share.level,
-      },
-    ]
-  })
-}
-
-// My own queries return every row (owner policy). Apply my share level so
-// the family space shows exactly what the family actually sees; co-member
-// rows arrive pre-filtered by RLS.
-export function visibleRows<T extends { is_family_visible: boolean }>(
-  rows: T[],
-  member: ModuleMember,
-): T[] {
-  if (!member.isSelf || member.level === 'full') return rows
-  return rows.filter((row) => row.is_family_visible)
-}
 
 // Selected family (same localStorage key the family page writes) plus its
 // members and share rows — the read-only context dashboard cards need.
@@ -110,9 +70,80 @@ export function useFamilyContext() {
   }
 }
 
-export interface OwnedTransaction extends Transaction {
-  ownerName: string
-  ownerIsSelf: boolean
+export interface FamilyMoneyData extends FamilyMoney {
+  isPending: boolean
+  error: unknown
+  retry: () => void
+}
+
+/**
+ * Live rows of every member who opened their budget. Nobody keeps a copy.
+ *
+ * Two people change these from two phones, so coming back to the app asks
+ * again; the rest of the app does not, because there only you write.
+ */
+export function useFamilyMoney(members: ModuleMember[]): FamilyMoneyData {
+  const rowMembers = members.filter((m) => m.level !== 'summary')
+  const summaryMembers = members.filter((m) => m.level === 'summary')
+  const live = { refetchOnWindowFocus: true }
+
+  const incomeQueries = useQueries({
+    queries: rowMembers.map((m) => ({
+      ...live,
+      queryKey: ['member-incomes', m.userId],
+      queryFn: () => listMemberIncomes(m.userId),
+    })),
+  })
+  const expenseQueries = useQueries({
+    queries: rowMembers.map((m) => ({
+      ...live,
+      queryKey: ['member-expenses', m.userId],
+      queryFn: () => listMemberExpenses(m.userId),
+    })),
+  })
+  const transactionQueries = useQueries({
+    queries: rowMembers.map((m) => ({
+      ...live,
+      queryKey: ['member-transactions', m.userId],
+      queryFn: () => listMemberTransactions(m.userId),
+    })),
+  })
+  const summaryQueries = useQueries({
+    queries: summaryMembers.map((m) => ({
+      ...live,
+      queryKey: ['member-budget-summary', m.userId],
+      queryFn: () => fetchMemberBudgetSummary(m.userId),
+    })),
+  })
+
+  const all = [
+    ...incomeQueries,
+    ...expenseQueries,
+    ...transactionQueries,
+    ...summaryQueries,
+  ]
+
+  return {
+    isPending: all.some((q) => q.isPending),
+    // a total that silently lacks one person is worse than no total
+    error: all.find((q) => q.isError)?.error ?? null,
+    retry: () => all.forEach((q) => void q.refetch()),
+    ...combineFamilyMoney(
+      [
+        ...rowMembers.map((member, i) => ({
+          member,
+          incomes: incomeQueries[i].data,
+          expenses: expenseQueries[i].data,
+          transactions: transactionQueries[i].data,
+        })),
+        ...summaryMembers.map((member, i) => ({
+          member,
+          summary: summaryQueries[i].data,
+        })),
+      ],
+      todayISO().slice(0, 7),
+    ),
+  }
 }
 
 export interface FamilyBudgetData {
@@ -120,98 +151,28 @@ export interface FamilyBudgetData {
   income: number
   planned: number
   report: PaceReport
-  transactions: OwnedTransaction[]
-  summaryNames: string[]
+  transactions: (Transaction & Owned)[]
 }
 
-// Live aggregation across every member who opened their budget: row-level
-// members contribute real records, summary-level members only three totals
+/** This month's card on the group page, over the same rows Para reads. */
 export function useFamilyBudget(members: ModuleMember[]): FamilyBudgetData {
-  const rowMembers = members.filter((m) => m.level !== 'summary')
-  const summaryMembers = members.filter((m) => m.level === 'summary')
-
-  const incomeQueries = useQueries({
-    queries: rowMembers.map((m) => ({
-      queryKey: ['member-incomes', m.userId],
-      queryFn: () => listMemberIncomes(m.userId),
-    })),
-  })
-  const expenseQueries = useQueries({
-    queries: rowMembers.map((m) => ({
-      queryKey: ['member-expenses', m.userId],
-      queryFn: () => listMemberExpenses(m.userId),
-    })),
-  })
-  const transactionQueries = useQueries({
-    queries: rowMembers.map((m) => ({
-      queryKey: ['member-transactions', m.userId],
-      queryFn: () => listMemberTransactions(m.userId),
-    })),
-  })
-  const summaryQueries = useQueries({
-    queries: summaryMembers.map((m) => ({
-      queryKey: ['member-budget-summary', m.userId],
-      queryFn: () => fetchMemberBudgetSummary(m.userId),
-    })),
-  })
-
-  const isPending = [
-    ...incomeQueries,
-    ...expenseQueries,
-    ...transactionQueries,
-    ...summaryQueries,
-  ].some((q) => q.isPending)
-
-  let income = 0
-  let planned = 0
-  const owned: OwnedTransaction[] = []
-  const paceTransactions: Pick<Transaction, 'amount' | 'spent_on'>[] = []
-
-  rowMembers.forEach((member, i) => {
-    const incomes: Income[] = visibleRows(incomeQueries[i].data ?? [], member)
-    const expenses: ExpenseItem[] = visibleRows(
-      expenseQueries[i].data ?? [],
-      member,
-    )
-    income += monthlyIncomeTotal(incomes)
-    planned += monthlyExpenseTotal(expenses)
-    for (const t of visibleRows(transactionQueries[i].data ?? [], member)) {
-      owned.push({ ...t, ownerName: member.name, ownerIsSelf: member.isSelf })
-      paceTransactions.push(t)
-    }
-  })
-  summaryQueries.forEach((query) => {
-    const summary = query.data
-    if (!summary) return
-    income += summary.income
-    planned += summary.planned
-    if (summary.spent > 0) {
-      // a whole month of one member's spending, not a spend made today — dating
-      // it to the 1st keeps it out of any "bugün" reading of this report
-      paceTransactions.push({
-        amount: summary.spent,
-        spent_on: `${todayISO().slice(0, 7)}-01`,
-      })
-    }
-  })
-
-  const report = paceReport({
-    monthlyIncome: income,
-    plannedExpense: planned,
-    transactions: paceTransactions,
-  })
+  const money = useFamilyMoney(members)
+  const income = monthlyIncomeTotal(money.incomes)
+  const planned = monthlyExpenseTotal(money.expenses)
   const month = todayISO().slice(0, 7)
-  const monthTransactions = owned
-    .filter((t) => t.spent_on.startsWith(month))
-    .sort((a, b) => b.spent_on.localeCompare(a.spent_on))
 
   return {
-    isPending,
+    isPending: money.isPending,
     income,
     planned,
-    report,
-    transactions: monthTransactions,
-    summaryNames: summaryMembers.map((m) => m.name),
+    report: paceReport({
+      monthlyIncome: income,
+      plannedExpense: planned,
+      transactions: money.transactions,
+    }),
+    transactions: money.transactions.filter((t) =>
+      t.spent_on.startsWith(month),
+    ),
   }
 }
 

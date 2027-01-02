@@ -21,7 +21,7 @@ export function Segmented<T extends string>({
           key={option.value}
           type="button"
           onClick={() => onChange(option.value)}
-          className={`relative flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${
+          className={`relative min-w-0 flex-1 rounded-lg px-1 py-2 text-sm font-medium transition-colors ${
             value === option.value
               ? 'text-ink-900 dark:text-ink-50'
               : 'text-ink-500 dark:text-ink-400'
@@ -34,7 +34,7 @@ export function Segmented<T extends string>({
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
           )}
-          <span className="relative">{option.label}</span>
+          <span className="relative block truncate">{option.label}</span>
         </button>
       ))}
     </div>

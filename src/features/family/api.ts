@@ -303,6 +303,8 @@ export async function setShare(params: {
   familyId: string
   module: FamilyModule
   level: ShareLevel | null // null closes the share
+  /** budget, at full level only: the group may change my rows too */
+  canEdit?: boolean
 }): Promise<void> {
   if (params.level === null) {
     const { error } = await supabase
@@ -321,6 +323,9 @@ export async function setShare(params: {
       user_id: params.userId,
       module: params.module,
       level: params.level,
+      // always written: the right to edit must not survive a narrower level
+      // and quietly return with the next wide one
+      can_edit: params.level === 'full' && (params.canEdit ?? false),
     },
     { onConflict: 'family_id,user_id,module' },
   )

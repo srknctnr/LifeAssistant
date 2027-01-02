@@ -9,9 +9,11 @@ import {
   useCreateTransaction,
   useUpdateTransaction,
 } from '@/features/budget/hooks'
-import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
-import { useMyShareMode } from '@/features/family/hooks'
-import { resolveFamilyVisibility } from '@/features/family/share-utils'
+import { RowAudienceFields } from '@/features/budget/RowAudienceFields'
+import {
+  useRowAudience,
+  type BudgetOwner,
+} from '@/features/budget/useRowAudience'
 import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 import { parseAmountInput } from '@/lib/money'
@@ -23,12 +25,15 @@ interface TransactionFormProps {
   // and leave it invisible on the screen you added it from. The layout's FAB
   // deliberately does not pass it: it always means "right now".
   defaultSpentOn?: string
+  /** set by the group's budget: whose line a new one can be */
+  owners?: BudgetOwner[]
   onDone: () => void
 }
 
 export function TransactionForm({
   transaction,
   defaultSpentOn,
+  owners,
   onDone,
 }: TransactionFormProps) {
   const { session } = useAuth()
@@ -42,10 +47,7 @@ export function TransactionForm({
   const [spentOn, setSpentOn] = useState(
     transaction?.spent_on ?? defaultSpentOn ?? todayISO(),
   )
-  const shareMode = useMyShareMode('budget')
-  const [familyVisible, setFamilyVisible] = useState(
-    transaction?.is_family_visible ?? false,
-  )
+  const audience = useRowAudience(transaction, owners)
   const [error, setError] = useState<string | null>(null)
 
   const isPending = createTransaction.isPending || updateTransaction.isPending
@@ -66,11 +68,7 @@ export function TransactionForm({
       category: category.trim() || null,
       note: note.trim() || null,
       spent_on: spentOn,
-      is_family_visible: resolveFamilyVisibility(
-        shareMode,
-        familyVisible,
-        transaction?.is_family_visible,
-      ),
+      ...audience.visibility(),
     }
 
     try {
@@ -81,7 +79,7 @@ export function TransactionForm({
         })
       } else {
         await createTransaction.mutateAsync({
-          user_id: session.user.id,
+          user_id: audience.ownerId ?? session.user.id,
           ...values,
         })
       }
@@ -116,12 +114,7 @@ export function TransactionForm({
         value={spentOn}
         onChange={(e) => setSpentOn(e.target.value)}
       />
-      {shareMode === 'ask' && (
-        <FamilyVisibilityField
-          value={familyVisible}
-          onChange={setFamilyVisible}
-        />
-      )}
+      <RowAudienceFields audience={audience} ownerLabel="Kim harcadı?" />
 
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>

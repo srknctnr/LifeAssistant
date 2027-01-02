@@ -21,6 +21,7 @@ import { Section } from '@/components/Section'
 import { Segmented } from '@/components/Segmented'
 import { Sheet } from '@/components/Sheet'
 import { SkeletonRows } from '@/components/SkeletonRows'
+import { Switch } from '@/components/Switch'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import type {
@@ -767,7 +768,7 @@ function ShareRow({
 }: {
   familyId: string
   module: { key: ModuleKey; label: string; icon: LucideIcon }
-  current: { level: 'summary' | 'full' | 'ask' } | null
+  current: Pick<ModuleShare, 'level' | 'can_edit'> | null
 }) {
   const { session } = useAuth()
   const setShare = useSetShare()
@@ -803,9 +804,29 @@ function ShareRow({
             familyId,
             module: module.key,
             level: next === 'off' ? null : next,
+            // tapping the level you are on must not take the right away
+            canEdit: next === value && current?.can_edit,
           })
         }
       />
+      {module.key === 'budget' && current?.level === 'full' && (
+        <div className="mt-3">
+          <Switch
+            checked={current.can_edit}
+            label="Birlikte yönetelim: gruptakiler de ekleyip değiştirebilsin"
+            onChange={(canEdit) =>
+              session &&
+              setShare.mutate({
+                userId: session.user.id,
+                familyId,
+                module: 'budget',
+                level: 'full',
+                canEdit,
+              })
+            }
+          />
+        </div>
+      )}
     </li>
   )
 }

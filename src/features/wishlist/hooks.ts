@@ -84,6 +84,7 @@ function useGoalMutation<TArgs>(mutationFn: (args: TArgs) => Promise<void>) {
       queryClient.invalidateQueries({ queryKey: contributionsKey })
       // goal actions also touch the linked budget expense item
       queryClient.invalidateQueries({ queryKey: ['expense_items'] })
+      queryClient.invalidateQueries({ queryKey: ['member-expenses'] })
     },
   })
 }
@@ -109,6 +110,7 @@ export function useConvertWishlistItem() {
       queryClient.invalidateQueries({ queryKey: goalsKey })
       // the conversion also writes a budget expense item
       queryClient.invalidateQueries({ queryKey: ['expense_items'] })
+      queryClient.invalidateQueries({ queryKey: ['member-expenses'] })
     },
   })
 }

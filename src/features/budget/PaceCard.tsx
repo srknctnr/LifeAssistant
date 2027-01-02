@@ -49,7 +49,7 @@ export function PaceCard({
             {report.todayLeft < 0 ? 'Bugünü aştın' : 'Bugün kalan'}
           </p>
           <AnimatedNumber
-            className={`mt-0.5 block text-3xl font-bold tracking-tight tabular-nums ${
+            className={`mt-0.5 block text-2xl font-bold tracking-tight tabular-nums sm:text-3xl ${
               report.todayLeft < 0 ? 'text-red-600 dark:text-red-400' : ''
             }`}
             value={Math.abs(report.todayLeft)}
@@ -65,7 +65,7 @@ export function PaceCard({
               ? 'Bugün ayın sonu'
               : 'Yarından günde'}
           </p>
-          <p className="mt-0.5 text-3xl font-bold tracking-tight tabular-nums">
+          <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
             {report.tomorrowRate === null
               ? '—'
               : formatMoney(report.tomorrowRate)}

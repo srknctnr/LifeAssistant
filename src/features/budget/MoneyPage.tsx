@@ -9,6 +9,7 @@ import { LoadFailure } from '@/components/LoadFailure'
 import { PageTransition } from '@/components/PageTransition'
 import { Section } from '@/components/Section'
 import { Sheet } from '@/components/Sheet'
+import { Segmented } from '@/components/Segmented'
 import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent } from '@/components/styles'
 import { PageTitle } from '@/components/ui'
@@ -37,7 +38,13 @@ import { MonthlyTrend } from '@/features/budget/MonthlyTrend'
 import { PaceCard } from '@/features/budget/PaceCard'
 import { SplitBar } from '@/features/budget/SplitBar'
 import { TransactionForm } from '@/features/budget/TransactionForm'
+import type { BudgetOwner } from '@/features/budget/useRowAudience'
 import { MonthReportCard } from '@/features/dashboard/MonthReportCard'
+import { moduleMembers, type Owned } from '@/features/family/family-money'
+import { JointBudgetCard } from '@/features/family/JointBudgetCard'
+import { useMoneyView } from '@/features/family/money-view'
+import { jointStatus } from '@/features/family/share-utils'
+import { useFamilyMoney } from '@/features/family/space-data'
 import { shiftMonth } from '@/features/purchases/plan'
 import { formatDate, todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
@@ -61,10 +68,40 @@ type Open =
   | { kind: 'spend'; row?: Transaction }
   | null
 
+// A row without an owner is mine: my own budget has no reason to say so.
+type Line<T> = T & Partial<Owned>
+
 export function MoneyPage() {
-  const incomes = useIncomes()
-  const expenses = useExpenseItems()
-  const transactions = useTransactions()
+  const myIncomes = useIncomes()
+  const myExpenses = useExpenseItems()
+  const myTransactions = useTransactions()
+  const view = useMoneyView()
+  const { group } = view
+  const members = group
+    ? moduleMembers(group.members, group.shares, 'budget', view.userId)
+    : []
+  const family = useFamilyMoney(members)
+
+  // One page, two sources. Everything below reads these three lists and never
+  // asks which budget it is in, so the group's totals follow the same rules.
+  const incomes: Line<Income>[] = group
+    ? family.incomes
+    : (myIncomes.data ?? [])
+  const expenses: Line<ExpenseItem>[] = group
+    ? family.expenses
+    : (myExpenses.data ?? [])
+  const transactions: Line<Transaction>[] = group
+    ? family.transactions
+    : (myTransactions.data ?? [])
+  // Mine counts only if the group sees my rows; a line I add to a budget I
+  // have not opened would not appear on the page I added it from.
+  const owners: BudgetOwner[] | undefined = group
+    ? members.filter((m) => m.canEdit && m.level !== 'summary')
+    : undefined
+  const canAdd = !owners || owners.length > 0
+  const who = (row: Line<unknown>) =>
+    group ? (row.ownerIsSelf ? 'Sen' : row.ownerName) : null
+  const mayEdit = (row: Line<unknown>) => row.canEdit ?? true
   const resume = useEndBudgetLine()
   const [open, setOpen] = useState<Open>(null)
   const [showAll, setShowAll] = useState(false)
@@ -82,49 +119,57 @@ export function MoneyPage() {
   )
   const close = () => setOpen(null)
 
-  const queries = [incomes, expenses, transactions]
-  const failed = queries.find((q) => q.isError)
-  const isLoading = queries.some((q) => q.isPending)
+  const mine = [myIncomes, myExpenses, myTransactions]
+  const failure =
+    view.failed ??
+    (group ? family.error : (mine.find((q) => q.isError)?.error ?? null))
+  const isLoading =
+    view.settling || (group ? family.isPending : mine.some((q) => q.isPending))
+  function retry() {
+    if (view.failed) view.retry()
+    else if (group) family.retry()
+    else mine.forEach((q) => void q.refetch())
+  }
 
-  const income = monthlyIncomeTotal(incomes.data ?? [], anchor)
-  const planned = monthlyExpenseTotal(expenses.data ?? [], anchor)
+  const income = monthlyIncomeTotal(incomes, anchor)
+  const planned = monthlyExpenseTotal(expenses, anchor)
   const aside = monthlyExpenseTotal(
-    (expenses.data ?? []).filter((e) => e.source === 'savings_goal'),
+    expenses.filter((e) => e.source === 'savings_goal'),
     anchor,
   )
-  const spent = monthSpendTotal(transactions.data ?? [], anchor)
+  const spent = monthSpendTotal(transactions, anchor)
   const remaining = income - planned - spent
-  const pending =
-    status === 'current' ? incomeStillToCome(incomes.data ?? []) : null
+  const pending = status === 'current' ? incomeStillToCome(incomes) : null
 
   // the lines that were true in this month, saying what they said then
-  const incomeRows = (incomes.data ?? []).filter((i) => {
+  const incomeRows = incomes.filter((i) => {
     const { income_date } = asOf(i, month)
     return income_date ? income_date.startsWith(month) : existedIn(i, month)
   })
-  const expenseRows = (expenses.data ?? []).filter((e) => {
+  const expenseRows = expenses.filter((e) => {
     const then = asOf(e, month)
     return then.period === 'once'
       ? then.expense_date?.startsWith(month)
       : existedIn(e, month)
   })
   // one tap ends a line, so one tap has to bring it back
-  const endedNow = (row: { ended_on: string | null }) =>
-    status === 'current' && row.ended_on?.slice(0, 7) === month
+  const endedNow = (row: Line<{ ended_on: string | null }>) =>
+    status === 'current' && mayEdit(row) && row.ended_on?.slice(0, 7) === month
   const ended = [
-    ...(incomes.data ?? [])
+    ...incomes
       .filter(endedNow)
       .map((row) => ({ table: 'incomes' as const, row })),
-    ...(expenses.data ?? [])
+    ...expenses
       .filter((row) => endedNow(row) && row.source === 'manual')
       .map((row) => ({ table: 'expense_items' as const, row })),
   ]
-  const spends = (transactions.data ?? []).filter((t) =>
-    t.spent_on.startsWith(month),
-  )
+  const spends = transactions.filter((t) => t.spent_on.startsWith(month))
   // A past month is a record. Editing from there would change today's row
   // while showing last year's number.
   const editable = status !== 'past'
+  const myBudgetOpen =
+    jointStatus(group?.shares.find((s) => s.user_id === view.userId)) ===
+    'joint'
   // A one-off lives in this month and nowhere else, so this is the only
   // place its amount can be put right.
   const isOneOff = (date: string | null) => date?.startsWith(month) ?? false
@@ -160,24 +205,40 @@ export function MoneyPage() {
         Para
       </PageTitle>
 
-      {failed ? (
-        <div className="mt-5">
-          <LoadFailure
-            what="Bütçe"
-            error={failed.error}
-            onRetry={() => queries.forEach((q) => void q.refetch())}
+      {view.groups.length > 0 && (
+        <div className="mt-4">
+          <Segmented
+            options={[
+              { value: 'me', label: 'Benim' },
+              ...view.groups.map((g) => ({
+                value: g.family.id,
+                label: g.family.name,
+              })),
+            ]}
+            value={group?.family.id ?? 'me'}
+            onChange={(next) => view.choose(next === 'me' ? null : next)}
           />
+        </div>
+      )}
+
+      {failure ? (
+        <div className="mt-5">
+          <LoadFailure what="Bütçe" error={failure} onRetry={retry} />
         </div>
       ) : isLoading ? (
         <div className="mt-5">
           <SkeletonRows count={4} />
         </div>
+      ) : group && members.length === 0 ? (
+        <JointBudgetCard group={group} userId={view.userId!} />
       ) : (
         <>
           <section className={`${cardClass} mt-5`}>
             <p className="text-sm text-ink-500">
               {status === 'current'
-                ? 'Ay sonuna kadar elinde kalan'
+                ? group
+                  ? 'Ay sonuna kadar birlikte kalan'
+                  : 'Ay sonuna kadar elinde kalan'
                 : status === 'past'
                   ? 'Ay sonunda kalan'
                   : 'Bu ayın planından kalan'}
@@ -203,25 +264,31 @@ export function MoneyPage() {
             />
             {pending && (
               <p className="mt-4 text-sm text-amber-800 dark:text-amber-300">
-                Bunun {formatMoney(pending.amount)} kadarı henüz hesabında
-                değil, ayın {pending.day}. günü yatacak.
+                {group
+                  ? `Bunun ${formatMoney(pending.amount)} kadarı henüz yatmadı, ilki ayın ${pending.day}. günü gelecek.`
+                  : `Bunun ${formatMoney(pending.amount)} kadarı henüz hesabında değil, ayın ${pending.day}. günü yatacak.`}
               </p>
             )}
             {status === 'past' && income > 0 && (
               <p className="mt-4 text-sm text-ink-500">
                 {remaining >= 0
-                  ? 'Bütçenin içinde kaldın.'
-                  : `Bütçeyi ${formatMoney(-remaining)} aştın.`}
+                  ? group
+                    ? 'Bütçenin içinde kaldınız.'
+                    : 'Bütçenin içinde kaldın.'
+                  : `Bütçeyi ${formatMoney(-remaining)} ${group ? 'aştınız' : 'aştın'}.`}
               </p>
             )}
           </section>
 
-          {status === 'current' && <MonthReportCard />}
+          {group && !myBudgetOpen && (
+            <JointBudgetCard group={group} userId={view.userId!} />
+          )}
+          {status === 'current' && !group && <MonthReportCard />}
           {status === 'current' && (
             <PaceCard
               monthlyIncome={income}
               plannedExpense={planned}
-              transactions={transactions.data ?? []}
+              transactions={transactions}
             />
           )}
 
@@ -230,7 +297,11 @@ export function MoneyPage() {
               title="Gelir"
               total={income}
               empty="Maaşını ve diğer gelirlerini ekle; gerisini ben hesaplarım."
-              onAdd={editable ? () => setOpen({ kind: 'income' }) : undefined}
+              onAdd={
+                editable && canAdd
+                  ? () => setOpen({ kind: 'income' })
+                  : undefined
+              }
             >
               {incomeRows.map((row) => {
                 const then = asOf(row, month)
@@ -238,14 +309,17 @@ export function MoneyPage() {
                   <Row
                     key={row.id}
                     name={row.name}
-                    meta={
+                    meta={[
+                      who(row),
                       then.income_date
                         ? `Tek seferlik, ${formatDate(then.income_date)}`
-                        : `Her ayın ${row.salary_day}. günü`
-                    }
+                        : `Her ayın ${row.salary_day}. günü`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     amount={formatMoney(then.amount, row.currency)}
                     onClick={
-                      editable || isOneOff(row.income_date)
+                      (editable || isOneOff(row.income_date)) && mayEdit(row)
                         ? () => setOpen({ kind: 'income', row })
                         : undefined
                     }
@@ -258,12 +332,17 @@ export function MoneyPage() {
               title="Gider"
               total={planned}
               empty="Kira, aidat, faturalar, abonelikler… Her ay çıkanları ekle."
-              onAdd={editable ? () => setOpen({ kind: 'expense' }) : undefined}
+              onAdd={
+                editable && canAdd
+                  ? () => setOpen({ kind: 'expense' })
+                  : undefined
+              }
             >
               {expenseRows.map((row) => {
                 const then = asOf(row, month)
                 const goal = row.source === 'savings_goal'
                 const meta = [
+                  who(row),
                   goal
                     ? 'Büyük alıma ayrılıyor'
                     : then.period === 'once' && then.expense_date
@@ -283,9 +362,15 @@ export function MoneyPage() {
                     meta={meta}
                     amount={formatMoney(then.amount, row.currency)}
                     dim={!then.is_active}
-                    to={goal ? '/lists?tab=buyuk' : undefined}
+                    to={
+                      goal && (row.ownerIsSelf ?? true)
+                        ? '/lists?tab=buyuk'
+                        : undefined
+                    }
                     onClick={
-                      (editable || isOneOff(row.expense_date)) && !goal
+                      (editable || isOneOff(row.expense_date)) &&
+                      !goal &&
+                      mayEdit(row)
                         ? () => setOpen({ kind: 'expense', row })
                         : undefined
                     }
@@ -342,17 +427,25 @@ export function MoneyPage() {
                 ? 'Bu ay henüz harcama girmedin.'
                 : 'Bu ayda kayıtlı harcama yok.'
             }
-            onAdd={() => setOpen({ kind: 'spend' })}
+            onAdd={canAdd ? () => setOpen({ kind: 'spend' }) : undefined}
           >
             {(showAll ? spends : spends.slice(0, 6)).map((row) => (
               <Row
                 key={row.id}
                 name={row.note || row.category || 'Harcama'}
-                meta={[formatDate(row.spent_on), row.note ? row.category : null]
+                meta={[
+                  who(row),
+                  formatDate(row.spent_on),
+                  row.note ? row.category : null,
+                ]
                   .filter(Boolean)
                   .join(' · ')}
                 amount={formatMoney(row.amount, row.currency)}
-                onClick={() => setOpen({ kind: 'spend', row })}
+                onClick={
+                  mayEdit(row)
+                    ? () => setOpen({ kind: 'spend', row })
+                    : undefined
+                }
               />
             ))}
           </Ledger>
@@ -367,19 +460,30 @@ export function MoneyPage() {
 
           <CategoryBreakdown
             isCurrentMonth={status === 'current'}
-            transactions={transactions.data ?? []}
-            expenses={expenses.data ?? []}
+            transactions={transactions}
+            expenses={expenses}
             month={anchor}
           />
 
           <MonthlyTrend
-            incomes={incomes.data ?? []}
-            expenses={expenses.data ?? []}
-            transactions={transactions.data ?? []}
+            incomes={incomes}
+            expenses={expenses}
+            transactions={transactions}
             currentKey={currentKey}
             value={month}
             onChange={setMonth}
           />
+          {group && myBudgetOpen && (
+            <JointBudgetCard group={group} userId={view.userId!} />
+          )}
+          {!group && view.groups.length === 0 && (
+            <Link
+              to="/family"
+              className="mt-6 flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brand-700 dark:text-brand-300"
+            >
+              Bütçeyi biriyle birlikte yönet
+            </Link>
+          )}
         </>
       )}
 
@@ -389,7 +493,7 @@ export function MoneyPage() {
         title={open?.row ? 'Geliri düzenle' : 'Gelir ekle'}
       >
         {open?.kind === 'income' && (
-          <IncomeForm income={open.row} onDone={close} />
+          <IncomeForm income={open.row} owners={owners} onDone={close} />
         )}
       </Sheet>
       <Sheet
@@ -398,7 +502,7 @@ export function MoneyPage() {
         title={open?.row ? 'Gideri düzenle' : 'Gider ekle'}
       >
         {open?.kind === 'expense' && (
-          <ExpenseForm item={open.row} onDone={close} />
+          <ExpenseForm item={open.row} owners={owners} onDone={close} />
         )}
       </Sheet>
       <Sheet
@@ -410,6 +514,7 @@ export function MoneyPage() {
           <>
             <TransactionForm
               transaction={open.row}
+              owners={owners}
               defaultSpentOn={
                 status === 'current' ? undefined : lastDayOf(anchor)
               }

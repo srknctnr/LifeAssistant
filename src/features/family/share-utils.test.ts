@@ -9,6 +9,7 @@ function share(over: Partial<ModuleShare>): ModuleShare {
     family_id: 'f1',
     user_id: 'u1',
     module: 'budget',
+    can_edit: false,
     level: 'full',
     created_at: '',
     updated_at: '',

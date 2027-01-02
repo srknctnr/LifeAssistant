@@ -169,6 +169,7 @@ export interface Database {
           user_id: string
           module: 'budget' | 'wishlist' | 'movies' | 'calendar'
           level: 'summary' | 'full' | 'ask'
+          can_edit: boolean
           created_at: string
           updated_at: string
         }
@@ -178,6 +179,7 @@ export interface Database {
           user_id: string
           module: 'budget' | 'wishlist' | 'movies' | 'calendar'
           level?: 'summary' | 'full' | 'ask'
+          can_edit?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -187,6 +189,7 @@ export interface Database {
           user_id?: string
           module?: 'budget' | 'wishlist' | 'movies' | 'calendar'
           level?: 'summary' | 'full' | 'ask'
+          can_edit?: boolean
           created_at?: string
           updated_at?: string
         }

@@ -27,28 +27,29 @@ export function useIncomes() {
   return useQuery({ queryKey: incomesKey, queryFn: listIncomes })
 }
 
-export function useCreateIncome() {
+// my income is also a line in the group's budget, like the other two below
+function useIncomeInvalidation() {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: createIncome,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: incomesKey }),
-  })
+  return () => {
+    queryClient.invalidateQueries({ queryKey: incomesKey })
+    queryClient.invalidateQueries({ queryKey: ['member-incomes'] })
+    queryClient.invalidateQueries({ queryKey: ['member-budget-summary'] })
+  }
+}
+
+export function useCreateIncome() {
+  const invalidate = useIncomeInvalidation()
+  return useMutation({ mutationFn: createIncome, onSuccess: invalidate })
 }
 
 export function useUpdateIncome() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: updateIncome,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: incomesKey }),
-  })
+  const invalidate = useIncomeInvalidation()
+  return useMutation({ mutationFn: updateIncome, onSuccess: invalidate })
 }
 
 export function useDeleteIncome() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: deleteIncome,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: incomesKey }),
-  })
+  const invalidate = useIncomeInvalidation()
+  return useMutation({ mutationFn: deleteIncome, onSuccess: invalidate })
 }
 
 export function useExpenseItems() {
@@ -78,13 +79,13 @@ export function useUpdateExpenseItem() {
 }
 
 export function useEndBudgetLine() {
-  const queryClient = useQueryClient()
-  const invalidate = useExpenseItemInvalidation()
+  const invalidateIncomes = useIncomeInvalidation()
+  const invalidateExpenses = useExpenseItemInvalidation()
   return useMutation({
     mutationFn: endBudgetLine,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: incomesKey })
-      invalidate()
+      invalidateIncomes()
+      invalidateExpenses()
     },
   })
 }

@@ -16,9 +16,11 @@ import { PERIOD_LABELS, type ExpensePeriod } from '@/features/budget/money'
 import { needsScope, type ChangeScope } from '@/features/budget/change-scope'
 import { ChangeScopeField } from '@/features/budget/ChangeScopeField'
 import { EndLineActions } from '@/features/budget/EndLineActions'
-import { FamilyVisibilityField } from '@/features/family/FamilyVisibilityField'
-import { useMyShareMode } from '@/features/family/hooks'
-import { resolveFamilyVisibility } from '@/features/family/share-utils'
+import { RowAudienceFields } from '@/features/budget/RowAudienceFields'
+import {
+  useRowAudience,
+  type BudgetOwner,
+} from '@/features/budget/useRowAudience'
 import { todayISO } from '@/lib/dates'
 import { saveErrorMessage } from '@/lib/errors'
 import { parseAmountInput } from '@/lib/money'
@@ -31,10 +33,12 @@ const recurringOptions = (['weekly', 'monthly', 'yearly'] as const).map(
 
 interface ExpenseFormProps {
   item?: ExpenseItem
+  /** set by the group's budget: whose line a new one can be */
+  owners?: BudgetOwner[]
   onDone: () => void
 }
 
-export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
+export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
   const { session } = useAuth()
   const createExpenseItem = useCreateExpenseItem()
   const updateExpenseItem = useUpdateExpenseItem()
@@ -49,10 +53,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
     item?.expense_date ?? todayISO(),
   )
   const [category, setCategory] = useState(item?.category ?? '')
-  const shareMode = useMyShareMode('budget')
-  const [familyVisible, setFamilyVisible] = useState(
-    item?.is_family_visible ?? false,
-  )
+  const audience = useRowAudience(item, owners)
   const [scope, setScope] = useState<ChangeScope>('from-now')
   const [error, setError] = useState<string | null>(null)
 
@@ -87,11 +88,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
       period: (isOnce ? 'once' : period) as ExpensePeriod,
       expense_date: isOnce ? expenseDate : null,
       category: category.trim() || null,
-      is_family_visible: resolveFamilyVisibility(
-        shareMode,
-        familyVisible,
-        item?.is_family_visible,
-      ),
+      ...audience.visibility(),
     }
 
     try {
@@ -107,7 +104,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
         })
       } else {
         await createExpenseItem.mutateAsync({
-          user_id: session.user.id,
+          user_id: audience.ownerId ?? session.user.id,
           ...values,
         })
       }
@@ -161,12 +158,7 @@ export function ExpenseForm({ item, onDone }: ExpenseFormProps) {
       )}
       <CategoryPicker value={category} onChange={setCategory} />
       {asksScope && <ChangeScopeField value={scope} onChange={setScope} />}
-      {shareMode === 'ask' && (
-        <FamilyVisibilityField
-          value={familyVisible}
-          onChange={setFamilyVisible}
-        />
-      )}
+      <RowAudienceFields audience={audience} ownerLabel="Kimin bütçesinden?" />
 
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
