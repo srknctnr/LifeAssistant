@@ -10,12 +10,15 @@ export function EndLineActions({
   table,
   row,
   recurring,
+  detail,
   onDelete,
   onDone,
 }: {
   table: 'incomes' | 'expense_items'
   row: { id: string; name: string; created_at: string }
   recurring: boolean
+  /** what else goes when it is deleted */
+  detail?: string
   onDelete: () => Promise<unknown>
   onDone: () => void
 }) {
@@ -55,7 +58,7 @@ export function EndLineActions({
             title: `${row.name} silinsin mi?`,
             detail: hasPast
               ? 'Geçmiş aylardan da silinir. Yalnız bundan sonrası için “Bitti” seçeneğini kullan.'
-              : undefined,
+              : detail,
             run: onDelete,
           })
           if (gone) onDone()

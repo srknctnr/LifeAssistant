@@ -1,4 +1,5 @@
 import { clockNow } from '@/lib/dates'
+import { MAX_MONTHS } from '@/features/budget/installments'
 import { findDate, findTime } from '@/features/assistant/tr-date'
 import { foldTrIndexed, parseTrAmountToMinor, trWord } from '@/lib/turkish'
 import { fromMinor } from '@/features/expenses/split-math'
@@ -15,11 +16,16 @@ export interface EntryDraft {
   /** major units, the way every row in this app stores money */
   amount: number | null
   category: string | null
+  /** how many months it is paid over, when the sentence says so */
+  installments: number | null
   /** the date is today or earlier, so money attached to it has been spent */
   past: boolean
   actions: EntryAction[]
   /** the exact words each field came from, so the UI can show its work */
-  matched: { field: 'date' | 'time' | 'amount' | 'category'; text: string }[]
+  matched: {
+    field: 'date' | 'time' | 'amount' | 'category' | 'installments'
+    text: string
+  }[]
 }
 
 // Keyword → one of DEFAULT_CATEGORIES. Folded on both sides, longest first so
@@ -148,6 +154,13 @@ const FILLER = [
 
 const CURRENCY = '(?:tl|try|lira|₺)'
 
+// "6 taksit", "6 ay taksitle", "12 ay vadeli", "6 ayda ödeyeceğim". Not
+// "3. taksiti ödedim": that is one payment of a plan that already exists.
+const INSTALLMENTS =
+  /\b(\d{1,3})\s*(?:(?:aylik|ay)\s+)?(?:taksit\w*|vade\w*)|\b(\d{1,3})\s*(?:ayda|ay boyunca)\s+(?:ode\w*|bitecek)|\b(\d{1,3})\s*ay\s+(?:ode\w*)/
+// "ayda 1000 lira, 6 taksit": the amount is one month's
+const PER_MONTH = /\b(?:ayda|aylik|ayligi|her ay)\s*$/
+
 /** says the money has already left, whatever else the clause talks about */
 export function saysPast(text: string): boolean {
   const { text: folded } = foldTrIndexed(text)
@@ -204,6 +217,21 @@ export function parseEntry(
     matched.push({ field: 'time', text: time.text })
   }
 
+  // Before money: a bare "12000 telefon aldım 6 taksit" has two numbers, and
+  // this one is spoken for.
+  let installments: number | null = null
+  const spread = text.match(INSTALLMENTS)
+  if (spread) {
+    const count = Number(spread[1] ?? spread[2] ?? spread[3])
+    if (count >= 2 && count <= MAX_MONTHS) {
+      const from = at[spread.index!]
+      const to = at[spread.index! + spread[0].length] ?? source.length
+      installments = count
+      spans.push({ from, to })
+      matched.push({ field: 'installments', text: source.slice(from, to) })
+    }
+  }
+
   const taken = (from: number, to: number) =>
     spans.some((s) => from < s.to && s.from < to)
 
@@ -226,15 +254,16 @@ export function parseEntry(
     if (taken(from, to)) continue
     const minor = parseTrAmountToMinor(m[1] ?? m[2])
     if (minor === null || minor <= 0) continue
-    amount = fromMinor(minor)
-    spans.push({ from, to })
+    const monthly = installments && text.slice(0, m.index).match(PER_MONTH)
+    amount = fromMinor(monthly ? minor * installments! : minor)
+    spans.push({ from: monthly ? at[monthly.index!] : from, to })
     matched.push({ field: 'amount', text: source.slice(from, to) })
     break
   }
 
   // A bare number counts as money only when the sentence is already about
   // money — otherwise "3 kişiyiz" would become three lira.
-  if (amount === null && saidPast) {
+  if (amount === null && (saidPast || installments)) {
     for (const m of text.matchAll(/\b[\d.,]*\d\b/g)) {
       const from = at[m.index]
       const to = at[m.index + m[0].length] ?? source.length
@@ -275,7 +304,8 @@ export function parseEntry(
     (saidFuture || (!!date && !!time && time.time > clockNow(today)))
   const past = date && date.iso !== todayIso ? date.iso < todayIso : !stillAhead
 
-  if (!date && !time && !amount && !category && !isMovie) return null
+  if (!date && !time && !amount && !category && !isMovie && !installments)
+    return null
 
   const actions = chooseActions({
     isMovie,
@@ -284,16 +314,21 @@ export function parseEntry(
     hasDate: !!date,
     hasTime: !!time,
     category,
+    installments,
   })
   // Understanding a word but having nothing to offer is not understanding.
   if (!actions.length) return null
 
   return {
-    title: buildTitle(source, spans, text, at),
+    // the line stays in the budget for months: "Telefon", not "Telefon aldım"
+    title: installments
+      ? buildTitle(source, spans, text, at).replace(/\s+ald[ıi][mk]$/i, '')
+      : buildTitle(source, spans, text, at),
     dateISO: date?.iso ?? null,
     time: time?.time ?? null,
     amount,
     category,
+    installments,
     past,
     actions,
     matched,
@@ -318,7 +353,12 @@ function chooseActions(input: {
   hasDate: boolean
   hasTime: boolean
   category: string | null
+  installments: number | null
 }): EntryAction[] {
+  // A date beside it is the day of the first payment, not an appointment, and
+  // money paid over months is a plan even when the thing is already bought.
+  if (input.installments) return ['plan-expense']
+
   const { isMovie, amount, past, hasDate, hasTime, category } = input
   const actions: EntryAction[] = []
 

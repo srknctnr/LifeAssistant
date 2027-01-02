@@ -24,11 +24,14 @@ import {
   useIncomes,
   useTransactions,
 } from '@/features/budget/hooks'
+import { installmentIn, installmentsOf } from '@/features/budget/installments'
 import { IncomeForm } from '@/features/budget/IncomeForm'
 import {
   asOf,
   existedIn,
+  expenseAmountIn,
   incomeStillToCome,
+  isExpenseIn,
   monthlyEquivalent,
   monthlyExpenseTotal,
   monthlyIncomeTotal,
@@ -147,12 +150,18 @@ export function MoneyPage() {
     const { income_date } = asOf(i, month)
     return income_date ? income_date.startsWith(month) : existedIn(i, month)
   })
-  const expenseRows = expenses.filter((e) => {
-    const then = asOf(e, month)
-    return then.period === 'once'
-      ? then.expense_date?.startsWith(month)
-      : existedIn(e, month)
-  })
+  const expenseRows = expenses.filter((e) => isExpenseIn(e, month))
+  // what is still owed on them after this month, and until when
+  const owed = expenseRows
+    .map((e) => installmentIn(asOf(e, month), month))
+    .filter((s) => s !== null && s.left > 0)
+    .reduce(
+      (sum, s) => ({
+        left: sum.left + s!.left,
+        last: s!.last > sum.last ? s!.last : sum.last,
+      }),
+      { left: 0, last: '' },
+    )
   // one tap ends a line, so one tap has to bring it back
   const endedNow = (row: Line<{ ended_on: string | null }>) =>
     status === 'current' && mayEdit(row) && row.ended_on?.slice(0, 7) === month
@@ -342,16 +351,24 @@ export function MoneyPage() {
               {expenseRows.map((row) => {
                 const then = asOf(row, month)
                 const goal = row.source === 'savings_goal'
+                const paying = installmentIn(then, month)
                 const meta = [
                   who(row),
                   goal
                     ? 'Büyük alıma ayrılıyor'
-                    : then.period === 'once' && then.expense_date
-                      ? `Tek seferlik, ${formatDate(then.expense_date)}`
-                      : then.period === 'monthly'
-                        ? 'Aylık'
-                        : `${PERIOD_LABELS[then.period]}, ayda ${formatMoney(Math.round(monthlyEquivalent(then.amount, then.period)))}`,
-                  row.category,
+                    : paying
+                      ? `${paying.number}/${paying.count}. taksit`
+                      : then.period === 'once' && then.expense_date
+                        ? `Tek seferlik, ${formatDate(then.expense_date)}`
+                        : then.period === 'monthly'
+                          ? 'Aylık'
+                          : `${PERIOD_LABELS[then.period]}, ayda ${formatMoney(Math.round(monthlyEquivalent(then.amount, then.period)))}`,
+                  // the row is one line wide and what is left matters more
+                  paying
+                    ? paying.left > 0
+                      ? `${formatMoney(paying.left, row.currency)} kalıyor`
+                      : 'son taksit'
+                    : row.category,
                   then.is_active ? null : 'duraklatıldı',
                 ]
                   .filter(Boolean)
@@ -361,7 +378,10 @@ export function MoneyPage() {
                     key={row.id}
                     name={row.name}
                     meta={meta}
-                    amount={formatMoney(then.amount, row.currency)}
+                    amount={formatMoney(
+                      expenseAmountIn(row, month),
+                      row.currency,
+                    )}
                     dim={!then.is_active}
                     to={
                       goal && (row.ownerIsSelf ?? true)
@@ -369,7 +389,9 @@ export function MoneyPage() {
                         : undefined
                     }
                     onClick={
-                      (editable || isOneOff(row.expense_date)) &&
+                      (editable ||
+                        isOneOff(row.expense_date) ||
+                        installmentsOf(row)) &&
                       !goal &&
                       mayEdit(row)
                         ? () => setOpen({ kind: 'expense', row })
@@ -380,6 +402,16 @@ export function MoneyPage() {
               })}
             </Ledger>
           </div>
+          {owed.left > 0 && (
+            <p className="mt-3 px-1 text-sm text-pretty text-ink-500">
+              Taksit ve borçlardan bu aydan sonra{' '}
+              <span className="font-semibold text-ink-800 tabular-nums dark:text-ink-200">
+                {formatMoney(owed.left)}
+              </span>{' '}
+              kalıyor, sonuncusu{' '}
+              {monthName.format(new Date(`${owed.last}T12:00:00`))}.
+            </p>
+          )}
           {!editable && (
             <p className="mt-3 px-1 text-sm text-ink-500">
               Geçmiş ay, o günkü tutarlarla duruyor. Her ay tekrar eden bir

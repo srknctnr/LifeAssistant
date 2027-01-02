@@ -127,6 +127,7 @@ export function combineFamilyMoney(
           amount: summary.planned,
           period: 'once',
           expense_date: day,
+          installments: null,
           category: null,
           source: 'manual',
           is_active: true,

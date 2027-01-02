@@ -65,7 +65,19 @@ export function MonthlyTrend({
 
   if (!hasData) return null
 
-  const series = monthlyFlowSeries({ incomes, expenses, transactions })
+  // The arrows above go further than the strip: a 24-month plan is looked at
+  // to its end, and a month the strip lacks would print this month's figures.
+  const ahead =
+    (Number(value.slice(0, 4)) - Number(currentKey.slice(0, 4))) * 12 +
+    Number(value.slice(5, 7)) -
+    Number(currentKey.slice(5, 7))
+  const series = monthlyFlowSeries({
+    incomes,
+    expenses,
+    transactions,
+    monthsForward: Math.max(7, ahead),
+    monthsBack: Math.max(11, -ahead),
+  })
   const selected =
     series.find((m) => m.key === value) ??
     series.find((m) => m.key === currentKey) ??

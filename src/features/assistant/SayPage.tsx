@@ -16,6 +16,7 @@ import {
 } from '@/features/assistant/parse-sentence'
 import {
   addLabel,
+  isSpread,
   missingIn,
   toCards,
   type SayCard,
@@ -27,6 +28,7 @@ import {
   useCreateExpenseItem,
   useCreateTransaction,
 } from '@/features/budget/hooks'
+import { fillPlan } from '@/features/budget/installments'
 import { useCreateEvent } from '@/features/calendar/hooks'
 import { useMyShareMode } from '@/features/family/hooks'
 import { resolveFamilyVisibility } from '@/features/family/share-utils'
@@ -121,6 +123,7 @@ export function SayPage() {
         time: null,
         amount: null,
         category: null,
+        installments: null,
         timeKind: null,
         products: kind === 'shop' ? [title] : [],
       },
@@ -131,6 +134,18 @@ export function SayPage() {
     const user_id = session!.user.id
     const date = card.date ?? todayISO()
     const title = card.title.trim()
+    if (isSpread(card)) {
+      return createExpense.mutateAsync({
+        user_id,
+        name: title,
+        amount: card.amount!,
+        period: 'once',
+        expense_date: date,
+        installments: fillPlan(card.amount!, card.installments!, []).amounts,
+        category: card.category,
+        is_family_visible: resolveFamilyVisibility(budgetShare, false),
+      })
+    }
     switch (card.kind) {
       case 'event':
       case 'movie-night':
@@ -288,7 +303,7 @@ export function SayPage() {
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-medium text-ink-500">
-                    {KIND_LABEL[card.kind]}
+                    {isSpread(card) ? 'Taksitli ödeme' : KIND_LABEL[card.kind]}
                   </p>
                   <p className="font-semibold text-pretty">
                     {card.title || 'Adsız'}
@@ -408,6 +423,10 @@ function describe(card: SayCard): string {
   if (card.kind === 'event' || card.kind === 'movie-night') {
     return `${date}, ${card.time ?? 'gün boyu'}`
   }
+  if (isSpread(card) && card.amount && card.installments! >= 2) {
+    const { amounts } = fillPlan(card.amount, card.installments!, [])
+    return `${formatMoney(card.amount)}, ${amounts.length} ay, ayda ${formatMoney(amounts[amounts.length - 1])}. İlk ödeme ${date}`
+  }
   return `${card.amount ? formatMoney(card.amount) : 'Tutar yok'}, ${date}`
 }
 
@@ -450,6 +469,17 @@ function CardFields({
               setAmount(e.target.value)
               onChange({ amount: parseAmountInput(e.target.value) })
             }}
+          />
+          <TextField
+            label="Kaç taksit? (tek seferse boş bırak)"
+            inputMode="numeric"
+            value={card.installments ? String(card.installments) : ''}
+            onChange={(e) =>
+              onChange({
+                installments:
+                  Number(e.target.value.replace(/\D/g, '').slice(0, 3)) || null,
+              })
+            }
           />
           <CategoryPicker
             value={card.category ?? ''}

@@ -11,6 +11,7 @@ import { SkeletonRows } from '@/components/SkeletonRows'
 import { cardClass, pillAccent, pillPrimary } from '@/components/styles'
 import { TextField } from '@/components/TextField'
 import { PageTitle } from '@/components/ui'
+import { ExpenseForm } from '@/features/budget/ExpenseForm'
 import { priceFailureText } from '@/features/purchases/api'
 import {
   useAddPrice,
@@ -26,6 +27,7 @@ import { ConvertForm } from '@/features/wishlist/ConvertForm'
 import { GoalManageActions } from '@/features/wishlist/GoalManageActions'
 import { GoalPaceLine } from '@/features/wishlist/GoalPaceLine'
 import {
+  useCompleteGoal,
   useContributions,
   useDeleteWishlistItem,
   useGoals,
@@ -43,7 +45,8 @@ const monthName = new Intl.DateTimeFormat('tr-TR', {
   year: 'numeric',
 })
 
-type Panel = 'price' | 'contribute' | 'convert' | 'manage' | 'edit' | null
+type Panel =
+  'spread' | 'price' | 'contribute' | 'convert' | 'manage' | 'edit' | null
 
 export function ProductPage() {
   const { id } = useParams()
@@ -99,6 +102,8 @@ function Product({
   const addPrice = useAddPrice()
   const replan = useUpdateGoalPlan()
   const remove = useDeleteWishlistItem()
+  const complete = useCompleteGoal()
+  const update = useUpdateWishlistItem()
   const { contributions, savedFor } = useSaved()
   const [panel, setPanel] = useState<Panel>(null)
   const close = () => setPanel(null)
@@ -111,6 +116,9 @@ function Product({
   const price = trend?.current ?? planned
   const saved = goal ? savedFor(goal.id) : 0
   const live = goal?.status === 'active' || goal?.status === 'paused'
+  const toPay = Math.round((price - saved) * 100) / 100
+  // the budget is kept in lira and nothing here converts
+  const canSpread = wish.currency === 'TRY' && toPay > 0
   const arrival = goal
     ? monthFor(planned, saved, goal.monthly_amount, new Date())
     : null
@@ -289,6 +297,14 @@ function Product({
               <button onClick={() => setPanel('manage')} className={pillAccent}>
                 {saved >= planned ? 'Aldım, tamamla' : 'Planı yönet'}
               </button>
+              {canSpread && saved < planned && (
+                <button
+                  onClick={() => setPanel('spread')}
+                  className={pillAccent}
+                >
+                  Taksitle aldım
+                </button>
+              )}
             </div>
           </>
         ) : goal?.status === 'completed' ? (
@@ -301,6 +317,10 @@ function Product({
               Geçmişini gör
             </button>
           </>
+        ) : wish.status === 'completed' ? (
+          <p className="font-display text-xl font-semibold text-pretty">
+            Alındı. Taksitleri Para’da, giderlerin arasında.
+          </p>
         ) : (
           <>
             <p className="font-display text-xl font-semibold text-pretty">
@@ -313,6 +333,14 @@ function Product({
               >
                 Plana al
               </button>
+              {canSpread && (
+                <button
+                  onClick={() => setPanel('spread')}
+                  className={pillAccent}
+                >
+                  Taksitle aldım
+                </button>
+              )}
               <button onClick={() => setPanel('edit')} className={pillAccent}>
                 Düzenle
               </button>
@@ -346,6 +374,27 @@ function Product({
 
       <Sheet open={panel === 'price'} onClose={close} title="Bugünkü fiyat">
         <PriceForm wish={wish} isGoal={Boolean(live)} onDone={close} />
+      </Sheet>
+      <Sheet open={panel === 'spread'} onClose={close} title="Taksitle aldım">
+        {saved > 0 && (
+          <p className="mb-4 text-sm text-pretty text-ink-500">
+            Biriktirdiğin {formatMoney(saved, wish.currency)} düşüldü. Peşin
+            vermediysen toplam tutarı değiştir.
+          </p>
+        )}
+        <ExpenseForm
+          purchase={{ name: wish.name, total: toPay }}
+          // bought: nothing is set aside for it any more
+          afterSave={() =>
+            goal && live
+              ? complete.mutateAsync(goal)
+              : update.mutateAsync({
+                  id: wish.id,
+                  patch: { status: 'completed' },
+                })
+          }
+          onDone={close}
+        />
       </Sheet>
       <Sheet open={panel === 'contribute'} onClose={close} title="Katkı ekle">
         {goal && <ContributionForm goal={goal} onDone={close} />}

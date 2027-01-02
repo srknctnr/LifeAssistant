@@ -1,3 +1,4 @@
+import { installmentIn, installmentsOf } from '@/features/budget/installments'
 import { fromMinor, toMinor } from '@/features/expenses/split-math'
 import { toISODate } from '@/lib/dates'
 import type { Enums } from '@/lib/database.types'
@@ -56,6 +57,8 @@ interface ExpenseLike extends Historic {
   period: ExpensePeriod
   expense_date: string | null
   is_active: boolean
+  /** set when the line is one price paid over several months */
+  installments?: unknown
 }
 
 // A recurring row did not exist before the month it was created in, nor from
@@ -87,6 +90,22 @@ export function asOf<T extends Historic>(item: T, month: string): T {
   return found ? { ...item, ...found } : item
 }
 
+/** is the line part of this month's plan, whatever it costs there */
+export function isExpenseIn(row: ExpenseLike, month: string): boolean {
+  const item = asOf(row, month)
+  if (item.period !== 'once') return existedIn(item, month)
+  if (installmentsOf(item)) return installmentIn(item, month) !== null
+  return item.expense_date?.startsWith(month) ?? false
+}
+
+/** the figure to print beside it: this month's instalment, never the price */
+export function expenseAmountIn(row: ExpenseLike, month: string): number {
+  const item = asOf(row, month)
+  return item.period === 'once' && installmentsOf(item)
+    ? (installmentIn(item, month)?.amount ?? 0)
+    : item.amount
+}
+
 // What this item contributes to the given month: recurring items are
 // normalized to monthly, one-time items count only in their own month,
 // inactive items (e.g. paused savings goals) count as zero
@@ -94,7 +113,7 @@ function monthlyValue(row: ExpenseLike, month: string): number {
   const item = asOf(row, month)
   if (!item.is_active) return 0
   if (item.period === 'once') {
-    return item.expense_date?.startsWith(month) ? item.amount : 0
+    return isExpenseIn(row, month) ? expenseAmountIn(row, month) : 0
   }
   if (!existedIn(item, month)) return 0
   return monthlyEquivalent(item.amount, item.period)

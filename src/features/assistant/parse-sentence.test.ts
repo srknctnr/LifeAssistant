@@ -111,3 +111,50 @@ describe('parseSentence', () => {
     )
   })
 })
+
+describe('paid over several months', () => {
+  const today = new Date('2027-01-02T10:00:00')
+  const read = (text: string) =>
+    parseSentence(text, today).map((d) => [
+      d.kind,
+      d.title,
+      d.amount,
+      d.installments,
+      d.date,
+    ])
+
+  it('reads the total and the number of months', () => {
+    for (const text of [
+      'Telefon aldım 24000 lira 12 taksit',
+      'Telefon aldım, 24.000 TL, 12 ay taksitle',
+      'Telefon aldım 24000 12 taksit',
+    ]) {
+      expect(read(text)).toEqual([['plan-expense', 'Telefon', 24000, 12, null]])
+    }
+    expect(read('Babama borç 30000 lira 10 ayda ödeyeceğim')).toEqual([
+      ['plan-expense', 'Babama borç', 30000, 10, null],
+    ])
+  })
+
+  it('multiplies when the amount is one month’s', () => {
+    expect(read('Kredi ayda 1500 lira 6 taksit')).toEqual([
+      ['plan-expense', 'Kredi', 9000, 6, null],
+    ])
+  })
+
+  it('takes a date as the first payment, not as an appointment', () => {
+    expect(read('15 Ocak koltuk 18000 lira 6 taksit')).toEqual([
+      ['plan-expense', 'Koltuk', 18000, 6, '2027-01-15'],
+    ])
+  })
+
+  it('leaves one payment of an old plan, and other months, alone', () => {
+    expect(read('3. taksiti ödedim 1000 lira')[0].slice(0, 4)).toEqual([
+      'spend',
+      '3 taksiti',
+      1000,
+      null,
+    ])
+    expect(read('Dün market 600 lira')[0][3]).toBeNull()
+  })
+})

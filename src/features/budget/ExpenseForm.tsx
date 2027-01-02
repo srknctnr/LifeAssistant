@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 
 import { Button } from '@/components/Button'
 import { Segmented } from '@/components/Segmented'
-import { Switch } from '@/components/Switch'
 import { TextField } from '@/components/TextField'
 import { useAuth } from '@/features/auth/useAuth'
 import type { ExpenseItem } from '@/features/budget/api'
@@ -12,6 +11,9 @@ import {
   useDeleteExpenseItem,
   useUpdateExpenseItem,
 } from '@/features/budget/hooks'
+import { InstallmentFields } from '@/features/budget/InstallmentFields'
+import { installmentsOf } from '@/features/budget/installments'
+import { useInstallmentPlan } from '@/features/budget/useInstallmentPlan'
 import { PERIOD_LABELS, type ExpensePeriod } from '@/features/budget/money'
 import { needsScope, type ChangeScope } from '@/features/budget/change-scope'
 import { ChangeScopeField } from '@/features/budget/ChangeScopeField'
@@ -26,6 +28,7 @@ import { saveErrorMessage } from '@/lib/errors'
 import { parseAmountInput } from '@/lib/money'
 
 type RecurringPeriod = Exclude<ExpensePeriod, 'once'>
+type Kind = 'repeat' | 'plan' | 'once'
 
 const recurringOptions = (['weekly', 'monthly', 'yearly'] as const).map(
   (value) => ({ value, label: PERIOD_LABELS[value] }),
@@ -35,17 +38,39 @@ interface ExpenseFormProps {
   item?: ExpenseItem
   /** set by the group's budget: whose line a new one can be */
   owners?: BudgetOwner[]
+  /** a purchase being paid in instalments: its name and price are known */
+  purchase?: { name: string; total: number }
+  /** what the purchase still needs once its line is written */
+  afterSave?: () => Promise<unknown>
   onDone: () => void
 }
 
-export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
+export function ExpenseForm({
+  item,
+  owners,
+  purchase,
+  afterSave,
+  onDone,
+}: ExpenseFormProps) {
   const { session } = useAuth()
   const createExpenseItem = useCreateExpenseItem()
   const updateExpenseItem = useUpdateExpenseItem()
   const removeRow = useDeleteExpenseItem()
-  const [name, setName] = useState(item?.name ?? '')
-  const [amount, setAmount] = useState(item ? String(item.amount) : '')
-  const [isOnce, setIsOnce] = useState(item?.period === 'once')
+  const [name, setName] = useState(item?.name ?? purchase?.name ?? '')
+  const [amount, setAmount] = useState(
+    item && !installmentsOf(item) ? String(item.amount).replace('.', ',') : '',
+  )
+  const [kind, setKind] = useState<Kind>(
+    purchase || (item && installmentsOf(item))
+      ? 'plan'
+      : item?.period === 'once'
+        ? 'once'
+        : 'repeat',
+  )
+  const plan = useInstallmentPlan(item, { total: purchase?.total })
+  // The line is written before afterSave. If that second step fails, sending
+  // the form again must finish it and not write the purchase twice.
+  const written = useRef<string | null>(null)
   const [period, setPeriod] = useState<RecurringPeriod>(
     item && item.period !== 'once' ? item.period : 'monthly',
   )
@@ -60,7 +85,7 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
   const isPending = createExpenseItem.isPending || updateExpenseItem.isPending
 
   const asksScope =
-    !isOnce &&
+    kind === 'repeat' &&
     item?.period !== 'once' &&
     needsScope(item, {
       amount: parseAmountInput(amount),
@@ -72,11 +97,16 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
     setError(null)
 
     const parsedAmount = parseAmountInput(amount)
-    if (!parsedAmount) {
+    if (kind === 'plan') {
+      if (plan.problem) {
+        setError(plan.problem)
+        return
+      }
+    } else if (!parsedAmount) {
       setError('Geçerli bir tutar gir (örn. 4500 veya 4500,50).')
       return
     }
-    if (isOnce && !expenseDate) {
+    if (kind === 'once' && !expenseDate) {
       setError('Harcamanın tarihini seç.')
       return
     }
@@ -84,9 +114,14 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
 
     const values = {
       name: name.trim(),
-      amount: parsedAmount,
-      period: (isOnce ? 'once' : period) as ExpensePeriod,
-      expense_date: isOnce ? expenseDate : null,
+      ...(kind === 'plan'
+        ? plan.values()
+        : {
+            amount: parsedAmount!,
+            period: (kind === 'once' ? 'once' : period) as ExpensePeriod,
+            expense_date: kind === 'once' ? expenseDate : null,
+            installments: null,
+          }),
       category: category.trim() || null,
       ...audience.visibility(),
     }
@@ -102,12 +137,19 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
               : {}),
           },
         })
+      } else if (written.current) {
+        await updateExpenseItem.mutateAsync({
+          id: written.current,
+          patch: values,
+        })
       } else {
-        await createExpenseItem.mutateAsync({
+        const row = await createExpenseItem.mutateAsync({
           user_id: audience.ownerId ?? session.user.id,
           ...values,
         })
+        written.current = row.id
       }
+      await afterSave?.()
       onDone()
     } catch (saveError) {
       setError(saveErrorMessage(saveError))
@@ -116,27 +158,46 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
+      {!purchase && (
+        <Segmented<Kind>
+          options={[
+            { value: 'repeat', label: 'Düzenli' },
+            { value: 'plan', label: 'Taksit, borç' },
+            { value: 'once', label: 'Tek sefer' },
+          ]}
+          value={kind}
+          onChange={(next) => {
+            if (next === 'plan' && !item && !plan.total) plan.setTotal(amount)
+            setKind(next)
+          }}
+        />
+      )}
       <TextField
         label="Ad"
         required
-        placeholder={isOnce ? 'Ayakkabı' : 'Kira'}
+        placeholder={
+          kind === 'plan'
+            ? 'Telefon, kredi, borç'
+            : kind === 'once'
+              ? 'Ayakkabı'
+              : 'Kira'
+        }
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <TextField
-        label="Tutar (₺)"
-        required
-        inputMode="decimal"
-        placeholder="0,00"
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <Switch
-        checked={isOnce}
-        onChange={setIsOnce}
-        label="Tek seferlik harcama"
-      />
-      {isOnce ? (
+      {kind === 'plan' ? (
+        <InstallmentFields plan={plan} />
+      ) : (
+        <TextField
+          label="Tutar (₺)"
+          required
+          inputMode="decimal"
+          placeholder="0,00"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      )}
+      {kind === 'once' && (
         <TextField
           label="Tarih"
           type="date"
@@ -144,7 +205,8 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
           value={expenseDate}
           onChange={(e) => setExpenseDate(e.target.value)}
         />
-      ) : (
+      )}
+      {kind === 'repeat' && (
         <div className="space-y-1.5">
           <span className="block text-sm font-medium text-ink-700 dark:text-ink-300">
             Periyot
@@ -173,6 +235,11 @@ export function ExpenseForm({ item, owners, onDone }: ExpenseFormProps) {
           table="expense_items"
           row={item}
           recurring={item.period !== 'once'}
+          detail={
+            installmentsOf(item)
+              ? 'Bütün taksitleriyle birlikte, geçmiş aylardan da silinir.'
+              : undefined
+          }
           onDelete={() => removeRow.mutateAsync(item.id)}
           onDone={onDone}
         />

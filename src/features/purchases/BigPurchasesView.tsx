@@ -115,12 +115,13 @@ export function BigPurchasesView() {
   const openGoals = (goals.data ?? []).filter(
     (g) => g.status === 'active' || g.status === 'paused',
   )
-  const bought = (goals.data ?? [])
-    .filter((g) => g.status === 'completed')
-    .flatMap((g) => {
-      const wish = wishes.data?.find((w) => w.id === g.wishlist_item_id)
-      return wish ? [{ wish, goal: g }] : []
-    })
+  // bought straight away on instalments leaves no goal behind
+  const bought = (wishes.data ?? []).flatMap((wish) => {
+    const goal = goals.data?.find(
+      (g) => g.wishlist_item_id === wish.id && g.status === 'completed',
+    )
+    return goal || wish.status === 'completed' ? [{ wish, goal }] : []
+  })
   const purchases: Purchase[] = (wishes.data ?? [])
     .filter((w) => w.status === 'active' || w.status === 'converted')
     .flatMap((wish): Purchase[] => {
@@ -328,14 +329,17 @@ export function BigPurchasesView() {
           </summary>
           <ul className="divide-y divide-ink-100 rounded-3xl bg-white px-5 dark:divide-ink-800 dark:bg-ink-900">
             {bought.map(({ wish, goal }) => (
-              <li key={goal.id}>
+              <li key={wish.id}>
                 <Link
                   to={`/lists/urun/${wish.id}`}
                   className="flex min-h-14 items-center justify-between gap-3"
                 >
                   <span className="truncate font-medium">{wish.name}</span>
                   <span className="text-ink-500 tabular-nums">
-                    {formatMoney(goal.target_amount, goal.currency)}
+                    {formatMoney(
+                      goal?.target_amount ?? wish.estimated_amount,
+                      wish.currency,
+                    )}
                   </span>
                 </Link>
               </li>

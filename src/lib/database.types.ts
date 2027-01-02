@@ -592,6 +592,7 @@ export interface Database {
           period: Database['public']['Enums']['expense_period']
           category: string | null
           expense_date: string | null
+          installments: Json | null
           source: Database['public']['Enums']['expense_source']
           is_active: boolean
           is_family_visible: boolean
@@ -610,6 +611,7 @@ export interface Database {
           period?: Database['public']['Enums']['expense_period']
           category?: string | null
           expense_date?: string | null
+          installments?: Json | null
           source?: Database['public']['Enums']['expense_source']
           is_active?: boolean
           is_family_visible?: boolean
@@ -628,6 +630,7 @@ export interface Database {
           period?: Database['public']['Enums']['expense_period']
           category?: string | null
           expense_date?: string | null
+          installments?: Json | null
           source?: Database['public']['Enums']['expense_source']
           is_active?: boolean
           is_family_visible?: boolean

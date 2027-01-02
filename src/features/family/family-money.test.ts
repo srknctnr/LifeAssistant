@@ -50,6 +50,7 @@ const expense = (id: string, amount: number, over = {}): ExpenseItem => ({
   amount,
   period: 'monthly',
   expense_date: null,
+  installments: null,
   category: null,
   source: 'manual',
   is_active: true,

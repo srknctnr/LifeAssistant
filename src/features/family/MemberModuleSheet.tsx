@@ -7,6 +7,8 @@ import { SkeletonRows } from '@/components/SkeletonRows'
 import { StarRating } from '@/components/StarRating'
 import {
   existedIn,
+  expenseAmountIn,
+  isExpenseIn,
   monthlyEquivalent,
   paceReport,
 } from '@/features/budget/money'
@@ -140,7 +142,7 @@ function BudgetViewer({ ownerId, full }: { ownerId: string; full: boolean }) {
           </ViewerGroup>
           <ViewerGroup title="Planlı giderler" pending={expenses.isPending}>
             {(expenses.data ?? [])
-              .filter((e) => e.is_active && existedIn(e, month))
+              .filter((e) => e.is_active && isExpenseIn(e, month))
               .map((item) => (
                 <ViewerRow
                   key={item.id}
@@ -148,7 +150,7 @@ function BudgetViewer({ ownerId, full }: { ownerId: string; full: boolean }) {
                   sub={item.category ?? undefined}
                   amount={
                     item.period === 'once'
-                      ? formatMoney(item.amount, item.currency)
+                      ? formatMoney(expenseAmountIn(item, month), item.currency)
                       : `${formatMoney(monthlyEquivalent(item.amount, item.period), item.currency)}/ay`
                   }
                 />

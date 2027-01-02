@@ -15,6 +15,7 @@ export interface SentenceDraft {
   time: string | null
   amount: number | null
   category: string | null
+  installments: number | null
   timeKind: 'family' | 'me' | null
 }
 
@@ -202,6 +203,7 @@ export function parseSentence(
         time: entry.time,
         amount: entry.amount,
         category: entry.category,
+        installments: entry.installments,
         timeKind: kind === 'event' || kind === 'movie-night' ? timeKind : null,
       })
     }
@@ -219,6 +221,7 @@ export function parseSentence(
       time: null,
       amount: null,
       category: null,
+      installments: null,
       timeKind: null,
     })
   }

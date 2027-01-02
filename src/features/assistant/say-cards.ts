@@ -1,3 +1,4 @@
+import { MAX_MONTHS } from '@/features/budget/installments'
 import type { SentenceDraft } from '@/features/assistant/parse-sentence'
 
 export interface SayCard extends SentenceDraft {
@@ -20,12 +21,21 @@ export function toCards(drafts: SentenceDraft[]): SayCard[] {
       time: null,
       amount: null,
       category: null,
+      installments: null,
       timeKind: null,
       key: 'shop',
       products,
     })
   }
   return cards
+}
+
+/** money that leaves over several months instead of once */
+export function isSpread(card: SayCard): boolean {
+  return (
+    (card.kind === 'spend' || card.kind === 'plan-expense') &&
+    card.installments !== null
+  )
 }
 
 /** the one thing that keeps a card from being saved, in words, or null */
@@ -36,7 +46,14 @@ export function missingIn(card: SayCard): string | null {
   if ((card.kind === 'spend' || card.kind === 'plan-expense') && !card.amount) {
     return 'Tutarı yaz.'
   }
-  if (card.kind !== 'spend' && !card.title.trim()) return 'Bir ad yaz.'
+  if (
+    isSpread(card) &&
+    (card.installments! < 2 || card.installments! > MAX_MONTHS)
+  ) {
+    return `Taksit sayısı 2 ile ${MAX_MONTHS} arası olmalı.`
+  }
+  if ((card.kind !== 'spend' || isSpread(card)) && !card.title.trim())
+    return 'Bir ad yaz.'
   return null
 }
 
