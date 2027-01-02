@@ -248,6 +248,7 @@ export function useFamilyWishlist(members: ModuleMember[]) {
     )
     const savedByGoal = new Map<string, number>()
     for (const c of contributionQueries[i].data ?? []) {
+      if (!c.savings_goal_id) continue
       savedByGoal.set(
         c.savings_goal_id,
         (savedByGoal.get(c.savings_goal_id) ?? 0) + c.amount,

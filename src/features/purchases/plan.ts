@@ -43,6 +43,67 @@ export function monthlyFor(
   return Math.ceil(fromMinor(left) / Math.max(1, monthsTo(key, today)))
 }
 
+/**
+ * What was put into a plan this month.
+ *
+ * Money saved before the plan was made is not a payment of it: the plan was
+ * worked out from what was still missing then, and counts this month as one
+ * it can still be paid in.
+ */
+export function paidInMonth(
+  contributions: {
+    savings_goal_id: string | null
+    amount: number
+    contributed_on: string
+    created_at: string
+  }[],
+  goal: { id: string; created_at: string },
+  today: Date,
+): number {
+  const month = monthKeyOf(today)
+  const since = Date.parse(goal.created_at)
+  return fromMinor(
+    contributions.reduce(
+      (sum, c) =>
+        c.savings_goal_id === goal.id &&
+        c.contributed_on.startsWith(month) &&
+        Date.parse(c.created_at) >= since
+          ? sum + toMinor(c.amount)
+          : sum,
+      0,
+    ),
+  )
+}
+
+/**
+ * The monthly amount a running plan needs to be done in `key`.
+ *
+ * monthlyFor() spreads what is missing over the months left, this one
+ * included. Half-way through a month that is wrong twice: a share already
+ * paid would be asked for again, and would lower every month after it. So a
+ * paid month is off the list, and a part payment is put back.
+ */
+export function monthlyAfter(input: {
+  price: number
+  saved: number
+  paidThisMonth: number
+  monthly: number
+  key: string
+  today: Date
+}): number {
+  const { price, saved, paidThisMonth, monthly, key, today } = input
+  if (toMinor(saved) >= toMinor(price)) return 0
+  const paid = toMinor(paidThisMonth) >= toMinor(monthly)
+  return paid && monthsTo(key, today) > 1
+    ? monthlyFor(price, saved, shiftMonth(key, -1), today)
+    : monthlyFor(
+        price,
+        fromMinor(toMinor(saved) - toMinor(paidThisMonth)),
+        key,
+        today,
+      )
+}
+
 /** the month a fixed monthly amount gets you there */
 export function monthFor(
   price: number,

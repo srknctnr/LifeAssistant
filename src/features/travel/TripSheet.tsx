@@ -84,7 +84,7 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
     (g) => g.wishlist_item_id === myWish?.id,
   )
   const saved = (contributions.data ?? [])
-    .filter((c) => c.savings_goal_id === myGoal?.id)
+    .filter((c) => c.wishlist_item_id === myWish?.id)
     .reduce((sum, c) => sum + c.amount, 0)
   const progress = myGoal ? Math.min(1, saved / myGoal.target_amount) : 0
 
@@ -353,7 +353,11 @@ export function TripSheet({ trip, open, onClose }: TripSheetProps) {
         title="Tasarruf hedefine çevir"
       >
         {convertItem && (
-          <ConvertForm item={convertItem} onDone={() => setConvertItem(null)} />
+          <ConvertForm
+            item={convertItem}
+            saved={saved}
+            onDone={() => setConvertItem(null)}
+          />
         )}
       </Sheet>
 

@@ -4,6 +4,7 @@ import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
 import { priceFailureText, type ProductPreview } from '@/features/purchases/api'
 import { useAddPrice, usePreviewProduct } from '@/features/purchases/hooks'
+import type { WishlistItem } from '@/features/wishlist/api'
 import { WishForm } from '@/features/wishlist/WishForm'
 
 /**
@@ -11,7 +12,11 @@ import { WishForm } from '@/features/wishlist/WishForm'
  * page is read once to fill the form; whatever could not be read is simply
  * left for the user to type, and the product can be added with no link at all.
  */
-export function AddByLink({ onDone }: { onDone: () => void }) {
+export function AddByLink({
+  onDone,
+}: {
+  onDone: (added?: WishlistItem) => void
+}) {
   const preview = usePreviewProduct()
   const addPrice = useAddPrice()
   const [url, setUrl] = useState('')
@@ -49,7 +54,7 @@ export function AddByLink({ onDone }: { onDone: () => void }) {
                 currency: saved.currency,
               })
             }
-            onDone()
+            onDone(saved)
           }}
         />
       </>

@@ -1,4 +1,5 @@
 import type { Tables } from '@/lib/database.types'
+import type { WishOrder } from '@/features/purchases/order'
 import { currentUserId, supabase } from '@/lib/supabase'
 
 export type PricePoint = Tables<'price_points'>
@@ -65,3 +66,26 @@ export const previewProduct = (url: string) =>
   call<ProductPreview>({ action: 'preview', url })
 export const checkPrice = (itemId: string) =>
   call<ProductPreview>({ action: 'check', itemId })
+
+export async function listWishOrders(): Promise<WishOrder[]> {
+  const { data, error } = await supabase
+    .from('wish_orders')
+    .select('user_id, family_id, item_ids')
+  if (error) throw error
+  return data
+}
+
+export async function saveWishOrder(params: {
+  familyId: string | null
+  ids: string[]
+}): Promise<void> {
+  const { error } = await supabase
+    .from('wish_orders')
+    .upsert(
+      params.familyId
+        ? { family_id: params.familyId, item_ids: params.ids }
+        : { user_id: await currentUserId(), item_ids: params.ids },
+      { onConflict: params.familyId ? 'family_id' : 'user_id' },
+    )
+  if (error) throw error
+}

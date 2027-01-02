@@ -139,8 +139,23 @@ export async function completeGoal(goal: GoalWithWish): Promise<void> {
   if (wishError) throw wishError
 }
 
-// Undo a conversion: removes the goal (contributions cascade), ends its budget
-// line and puts the wish back on the active list. A line born this month goes
+/**
+ * Everything is saved: the budget line stays in this month, which it was part
+ * of, and asks for nothing from the next one on.
+ */
+export async function endGoalLine(goal: GoalWithWish): Promise<void> {
+  if (!goal.expense_item_id) return
+  const now = new Date()
+  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  const { error } = await supabase
+    .from('expense_items')
+    .update({ ended_on: toISODate(next) })
+    .eq('id', goal.expense_item_id)
+  if (error) throw error
+}
+
+// Undo a conversion: removes the goal (what was saved stays with the
+// product), ends its budget line and puts the wish back on the active list. A line born this month goes
 // away whole; an older one stays in the months it was really set aside in, so
 // giving up on a goal does not rewrite last month's budget.
 export async function deleteGoal(goal: GoalWithWish): Promise<void> {
@@ -203,7 +218,7 @@ export interface UpdateGoalPlanParams {
  * Until this existed the only way to change a goal's numbers was deleteGoal,
  * and savings_contributions cascades from savings_goals — so correcting a
  * price or catching up after a missed month silently wiped the whole katkı
- * ledger. Re-planning must never touch savings_contributions, and this
+ * ledger. (Savings belong to the product since 2027.) Re-planning must never touch savings_contributions, and this
  * function does not.
  *
  * Three writes, deliberately not an RPC: every one is an absolute set on a row
@@ -234,7 +249,8 @@ export async function updateGoalPlan({
   if (goal.expense_item_id) {
     const { error: expenseError } = await supabase
       .from('expense_items')
-      .update({ amount: monthlyAmount })
+      // a line that ended because everything was saved is needed again
+      .update({ amount: monthlyAmount, ended_on: null })
       .eq('id', goal.expense_item_id)
     if (expenseError) throw expenseError
   }

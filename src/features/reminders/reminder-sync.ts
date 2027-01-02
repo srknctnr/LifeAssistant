@@ -1,3 +1,4 @@
+import { paidInMonth } from '@/features/purchases/plan'
 import type { Reminder, ReminderSyncPlan } from '@/features/reminders/api'
 import type { GoalWithWish, SavingsContribution } from '@/features/wishlist/api'
 import { toMinor } from '@/features/expenses/split-math'
@@ -42,6 +43,8 @@ export function planContributionReminders({
 
   const savedByGoal = new Map<string, number>()
   for (const c of contributions) {
+    // money for a product with no plan yet
+    if (!c.savings_goal_id) continue
     savedByGoal.set(
       c.savings_goal_id,
       (savedByGoal.get(c.savings_goal_id) ?? 0) + c.amount,
@@ -56,13 +59,7 @@ export function planContributionReminders({
     // The month is closed by the AMOUNT the plan asks for, not by the gesture
     // of contributing: 1₺ used to satisfy a 9.000₺ month, which let a goal
     // fall a month behind while the reminder said everything was handled.
-    const contributedThisMonth = contributions.reduce(
-      (sum, c) =>
-        c.savings_goal_id === goal.id && c.contributed_on.startsWith(month)
-          ? sum + c.amount
-          : sum,
-      0,
-    )
+    const contributedThisMonth = paidInMonth(contributions, goal, today)
     const monthSatisfied =
       toMinor(contributedThisMonth) >= toMinor(goal.monthly_amount)
     const remindersThisMonth = reminders.filter(

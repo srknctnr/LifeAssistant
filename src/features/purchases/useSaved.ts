@@ -1,11 +1,14 @@
 import { useContributions } from '@/features/wishlist/hooks'
 
-/** how much has been put aside per goal */
+/** how much has been put aside per product, planned or not */
 export function useSaved() {
   const contributions = useContributions()
   const saved = new Map<string, number>()
   for (const c of contributions.data ?? []) {
-    saved.set(c.savings_goal_id, (saved.get(c.savings_goal_id) ?? 0) + c.amount)
+    saved.set(
+      c.wishlist_item_id,
+      (saved.get(c.wishlist_item_id) ?? 0) + c.amount,
+    )
   }
-  return { contributions, savedFor: (goalId: string) => saved.get(goalId) ?? 0 }
+  return { contributions, savedFor: (wishId: string) => saved.get(wishId) ?? 0 }
 }

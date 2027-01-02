@@ -14,7 +14,7 @@ import type { Reminder } from '@/features/reminders/api'
 import { ReminderForm } from '@/features/reminders/ReminderForm'
 import { useReminders, useSetReminderStatus } from '@/features/reminders/hooks'
 import type { GoalWithWish } from '@/features/wishlist/api'
-import { ContributionForm } from '@/features/wishlist/ContributionForm'
+import { SavingForm } from '@/features/purchases/SavingForm'
 import { useGoals } from '@/features/wishlist/hooks'
 import { formatDate, toISODate, todayISO } from '@/lib/dates'
 
@@ -124,10 +124,15 @@ export function RemindersSection() {
       <Sheet
         open={contributeFor !== null}
         onClose={() => setContributeFor(null)}
-        title="Katkı ekle"
+        title="Birikim ekle"
       >
         {contributeFor && (
-          <ContributionForm
+          <SavingForm
+            item={{
+              id: contributeFor.goal.wishlist_item_id,
+              price: contributeFor.goal.target_amount,
+              currency: contributeFor.goal.currency,
+            }}
             goal={contributeFor.goal}
             onDone={() => {
               // Deliberately NOT marking the reminder done here. The month is

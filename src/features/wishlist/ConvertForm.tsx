@@ -12,20 +12,23 @@ import { formatMoney, parseAmountInput } from '@/lib/money'
 
 interface ConvertFormProps {
   item: WishlistItem
+  /** already put aside; only the rest is spread over the months */
+  saved: number
   onDone: () => void
 }
 
-function suggestFor(item: WishlistItem, dateStr: string): string {
+function suggestFor(left: number, dateStr: string): string {
   if (!dateStr) return ''
   const months = monthsUntil(new Date(dateStr))
-  return String(suggestedMonthlyAmount(item.estimated_amount, months))
+  return String(suggestedMonthlyAmount(left, months))
 }
 
-export function ConvertForm({ item, onDone }: ConvertFormProps) {
+export function ConvertForm({ item, saved, onDone }: ConvertFormProps) {
+  const left = Math.max(0, item.estimated_amount - saved)
   const convert = useConvertWishlistItem()
   const [targetDate, setTargetDate] = useState(item.target_date ?? '')
   const [monthly, setMonthly] = useState(() =>
-    suggestFor(item, item.target_date ?? ''),
+    suggestFor(left, item.target_date ?? ''),
   )
   const [error, setError] = useState<string | null>(null)
 
@@ -63,6 +66,8 @@ export function ConvertForm({ item, onDone }: ConvertFormProps) {
         <p className="font-medium">{item.name}</p>
         <p className="mt-0.5 text-sm text-ink-500 dark:text-ink-400">
           Hedef tutar: {formatMoney(item.estimated_amount, item.currency)}
+          {saved > 0 &&
+            `, ${formatMoney(saved, item.currency)} birikti, kalan ${formatMoney(left, item.currency)}`}
         </p>
       </div>
 
@@ -74,7 +79,7 @@ export function ConvertForm({ item, onDone }: ConvertFormProps) {
         value={targetDate}
         onChange={(e) => {
           setTargetDate(e.target.value)
-          setMonthly(suggestFor(item, e.target.value))
+          setMonthly(suggestFor(left, e.target.value))
         }}
       />
 

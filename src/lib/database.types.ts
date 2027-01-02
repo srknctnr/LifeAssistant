@@ -796,7 +796,8 @@ export interface Database {
         Row: {
           id: string
           user_id: string
-          savings_goal_id: string
+          savings_goal_id: string | null
+          wishlist_item_id: string
           amount: number
           contributed_on: string
           note: string | null
@@ -805,7 +806,9 @@ export interface Database {
         Insert: {
           id?: string
           user_id: string
-          savings_goal_id: string
+          savings_goal_id?: string | null
+          /** filled in from the goal when only that is given */
+          wishlist_item_id?: string
           amount: number
           contributed_on?: string
           note?: string | null
@@ -814,7 +817,8 @@ export interface Database {
         Update: {
           id?: string
           user_id?: string
-          savings_goal_id?: string
+          savings_goal_id?: string | null
+          wishlist_item_id?: string
           amount?: number
           contributed_on?: string
           note?: string | null
@@ -829,6 +833,33 @@ export interface Database {
             referencedColumns: ['id']
           },
         ]
+      }
+      wish_orders: {
+        Row: {
+          id: string
+          user_id: string | null
+          family_id: string | null
+          item_ids: string[]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          family_id?: string | null
+          item_ids?: string[]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          family_id?: string | null
+          item_ids?: string[]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       life_categories: {
         Row: {

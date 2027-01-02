@@ -1,5 +1,5 @@
-import { Link2, Minus, Plane, Plus } from 'lucide-react'
-import { motion } from 'motion/react'
+import { Link2, Plane } from 'lucide-react'
+import { motion, Reorder } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -21,19 +21,27 @@ import {
   useTheirGoals,
   useTheirWishes,
 } from '@/features/family/scope'
+import { useHousehold } from '@/features/family/household'
 import { SharingNote } from '@/features/family/SharingNote'
 import { TheirsProblem } from '@/features/family/TheirsProblem'
 import { AddByLink } from '@/features/purchases/AddByLink'
+import { useWishOrder } from '@/features/purchases/hooks'
+import { byOrder, moved } from '@/features/purchases/order'
+import { PlacePicker } from '@/features/purchases/PlacePicker'
 import {
   monthKeyOf,
+  monthlyAfter,
   monthlyFor,
   monthsTo,
   purchaseBalance,
   shiftMonth,
   targetDateOf,
 } from '@/features/purchases/plan'
+import { PurchaseRow, type Purchase } from '@/features/purchases/PurchaseRow'
+import { SavingForm } from '@/features/purchases/SavingForm'
+import { paidNow } from '@/features/purchases/useReplan'
 import { useSaved } from '@/features/purchases/useSaved'
-import type { GoalWithWish, WishlistItem } from '@/features/wishlist/api'
+import type { WishlistItem } from '@/features/wishlist/api'
 import {
   useConvertWishlistItem,
   useGoals,
@@ -43,30 +51,7 @@ import {
 import { saveErrorMessage } from '@/lib/errors'
 import { formatMoney } from '@/lib/money'
 
-const monthName = new Intl.DateTimeFormat('tr-TR', { month: 'long' })
-const monthYear = new Intl.DateTimeFormat('tr-TR', {
-  month: 'short',
-  year: 'numeric',
-})
 const DEFAULT_MONTHS = 6
-
-function labelOf(key: string): string {
-  const date = new Date(`${key}-15T12:00:00`)
-  return key.slice(0, 4) === String(new Date().getFullYear())
-    ? monthName.format(date)
-    : monthYear.format(date)
-}
-
-interface Purchase {
-  wish: WishlistItem
-  goal: GoalWithWish | null
-  price: number
-  saved: number
-  month: string
-  monthly: number
-  /** counted in this month's "ayırman gereken" */
-  counts: boolean
-}
 
 export function BigPurchasesView() {
   const wishes = useWishlistItems()
@@ -76,6 +61,8 @@ export function BigPurchasesView() {
   const theirGoals = useTheirGoals()
   const theirContributions = useTheirContributions()
   const { contributions, savedFor } = useSaved()
+  const { familyId } = useHousehold()
+  const { orders, order, error: orderError, arrange } = useWishOrder(familyId)
   const convert = useConvertWishlistItem()
   const replan = useUpdateGoalPlan()
 
@@ -83,10 +70,15 @@ export function BigPurchasesView() {
   // point is to see what moving something does to everything else.
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [addOpen, setAddOpen] = useState(false)
+  const [added, setAdded] = useState<WishlistItem | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [savingFor, setSavingFor] = useState<string | null>(null)
+  // the order under the finger, until it is let go
+  const [dragged, setDragged] = useState<string[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const queries = [wishes, goals, contributions]
+  const queries = [wishes, goals, contributions, orders]
   const theirQueries = [theirWishes, theirGoals, theirContributions]
   const failure = queries.find((q) => q.isError)?.error ?? money.error
   if (failure) {
@@ -132,7 +124,7 @@ export function BigPurchasesView() {
       const goal = openGoals.find((g) => g.wishlist_item_id === wish.id) ?? null
       if (wish.status === 'converted' && !goal) return []
       const price = goal?.target_amount ?? wish.estimated_amount
-      const saved = goal ? savedFor(goal.id) : 0
+      const saved = savedFor(wish.id)
       const own = wish.target_date?.slice(0, 7)
       const draft = drafts[wish.id]
       const month =
@@ -150,46 +142,67 @@ export function BigPurchasesView() {
           monthly:
             goal && !draft
               ? goal.monthly_amount
-              : monthlyFor(price, saved, month, now),
+              : goal
+                ? monthlyAfter({
+                    price,
+                    saved,
+                    paidThisMonth: paidNow(contributions.data ?? [], goal),
+                    monthly: goal.monthly_amount,
+                    key: month,
+                    today: now,
+                  })
+                : monthlyFor(price, saved, month, now),
           counts: goal?.status === 'active' || draft !== undefined,
         },
       ]
     })
 
-  // Somebody else's plan, read only. Without its goals it would say "not
-  // started" about something they are paying into.
+  // Somebody else's product: sorted with ours, edited by its owner. Without
+  // its goal it would say "not planned" about something they are paying into.
   const theirError = theirQueries.find((q) => q.error)?.error
-  const theirs = theirError
+  const theirs: Purchase[] = theirError
     ? []
     : theirWishes.rows
         .filter((w) => w.status === 'active' || w.status === 'converted')
-        .map((wish) => {
-          const goal = theirGoals.rows.find(
+        .flatMap((wish): Purchase[] => {
+          const found = theirGoals.rows.find(
             (g) =>
               g.wishlist_item_id === wish.id &&
               (g.status === 'active' || g.status === 'paused'),
           )
-          return {
-            wish,
-            goal,
-            price: goal?.target_amount ?? wish.estimated_amount,
-            saved: theirContributions.rows
-              .filter((c) => c.savings_goal_id === goal?.id)
-              .reduce((sum, c) => sum + c.amount, 0),
-          }
+          if (wish.status === 'converted' && !found) return []
+          return [
+            {
+              wish,
+              goal: found ?? null,
+              price: found?.target_amount ?? wish.estimated_amount,
+              saved: theirContributions.rows
+                .filter((c) => c.wishlist_item_id === wish.id)
+                .reduce((sum, c) => sum + c.amount, 0),
+              month: wish.target_date?.slice(0, 7) ?? null,
+              monthly: found?.monthly_amount ?? 0,
+              counts: found?.status === 'active',
+              who: wish.who,
+            },
+          ]
         })
-        .filter((t) => t.wish.status === 'active' || t.goal)
+  const list = byOrder(
+    [...purchases, ...theirs],
+    dragged ?? order,
+    (p) => p.wish.id,
+  )
+  const ids = list.map((p) => p.wish.id)
+  const toGo = list
+    .filter((p) => p.wish.currency === 'TRY')
+    .reduce((sum, p) => sum + Math.max(0, p.price - p.saved), 0)
   const theirAside = theirs.filter(
-    (t) =>
-      t.goal?.status === 'active' &&
-      t.goal.currency === 'TRY' &&
-      t.saved < t.price,
+    (p) => p.counts && p.wish.currency === 'TRY' && p.saved < p.price,
   )
   // Setting their saving against an income we were not shown would call a
   // sound plan impossible.
   const unknownIncome =
     money.group &&
-    [...new Set([money.userId, ...theirAside.map((t) => t.wish.user_id)])].some(
+    [...new Set([money.userId, ...theirAside.map((p) => p.wish.user_id)])].some(
       (id) => money.members.find((m) => m.userId === id)?.level !== 'full',
     )
 
@@ -197,11 +210,9 @@ export function BigPurchasesView() {
   const balance = purchaseBalance({
     income: monthlyIncomeTotal(money.incomes, now),
     regular: monthlyExpenseTotal(recurring, now),
-    aside:
-      purchases
-        .filter((p) => p.counts && p.wish.currency === 'TRY')
-        .reduce((sum, p) => sum + (p.saved >= p.price ? 0 : p.monthly), 0) +
-      theirAside.reduce((sum, t) => sum + t.goal!.monthly_amount, 0),
+    aside: list
+      .filter((p) => p.counts && p.wish.currency === 'TRY')
+      .reduce((sum, p) => sum + (p.saved >= p.price ? 0 : p.monthly), 0),
     pastSpends: [1, 2, 3].map((back) =>
       monthSpendTotal(
         money.transactions,
@@ -216,7 +227,7 @@ export function BigPurchasesView() {
     setError(null)
     try {
       for (const p of changed) {
-        const targetDate = targetDateOf(p.month)
+        const targetDate = targetDateOf(p.month!)
         if (p.goal) {
           await replan.mutateAsync({
             goal: p.goal,
@@ -241,9 +252,19 @@ export function BigPurchasesView() {
     }
   }
 
-  const biggest = [...purchases]
-    .filter((p) => p.counts)
-    .sort((a, b) => b.monthly - a.monthly)[0]
+  // what can wait is what you put lowest, not what costs most
+  const last = purchases
+    .filter((p) => p.counts && p.saved < p.price)
+    .sort((a, b) => ids.indexOf(b.wish.id) - ids.indexOf(a.wish.id))[0]
+  const saveTo = purchases.find((p) => p.wish.id === savingFor)
+
+  function move(id: string, to: number) {
+    arrange(moved(ids, id, to))
+  }
+  function closeAdd() {
+    setAddOpen(false)
+    setAdded(null)
+  }
 
   return (
     <div className="mt-5">
@@ -292,7 +313,7 @@ export function BigPurchasesView() {
               </Link>
             </>
           ) : balance.verdict === 'over' ? (
-            `Bu plan ${money.group ? 'gelirinizi' : 'gelirini'} ayda ${formatMoney(Math.round(-balance.free))} aşıyor. ${biggest ? `${biggest.wish.name} ürününü ileri bir aya al.` : ''}`
+            `Bu plan ${money.group ? 'gelirinizi' : 'gelirini'} ayda ${formatMoney(Math.round(-balance.free))} aşıyor. ${last ? `Sıranın en altındaki ${last.wish.name} bekleyebilir, ileri bir aya al.` : ''}`
           ) : balance.verdict === 'tight' ? (
             `Günlük hayata ${formatMoney(Math.round(balance.free))} kalıyor; son aylarda ortalama ${formatMoney(balance.usual!)} ${money.group ? 'harcadınız' : 'harcadın'}. Dar gelebilir.`
           ) : (
@@ -315,63 +336,61 @@ export function BigPurchasesView() {
         retry={() => theirQueries.forEach((q) => q.retry())}
       />
 
-      {purchases.length + theirs.length === 0 ? (
+      {list.length === 0 ? (
         <p className="px-2 py-10 text-center text-sm text-ink-500">
           Almak istediğin büyük bir şeyi ekle. Hangi ay alacağını seç, ayda ne
           ayırman gerektiğini söyleyeyim.
         </p>
       ) : (
-        <ul className="mt-4 space-y-2.5">
-          {purchases.map((p) => (
-            <PurchaseCard
-              key={p.wish.id}
-              purchase={p}
-              onShift={(by) => {
-                const next = shiftMonth(p.month, by)
-                if (monthsTo(next, now) < 1) return
-                setDrafts((d) => ({ ...d, [p.wish.id]: next }))
-              }}
-              canGoEarlier={monthsTo(p.month, now) > 1}
-            />
-          ))}
-          {theirs.map(({ wish, goal, price, saved }) => (
-            <li key={wish.id} className={cardClass}>
-              <p className="flex items-baseline justify-between gap-3">
-                <span className="truncate font-display text-lg font-semibold">
-                  {wish.name}
-                </span>
-                <span className="shrink-0 font-semibold tabular-nums">
-                  {formatMoney(price, wish.currency)}
-                </span>
-              </p>
-              {goal && (
-                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
-                  <div
-                    className="h-full rounded-full bg-sky-500"
-                    style={{
-                      width: `${Math.min(100, (saved / price) * 100)}%`,
-                    }}
-                  />
-                </div>
-              )}
-              <p className="mt-2 text-sm text-ink-500 tabular-nums">
-                {[
-                  wish.who,
-                  !goal
-                    ? 'henüz planda değil'
-                    : saved >= price
-                      ? 'parası hazır'
-                      : goal.status === 'paused'
-                        ? 'duraklatıldı'
-                        : `ayda ${formatMoney(goal.monthly_amount, goal.currency)}`,
-                  wish.target_date && labelOf(wish.target_date.slice(0, 7)),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="mt-7 flex items-baseline justify-between gap-3 px-2">
+            <h2 className="text-lg font-semibold">Önem sırası</h2>
+            <p className="text-sm text-ink-500 tabular-nums">
+              Toplam {formatMoney(Math.round(toGo))} kaldı
+            </p>
+          </div>
+          {orderError && (
+            <p
+              role="alert"
+              className="mt-2 px-2 text-sm text-red-600 dark:text-red-400"
+            >
+              Sıra kaydedilemedi, eskisi duruyor. Tekrar dener misin?
+            </p>
+          )}
+          <Reorder.Group
+            as="ol"
+            axis="y"
+            values={ids}
+            onReorder={setDragged}
+            className="mt-3 space-y-2"
+          >
+            {list.map((p, i) => (
+              <PurchaseRow
+                key={p.wish.id}
+                purchase={p}
+                place={i + 1}
+                sortable={list.length > 1}
+                open={openId === p.wish.id}
+                changed={drafts[p.wish.id] !== undefined}
+                canGoEarlier={p.month !== null && monthsTo(p.month, now) > 1}
+                onToggle={() =>
+                  setOpenId((id) => (id === p.wish.id ? null : p.wish.id))
+                }
+                onShift={(by) => {
+                  const next = shiftMonth(p.month!, by)
+                  if (monthsTo(next, now) < 1) return
+                  setDrafts((d) => ({ ...d, [p.wish.id]: next }))
+                }}
+                onSave={() => setSavingFor(p.wish.id)}
+                onMove={(to) => move(p.wish.id, to)}
+                onDropped={() => {
+                  if (dragged) arrange(dragged)
+                  setDragged(null)
+                }}
+              />
+            ))}
+          </Reorder.Group>
+        </>
       )}
 
       {(changed.length > 0 || error) && (
@@ -440,102 +459,52 @@ export function BigPurchasesView() {
 
       <SharingNote module="wishlist" />
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Ürün ekle">
-        <AddByLink onDone={() => setAddOpen(false)} />
+      <Sheet
+        open={saveTo !== undefined}
+        onClose={() => setSavingFor(null)}
+        title={saveTo ? `${saveTo.wish.name} için birikim` : 'Birikim ekle'}
+      >
+        {saveTo && (
+          <SavingForm
+            item={{
+              id: saveTo.wish.id,
+              price: saveTo.price,
+              currency: saveTo.wish.currency,
+            }}
+            goal={saveTo.goal}
+            onDone={() => {
+              // a month being tried out was worked out from the old savings
+              setDrafts(({ [saveTo.wish.id]: _old, ...rest }) => rest)
+              setSavingFor(null)
+            }}
+          />
+        )}
+      </Sheet>
+      <Sheet
+        open={addOpen}
+        onClose={closeAdd}
+        title={added ? 'Kaçıncı sırada olsun?' : 'Ürün ekle'}
+      >
+        {added ? (
+          <PlacePicker
+            name={added.name}
+            others={list
+              .filter((p) => p.wish.id !== added.id)
+              .map((p) => p.wish.name)}
+            onPick={(to) => {
+              move(added.id, to)
+              closeAdd()
+            }}
+          />
+        ) : (
+          <AddByLink
+            onDone={(wish) => {
+              if (wish && list.length) setAdded(wish)
+              else closeAdd()
+            }}
+          />
+        )}
       </Sheet>
     </div>
-  )
-}
-
-function PurchaseCard({
-  purchase,
-  onShift,
-  canGoEarlier,
-}: {
-  purchase: Purchase
-  onShift: (by: number) => void
-  canGoEarlier: boolean
-}) {
-  const { wish, goal, price, saved, month, monthly, counts } = purchase
-  const ready = saved >= price
-  const paused = goal?.status === 'paused'
-  return (
-    <motion.li
-      layout="position"
-      className={`${cardClass} ${paused ? 'opacity-60' : ''}`}
-    >
-      <Link
-        to={`/lists/urun/${wish.id}`}
-        className="flex items-baseline justify-between gap-3"
-      >
-        <span className="truncate font-display text-lg font-semibold">
-          {wish.name}
-        </span>
-        <span className="shrink-0 font-semibold tabular-nums">
-          {formatMoney(price, wish.currency)}
-        </span>
-      </Link>
-      {goal && (
-        <div className="mt-2.5">
-          <div className="h-2 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
-            <motion.div
-              className="h-full rounded-full bg-brand-500"
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min(100, (saved / price) * 100)}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-[13px] text-ink-500 tabular-nums">
-            {formatMoney(saved, wish.currency)} birikti
-          </p>
-        </div>
-      )}
-      {ready ? (
-        <Link
-          to={`/lists/urun/${wish.id}`}
-          className="mt-2 flex min-h-11 items-center font-semibold text-brand-700 dark:text-brand-300"
-        >
-          Parası hazır, alabilirsin
-        </Link>
-      ) : paused ? (
-        <p className="mt-2 text-sm text-ink-500">Duraklatıldı</p>
-      ) : (
-        <div className="mt-3 flex items-center gap-1">
-          <button
-            onClick={() => onShift(-1)}
-            disabled={!canGoEarlier}
-            aria-label={`${wish.name}, bir ay erken`}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-100 disabled:opacity-35 dark:bg-ink-800"
-          >
-            <Minus size={17} />
-          </button>
-          <span className="w-24 text-center text-sm font-semibold capitalize">
-            {labelOf(month)}
-          </span>
-          <button
-            onClick={() => onShift(1)}
-            aria-label={`${wish.name}, bir ay geç`}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-ink-100 dark:bg-ink-800"
-          >
-            <Plus size={17} />
-          </button>
-          <span className="ml-auto text-right">
-            <span className="block font-semibold tabular-nums">
-              {formatMoney(monthly, wish.currency)}
-            </span>
-            <span className="block text-[13px] text-ink-500">
-              {counts ? 'ayda' : 'ayda, henüz planda değil'}
-            </span>
-          </span>
-        </div>
-      )}
-      {!goal && !counts && (
-        <button
-          onClick={() => onShift(0)}
-          className={`${pillAccent} mt-3 w-full`}
-        >
-          Plana al
-        </button>
-      )}
-    </motion.li>
   )
 }

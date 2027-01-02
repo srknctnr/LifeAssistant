@@ -47,7 +47,7 @@ export function WidgetSync() {
               id: g.wishlist_item_id,
               name: g.wishlist_items?.name ?? 'Hedefin',
               target: g.target_amount,
-              saved: savedFor(g.id),
+              saved: savedFor(g.wishlist_item_id),
               monthly: g.monthly_amount,
               currency: g.currency,
             })),

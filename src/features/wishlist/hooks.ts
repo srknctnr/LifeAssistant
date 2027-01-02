@@ -9,6 +9,7 @@ import {
   deleteGoal,
   updateGoalPlan,
   deleteWishlistItem,
+  endGoalLine,
   listContributions,
   listGoals,
   listWishlistItems,
@@ -44,7 +45,10 @@ export function useDeleteWishlistItem() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: deleteWishlistItem,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistKey }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: wishlistKey })
+      queryClient.invalidateQueries({ queryKey: contributionsKey })
+    },
   })
 }
 
@@ -108,11 +112,16 @@ export function useConvertWishlistItem() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: wishlistKey })
       queryClient.invalidateQueries({ queryKey: goalsKey })
+      queryClient.invalidateQueries({ queryKey: contributionsKey })
       // the conversion also writes a budget expense item
       queryClient.invalidateQueries({ queryKey: ['expense_items'] })
       queryClient.invalidateQueries({ queryKey: ['member-expenses'] })
     },
   })
+}
+
+export function useEndGoalLine() {
+  return useGoalMutation(endGoalLine)
 }
 
 export function useUpdateGoalPlan() {

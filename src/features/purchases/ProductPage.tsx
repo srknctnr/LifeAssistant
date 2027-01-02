@@ -18,11 +18,13 @@ import {
   useCheckPrice,
   usePricePoints,
 } from '@/features/purchases/hooks'
-import { monthFor, monthlyFor, priceTrend } from '@/features/purchases/plan'
+import { monthFor, monthlyAfter, priceTrend } from '@/features/purchases/plan'
 import { PriceChart } from '@/features/purchases/PriceChart'
+import { SavingForm } from '@/features/purchases/SavingForm'
+import { SavingsHistory } from '@/features/purchases/SavingsHistory'
+import { paidNow } from '@/features/purchases/useReplan'
 import { useSaved } from '@/features/purchases/useSaved'
 import type { GoalWithWish, WishlistItem } from '@/features/wishlist/api'
-import { ContributionForm } from '@/features/wishlist/ContributionForm'
 import { ConvertForm } from '@/features/wishlist/ConvertForm'
 import { GoalManageActions } from '@/features/wishlist/GoalManageActions'
 import { GoalPaceLine } from '@/features/wishlist/GoalPaceLine'
@@ -45,8 +47,7 @@ const monthName = new Intl.DateTimeFormat('tr-TR', {
   year: 'numeric',
 })
 
-type Panel =
-  'spread' | 'price' | 'contribute' | 'convert' | 'manage' | 'edit' | null
+type Panel = 'spread' | 'price' | 'save' | 'convert' | 'manage' | 'edit' | null
 
 export function ProductPage() {
   const { id } = useParams()
@@ -114,7 +115,7 @@ function Product({
   const trend = priceTrend(points)
   const planned = goal?.target_amount ?? wish.estimated_amount
   const price = trend?.current ?? planned
-  const saved = goal ? savedFor(goal.id) : 0
+  const saved = savedFor(wish.id)
   const live = goal?.status === 'active' || goal?.status === 'paused'
   const toPay = Math.round((price - saved) * 100) / 100
   // the budget is kept in lira and nothing here converts
@@ -126,15 +127,24 @@ function Product({
   // the plan was made for a price that is no longer the price
   const stale = live && goal.status === 'active' && trend && price !== planned
 
+  const atNewPrice =
+    goal && wish.target_date
+      ? monthlyAfter({
+          price,
+          saved,
+          paidThisMonth: paidNow(contributions.data ?? [], goal),
+          monthly: goal.monthly_amount,
+          key: wish.target_date.slice(0, 7),
+          today: new Date(),
+        })
+      : 0
+
   function followPrice() {
     if (!goal || !wish.target_date) return
     replan.mutate({
       goal,
       targetAmount: price,
-      monthlyAmount: Math.max(
-        1,
-        monthlyFor(price, saved, wish.target_date.slice(0, 7), new Date()),
-      ),
+      monthlyAmount: Math.max(1, atNewPrice),
       targetDate: wish.target_date,
     })
   }
@@ -242,7 +252,7 @@ function Product({
             Planın {formatMoney(planned, wish.currency)} üzerinden. Yeni fiyata
             göre{' '}
             {wish.target_date
-              ? `ayda ${formatMoney(monthlyFor(price, saved, wish.target_date.slice(0, 7), new Date()), wish.currency)} yeter.`
+              ? `ayda ${formatMoney(atNewPrice, wish.currency)} yeter.`
               : 'planı güncelleyebilirsin.'}
           </p>
           <button
@@ -286,12 +296,12 @@ function Product({
             </p>
             <GoalPaceLine goal={goal} saved={saved} className="mt-1" />
             <div className="mt-4 flex flex-wrap gap-2">
-              {goal.status === 'active' && saved < planned && (
+              {saved < planned && (
                 <button
-                  onClick={() => setPanel('contribute')}
+                  onClick={() => setPanel('save')}
                   className={pillPrimary}
                 >
-                  Katkı ekle
+                  Birikim ekle
                 </button>
               )}
               <button onClick={() => setPanel('manage')} className={pillAccent}>
@@ -319,20 +329,57 @@ function Product({
           </>
         ) : wish.status === 'completed' ? (
           <p className="font-display text-xl font-semibold text-pretty">
-            Alındı. Taksitleri Para’da, giderlerin arasında.
+            {saved >= wish.estimated_amount
+              ? 'Alındı.'
+              : 'Alındı. Taksitleri Para’da, giderlerin arasında.'}
           </p>
         ) : (
           <>
             <p className="font-display text-xl font-semibold text-pretty">
-              Bunun için henüz para ayırmıyorsun.
+              {saved >= price
+                ? 'Parası hazır, alabilirsin.'
+                : saved > 0
+                  ? `${formatMoney(saved, wish.currency)} birikti, ${formatMoney(toPay, wish.currency)} kaldı.`
+                  : 'Bunun için henüz para ayırmıyorsun.'}
             </p>
+            {saved > 0 && (
+              <div className="mt-4 h-3 overflow-hidden rounded-full bg-ink-100 dark:bg-ink-800">
+                <div
+                  className="h-full rounded-full bg-brand-500"
+                  style={{ width: `${Math.min(100, (saved / price) * 100)}%` }}
+                />
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                onClick={() => setPanel('convert')}
-                className={pillPrimary}
-              >
-                Plana al
-              </button>
+              {saved >= price ? (
+                <button
+                  disabled={update.isPending}
+                  onClick={() =>
+                    update.mutate({
+                      id: wish.id,
+                      patch: { status: 'completed' },
+                    })
+                  }
+                  className={pillPrimary}
+                >
+                  Aldım
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setPanel('save')}
+                    className={pillPrimary}
+                  >
+                    Birikim ekle
+                  </button>
+                  <button
+                    onClick={() => setPanel('convert')}
+                    className={pillAccent}
+                  >
+                    Plana al
+                  </button>
+                </>
+              )}
               {canSpread && (
                 <button
                   onClick={() => setPanel('spread')}
@@ -349,7 +396,10 @@ function Product({
                 onClick={async () => {
                   const gone = await askDelete({
                     title: `${wish.name} silinsin mi?`,
-                    detail: 'Fiyat geçmişi de silinir.',
+                    detail:
+                      saved > 0
+                        ? `Biriken ${formatMoney(saved, wish.currency)} kaydı ve fiyat geçmişi de silinir.`
+                        : 'Fiyat geçmişi de silinir.',
                     run: () => remove.mutateAsync(wish.id),
                   })
                   if (gone) navigate('/lists?tab=buyuk')
@@ -359,9 +409,24 @@ function Product({
                 Sil
               </button>
             </div>
+            {update.isError && (
+              <p
+                role="alert"
+                className="mt-2 text-sm text-red-600 dark:text-red-400"
+              >
+                {saveErrorMessage(update.error)}
+              </p>
+            )}
           </>
         )}
       </section>
+
+      {!goal && saved > 0 && (
+        <section className={`${cardClass} mt-3`}>
+          <h2 className="font-semibold">Birikimler</h2>
+          <SavingsHistory wishId={wish.id} currency={wish.currency} />
+        </section>
+      )}
 
       {live && (
         <button
@@ -396,23 +461,22 @@ function Product({
           onDone={close}
         />
       </Sheet>
-      <Sheet open={panel === 'contribute'} onClose={close} title="Katkı ekle">
-        {goal && <ContributionForm goal={goal} onDone={close} />}
+      <Sheet open={panel === 'save'} onClose={close} title="Birikim ekle">
+        <SavingForm
+          item={{
+            id: wish.id,
+            price: live ? planned : price,
+            currency: wish.currency,
+          }}
+          goal={live ? goal : null}
+          onDone={close}
+        />
       </Sheet>
       <Sheet open={panel === 'convert'} onClose={close} title="Plana al">
-        <ConvertForm item={wish} onDone={close} />
+        <ConvertForm item={wish} saved={saved} onDone={close} />
       </Sheet>
       <Sheet open={panel === 'manage'} onClose={close} title="Planı yönet">
-        {goal && (
-          <GoalManageActions
-            goal={goal}
-            saved={saved}
-            history={(contributions.data ?? []).filter(
-              (c) => c.savings_goal_id === goal.id,
-            )}
-            onDone={close}
-          />
-        )}
+        {goal && <GoalManageActions goal={goal} saved={saved} onDone={close} />}
       </Sheet>
       <Sheet open={panel === 'edit'} onClose={close} title="Ürünü düzenle">
         {live ? (

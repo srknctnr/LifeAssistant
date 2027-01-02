@@ -42,6 +42,7 @@ function makeContribution(
     id: 'contribution-1',
     user_id: 'user-1',
     savings_goal_id: 'goal-1',
+    wishlist_item_id: 'wish-1',
     amount: 9000,
     contributed_on: '2026-07-05',
     note: null,

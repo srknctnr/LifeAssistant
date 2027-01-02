@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   monthFor,
+  monthlyAfter,
   monthlyFor,
   monthsTo,
+  paidInMonth,
   priceTrend,
   purchaseBalance,
   shiftMonth,
@@ -74,5 +76,61 @@ describe('priceTrend', () => {
       isLowest: false,
     })
     expect(priceTrend([])).toBeNull()
+  })
+})
+
+describe('a running plan after money goes in', () => {
+  const plan = {
+    price: 12000,
+    monthly: 4000,
+    key: '2027-04',
+    today: new Date(2027, 0, 10),
+  }
+  const after = (saved: number, paidThisMonth: number) =>
+    monthlyAfter({ ...plan, saved, paidThisMonth })
+
+  it('stays as it is while only this month is being paid', () => {
+    expect(after(0, 0)).toBe(4000)
+    expect(after(1000, 1000)).toBe(4000)
+    expect(after(4000, 4000)).toBe(4000)
+  })
+
+  it('spreads what an extra amount leaves over the months to come', () => {
+    // 4.000 was January's, 3.000 on top: 5.000 left for February and March
+    expect(after(7000, 7000)).toBe(2500)
+    expect(after(12000, 12000)).toBe(0)
+  })
+
+  it('works in the last month too', () => {
+    expect(
+      monthlyAfter({
+        ...plan,
+        key: '2027-02',
+        saved: 9000,
+        paidThisMonth: 500,
+      }),
+    ).toBe(3500)
+  })
+
+  it('does not take savings from before the plan for a payment of it', () => {
+    const goal = { id: 'g', created_at: '2027-01-05T10:00:00Z' }
+    const row = (amount: number, created_at: string, on = '2027-01-05') => ({
+      savings_goal_id: 'g',
+      amount,
+      contributed_on: on,
+      created_at,
+    })
+    expect(
+      paidInMonth(
+        [
+          row(9000, '2027-01-04T10:00:00Z'),
+          row(700, '2027-01-06T10:00:00Z'),
+          row(300, '2027-02-01T10:00:00Z', '2027-02-01'),
+          { ...row(50, '2027-01-06T10:00:00Z'), savings_goal_id: null },
+        ],
+        goal,
+        plan.today,
+      ),
+    ).toBe(700)
   })
 })
